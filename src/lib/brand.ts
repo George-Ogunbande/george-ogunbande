@@ -11,9 +11,11 @@ export async function getBrand(): Promise<Brand> {
   cacheLife("days");
   const { data: s } = await createAdminClient()
     .from("platform_settings")
-    .select("site_name, tagline, logo_url, logo_dark_url, icon_url, accent_color, accent_fg, theme_default, font, email_from_name")
+    // "*" so the site keeps working before migration 0005 (surface_color, accent_2) has been applied.
+    .select("*")
     .maybeSingle();
   if (!s) return BRAND_DEFAULTS;
+  const extra = s as typeof s & { surface_color?: string | null; accent_2?: string | null };
   return {
     name: s.site_name || BRAND_DEFAULTS.name,
     tagline: s.tagline || BRAND_DEFAULTS.tagline,
@@ -22,6 +24,8 @@ export async function getBrand(): Promise<Brand> {
     iconUrl: s.icon_url,
     accent: s.accent_color,
     accentFg: s.accent_fg,
+    surface: extra.surface_color || BRAND_DEFAULTS.surface,
+    accent2: extra.accent_2 || BRAND_DEFAULTS.accent2,
     themeDefault: s.theme_default === "dark" ? "dark" : "light",
     font: (s.font as Brand["font"]) || "geist",
     emailFromName: s.email_from_name || s.site_name || BRAND_DEFAULTS.name,
