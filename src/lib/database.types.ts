@@ -1711,6 +1711,8 @@ export type Database = {
         Row: {
           accent_color: string
           accent_fg: string
+          accent_2: string
+          surface_color: string
           announcement_active: boolean
           announcement_link: string | null
           announcement_text: string | null
@@ -1742,6 +1744,8 @@ export type Database = {
         Insert: {
           accent_color?: string
           accent_fg?: string
+          accent_2?: string
+          surface_color?: string
           announcement_active?: boolean
           announcement_link?: string | null
           announcement_text?: string | null
@@ -1773,6 +1777,8 @@ export type Database = {
         Update: {
           accent_color?: string
           accent_fg?: string
+          accent_2?: string
+          surface_color?: string
           announcement_active?: boolean
           announcement_link?: string | null
           announcement_text?: string | null
