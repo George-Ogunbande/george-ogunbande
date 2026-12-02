@@ -3,25 +3,33 @@ import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { Select } from "@/components/dash/Select";
 import { BOOKING_FORMATS, BOOKING_TYPES } from "@/lib/booking";
+import { getBrand } from "@/lib/brand";
 import { sendBookingRequest } from "./actions";
 
-export const metadata: Metadata = {
-  title: "Book George",
-  description: "Invite George Ogunbande to speak, lead a workshop, or support your business. Tell us about your event and we will reply within two working days.",
-  alternates: { canonical: "/book" },
-};
+// The name comes from Admin > Settings > Branding; the first word is used as the short name ("George").
+const shortName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
-const STEPS = [
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await getBrand();
+  return {
+    title: `Book ${shortName(brand.name)}`,
+    description: `Invite ${brand.name} to speak, lead a workshop, or support your business. Tell us about your event and we will reply within two working days.`,
+    alternates: { canonical: "/book" },
+  };
+}
+
+const steps = (who: string) => [
   ["Send your request", "Tell us what you have in mind. A few lines is enough."],
-  ["We reply in two working days", "We confirm George's availability and ask any questions."],
+  ["We reply in two working days", `We confirm ${who}'s availability and ask any questions.`],
   ["A short call to shape it", "Together we agree the topic, format and logistics."],
 ];
 
-export default function BookPage() {
+export default async function BookPage() {
+  const who = shortName((await getBrand()).name);
   return (
     <div className="et-mkt">
       <section className="et-mkt-hero is-tight">
-        <h1>Book George</h1>
+        <h1>Book {who}</h1>
         <p>Keynotes, panels, workshops and consulting. Tell us about your event or your business and we will reply within two working days.</p>
       </section>
 
@@ -89,7 +97,7 @@ export default function BookPage() {
           <section className="et-card et-card-pad">
             <b>What happens next</b>
             <ol>
-              {STEPS.map(([t, d]) => (
+              {steps(who).map(([t, d]) => (
                 <li key={t}>
                   <b>{t}</b>
                   <small>{d}</small>

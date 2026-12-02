@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight, FileText, ListChecks, Lock, PanelRightClose, PanelRightOpen, PlayCircle, Star, Trophy } from "lucide-react";
 import { useTheme } from "@/lib/theme";
+import "@/components/shell/dashboard-theme.css";
 import { ShareButton } from "@/components/dash/ShareButton";
 import { setLessonDone } from "@/app/(app)/learn/actions";
 import { formatDuration } from "@/lib/format";
@@ -54,7 +55,7 @@ export function PlayerFrame({
   }
 
   return (
-    <div className={`et-app et-pl${light ? " is-light" : ""}${collapsed ? " is-collapsed" : ""}`}>
+    <div className={`et-app is-dash et-pl${light ? " is-light" : ""}${collapsed ? " is-collapsed" : ""}`}>
       <header className="et-pl-top">
         <Link href="/learn" className="et-pl-logo" aria-label="Back to your dashboard">
           <BrandLogo />
@@ -250,5 +251,5 @@ function CompleteBox({ lessonId, done, title }: { lessonId: string; done: boolea
 // Applies the viewer's light or dark theme to things rendered outside the frame (like the badge pop-up).
 export function ThemeScope({ children }: { children: React.ReactNode }) {
   const { light } = useTheme();
-  return <div className={`et-app et-theme-scope${light ? " is-light" : ""}`}>{children}</div>;
+  return <div className={`et-app is-dash et-theme-scope${light ? " is-light" : ""}`}>{children}</div>;
 }

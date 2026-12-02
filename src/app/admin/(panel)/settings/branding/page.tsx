@@ -9,10 +9,9 @@ export const metadata = { title: "Branding" };
 export default async function BrandingSettings() {
   const { admin, db } = await requireAdmin("settings");
   if (!admin.isSuper) redirect("/admin/settings");
-  const { data: s } = await db
-    .from("platform_settings")
-    .select("site_name, tagline, logo_url, logo_dark_url, icon_url, accent_color, accent_fg, theme_default, font, email_from_name")
-    .single();
+  // "*" so this page still opens before migration 0005 (surface_color, accent_2) has been applied.
+  const { data: row } = await db.from("platform_settings").select("*").single();
+  const s = row as (typeof row & { surface_color?: string | null; accent_2?: string | null }) | null;
   return (
     <BrandingForm
       initial={{
@@ -24,6 +23,8 @@ export default async function BrandingSettings() {
         iconUrl: s?.icon_url ?? null,
         accent: s?.accent_color ?? BRAND_DEFAULTS.accent,
         accentFg: s?.accent_fg ?? BRAND_DEFAULTS.accentFg,
+        surface: s?.surface_color ?? BRAND_DEFAULTS.surface,
+        accent2: s?.accent_2 ?? BRAND_DEFAULTS.accent2,
         themeDefault: s?.theme_default === "dark" ? "dark" : "light",
         font: ((s?.font as FontKey) in FONTS ? s?.font : "geist") as FontKey,
       }}

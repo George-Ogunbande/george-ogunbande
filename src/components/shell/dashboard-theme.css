@@ -1,0 +1,37 @@
+/* Dashboard look for the admin, the learner app and the course player. Everything here comes from the brand settings
+   (Admin > Settings > Branding): --brand, --brand-surface and --brand-2 are set from the database by brandCss(), and
+   the font comes through --brand-font. Nothing in this file is a client color. Scoped to .is-dash (set by Shell and
+   PlayerFrame). Solid fills only. Selectors outrank .et-app and .et-app.is-light in app.css. */
+
+/* Light: the surface color as the page, lighter panels, ink and borders shaded from the brand colors */
+.et-app.is-dash {
+  --a-bg: var(--brand-surface);
+  --a-panel: color-mix(in srgb, var(--brand-surface) 45%, #fff);
+  --a-panel-2: color-mix(in srgb, var(--brand-surface) 94%, #000);
+  --a-border: color-mix(in srgb, var(--brand-surface) 88%, #000);
+  --a-fg: color-mix(in srgb, var(--brand) 88%, #000);
+  --a-muted: color-mix(in srgb, var(--a-fg) 68%, var(--brand-surface));
+  --a-faint: color-mix(in srgb, var(--a-fg) 45%, var(--brand-surface));
+  --a-hover: color-mix(in srgb, var(--brand-surface) 94%, #000);
+  --a-input: #fff;
+  --accent: var(--brand);
+  --accent-fg: var(--brand-fg);
+}
+
+/* Dark: surfaces are shades of the brand color, and the second accent replaces it where it would vanish */
+.et-app.is-dash:not(.is-light) {
+  --a-bg: var(--brand-deep);
+  --a-panel: var(--brand-strong);
+  --a-panel-2: color-mix(in srgb, var(--brand-strong) 85%, #fff);
+  --a-border: color-mix(in srgb, var(--brand-strong) 75%, #fff);
+  --a-fg: var(--brand-surface);
+  --a-muted: color-mix(in srgb, var(--brand-surface) 65%, var(--brand-strong));
+  --a-faint: color-mix(in srgb, var(--brand-surface) 42%, var(--brand-strong));
+  --a-hover: color-mix(in srgb, var(--brand-strong) 85%, #fff);
+  --a-input: var(--brand-deep);
+  --brand: var(--brand-2);
+  --brand-fg: var(--brand-deep);
+  --brand-soft: var(--brand-2);
+  --accent: var(--brand-2);
+  --accent-fg: var(--brand-deep);
+}
