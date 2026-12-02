@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { siteUrl } from "@/lib/email/site";
 
-const STATIC = ["", "/books", "/courses", "/about", "/blog", "/help", "/contact", "/certificate", "/privacy", "/terms", "/refund-policy"];
+const STATIC = ["", "/books", "/courses", "/about", "/blog", "/help", "/book", "/contact", "/certificate", "/privacy", "/terms", "/refund-policy"];
 
 // Every public page: the fixed ones plus live courses, books, blog posts and public profiles.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

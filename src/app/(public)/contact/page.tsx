@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, Mail, MessageCircle, MessagesSquare } from "lucide-react";
+import { BookOpen, Mail, MessageCircle, MessagesSquare, Mic } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { CONTACT_TOPICS } from "@/lib/help";
 import { getPlatformSettings, whatsappLink } from "@/lib/platform";
@@ -71,6 +71,13 @@ export default function ContactPage() {
             <div>
               <b>Chat with support</b>
               <small>Signed in? Start a live chat with the team from your dashboard.</small>
+            </div>
+          </Link>
+          <Link href="/book" className="et-card et-card-pad et-mkt-help-card">
+            <Mic size={20} />
+            <div>
+              <b>Book George</b>
+              <small>Keynotes, workshops and consulting enquiries go through the booking page.</small>
             </div>
           </Link>
           <Link href="/help" className="et-card et-card-pad et-mkt-help-card">
