@@ -14,7 +14,7 @@ const s3 = new S3Client({
 });
 
 const BUCKET = process.env.R2_BUCKET!;
-const PUBLIC_URL = process.env.NEXT_PUBLIC_R2_PUBLIC_URL!.replace(/\/$/, "");
+const PUBLIC_URL = (process.env.NEXT_PUBLIC_R2_PUBLIC_URL ?? "").replace(/\/$/, "");
 
 // Folder and size limit per upload kind. Which file types each kind accepts lives in lib/upload-safety.ts.
 export const UPLOAD_KINDS = {
