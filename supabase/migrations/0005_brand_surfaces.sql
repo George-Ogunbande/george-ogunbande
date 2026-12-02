@@ -10,10 +10,6 @@ alter table public.platform_settings
   add constraint platform_settings_font_check
   check (font = any (array['geist', 'inter', 'dm_sans', 'plus_jakarta', 'manrope', 'poppins', 'helvetica']));
 
--- This site: navy as the brand color, cream surfaces, gold as the second accent, Helvetica.
-update public.platform_settings
-set accent_color = '#142329',
-    accent_fg = '#ffffff',
-    surface_color = '#f5f1e8',
-    accent_2 = '#dfb66c',
-    font = 'helvetica';
+-- The brand color (accent_color, accent_fg) is left exactly as it is. The new columns start at cream and gold through
+-- their defaults above and can be changed in Admin > Settings > Branding. Only the font changes, to match the website.
+update public.platform_settings set font = 'helvetica';
