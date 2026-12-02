@@ -50,7 +50,7 @@ export async function saveBook(_prev: FormState, fd: FormData): Promise<FormStat
     slug,
     subtitle: str(fd, "subtitle", 200) || null,
     author: str(fd, "author", 120) || null,
-    description: str(fd, "description", 8000) || null,
+    description: str(fd, "description", 3000) || null,
     cover_url: str(fd, "cover", 600) || null,
     status: fd.get("published") === "on" ? "published" : "draft",
     featured: fd.get("featured") === "on",
