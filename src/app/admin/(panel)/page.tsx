@@ -39,7 +39,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   // Editors and accounts staff start in their own area.
   if (!admin.isSuper) redirect(admin.roles.includes("accountant") ? "/admin/financials" : "/admin/blog");
   const count = { count: "exact", head: true } as const;
-  const chatsOn = (await featuresFor(admin.roles)).support_chats;
+  const flags = await featuresFor(admin.roles);
+  const chatsOn = flags.support_chats;
 
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * DAY).toISOString();
@@ -88,7 +89,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     { icon: UserCheck, label: "Course reviews to approve", count: n(reviews), href: "/admin/courses/reviews" },
     ...(chatsOn ? [{ icon: MessagesSquare, label: "Open support chats", count: n(openChats), href: "/admin/chats" }] : []),
     { icon: PenLine, label: "Draft courses", count: n(drafts), href: "/admin/courses?status=draft" },
-    { icon: CalendarClock, label: "Scheduled announcements", count: n(scheduled), href: "/admin/announcements" },
+    ...(flags.announcements ? [{ icon: CalendarClock, label: "Scheduled announcements", count: n(scheduled), href: "/admin/announcements" }] : []),
   ];
   const pending = attention.filter((a) => a.count > 0);
 

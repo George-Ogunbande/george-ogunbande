@@ -62,7 +62,7 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
               { label: "New course", href: "/admin/courses/new" },
               { label: "Categories", href: "/admin/courses/categories", feature: "course_categories" },
               { label: "Buyers", href: "/admin/courses/students" },
-              { label: "Course metrics", href: "/admin/courses/metrics" },
+              { label: "Course metrics", href: "/admin/courses/metrics", feature: "course_metrics" },
               { label: "Quizzes", href: "/admin/courses/quizzes", feature: "course_quizzes" },
               { label: "Reviews", href: "/admin/courses/reviews", badge: badges.reviews },
               { label: "Certificates", href: "/admin/courses/certificates", feature: "course_certificates" },
@@ -114,7 +114,7 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
               { label: "Curated", href: "/admin/blog/curated" },
             ],
           },
-          { label: "Announcements", href: "/admin/announcements", icon: Megaphone, area: "announcements" },
+          { label: "Announcements", href: "/admin/announcements", icon: Megaphone, area: "announcements", feature: "announcements" },
           { label: "Documents", href: "/admin/documents", icon: FileText, area: "documents" },
           { label: "Team", href: "/admin/team", icon: ShieldCheck, area: "team" },
         ],
@@ -131,7 +131,7 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
         items: [
           { label: "Settings", href: "/admin/settings", icon: Settings, area: "settings" },
           { label: "Features", href: "/admin/settings/features", icon: ToggleRight, area: "platform" },
-          { label: "Tracking", href: "/admin/tracking", icon: BarChart3, area: "tracking" },
+          { label: "Tracking", href: "/admin/tracking", icon: BarChart3, area: "tracking", feature: "tracking" },
         ],
       },
     ] satisfies Group[]
@@ -144,7 +144,7 @@ const learnNav: Group[] = [
     label: "Overview",
     items: [
       { label: "My library", href: "/learn", icon: LayoutDashboard, exact: true },
-      { label: "Announcements", href: "/learn/announcements", icon: Megaphone },
+      { label: "Announcements", href: "/learn/announcements", icon: Megaphone, feature: "announcements" },
     ],
   },
   {
@@ -152,8 +152,8 @@ const learnNav: Group[] = [
     items: [
       { label: "My books", href: "/learn/books", icon: BookText },
       { label: "My courses", href: "/learn/courses", icon: Library },
-      { label: "Browse courses", href: "/learn/browse", icon: Compass },
-      { label: "Saved", href: "/learn/saved", icon: Heart },
+      { label: "Browse courses", href: "/learn/browse", icon: Compass, feature: "course_browse" },
+      { label: "Saved", href: "/learn/saved", icon: Heart, feature: "course_browse" },
     ],
   },
   account,
