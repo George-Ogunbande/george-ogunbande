@@ -31,6 +31,9 @@ export type BookFormValue = {
   published_on: string | null;
 };
 
+// Long enough for a proper description, short enough to read on the book page. Also enforced in saveBook.
+const DESCRIPTION_MAX = 3000;
+
 const naira = (minor: number) => (minor ? String(minor / 100) : "");
 
 // The book editor in Admin > Books: details, cover, the e-book and printed editions, and whether it's on the site.
@@ -40,6 +43,7 @@ export function BookForm({ book, defaultAuthor }: { book: BookFormValue | null; 
   const [slug, setSlug] = useState(book?.slug ?? "");
   const [digital, setDigital] = useState(book?.digital_enabled ?? false);
   const [print, setPrint] = useState(book?.print_enabled ?? false);
+  const [description, setDescription] = useState(book?.description ?? "");
 
   return (
     <form action={action} className="et-cp-form">
@@ -68,7 +72,10 @@ export function BookForm({ book, defaultAuthor }: { book: BookFormValue | null; 
           </div>
           <div className="et-field">
             <label htmlFor="bk-desc">Description</label>
-            <textarea id="bk-desc" name="description" rows={9} defaultValue={book?.description ?? ""} maxLength={8000} placeholder="What the book is about and who it's for. Leave an empty line between paragraphs." />
+            <textarea id="bk-desc" name="description" rows={9} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={DESCRIPTION_MAX} placeholder="Start with the one sentence you want in search results. Then say what the book is about and who it's for. Leave an empty line between paragraphs." />
+            <small>
+              {description.length.toLocaleString("en-US")} / {DESCRIPTION_MAX.toLocaleString("en-US")} characters. About 150 to 300 words works best.
+            </small>
           </div>
         </section>
 
