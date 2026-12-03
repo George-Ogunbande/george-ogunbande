@@ -1,5 +1,5 @@
 "use client";
-import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Loader2, Search, X } from "lucide-react";
@@ -9,8 +9,6 @@ import { compactMoney, formatDate } from "@/lib/format";
 import { ROLE_LABELS, STAFF_ROLES, type AppRole } from "@/lib/roles";
 import { RoleSwitcher } from "./RoleSwitcher";
 import { SEGMENT_TABS, type Segment } from "./tabs";
-
-const PAGE = 25;
 
 export type UserRow = {
   id: string;
@@ -33,66 +31,42 @@ export type UserRow = {
 
 type Props = {
   rows: UserRow[];
-  // true: every account is loaded and filtered here as you type. false: rows are one server-searched page.
-  local: boolean;
-  serverTotal: number;
-  initial: { q: string; segment?: Segment; page: number };
+  total: number;
+  // Cursor for the next page, or null on the last one. `first` is true when this is not the first page.
+  next: string | null;
+  first: boolean;
+  initial: { q: string; segment?: Segment };
   deleted: boolean;
   adminId: string;
+  // The segment tabs need the database function from migration 0006.
+  tabs: boolean;
 };
 
-// Lowercase, accents off, so "adegboye" finds "Adégboyè".
-const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-const isTeam = (u: UserRow) => u.roles.some((r) => STAFF_ROLES.includes(r));
-const fits = (u: UserRow, segment?: Segment) =>
-  !segment || (segment === "team" ? isTeam(u) : segment === "buyers" ? u.orders > 0 : u.orders === 0 && !isTeam(u));
-
-export function UsersTable({ rows, local, serverTotal, initial, deleted, adminId }: Props) {
+export function UsersTable({ rows: shown, total, next, first, initial, deleted, adminId, tabs }: Props) {
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
   const [q, setQ] = useState(initial.q);
-  const [segment, setSegment] = useState<Segment | undefined>(initial.segment);
-  const [page, setPage] = useState(initial.page);
   const [pending, start] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const deferredQ = useDeferredValue(q);
-
-  // Search text for each row, built once per load.
-  const haystack = useMemo(() => new Map(rows.map((u) => [u.id, fold(`${u.name} ${u.email}`)])), [rows]);
-
-  const matches = useMemo(() => {
-    if (!local) return rows;
-    const words = fold(deferredQ.trim()).split(/\s+/).filter(Boolean);
-    return rows.filter((u) => fits(u, segment) && words.every((w) => haystack.get(u.id)!.includes(w)));
-  }, [rows, local, deferredQ, segment, haystack]);
-
-  const total = local ? matches.length : serverTotal;
-  const pages = Math.max(1, Math.ceil(total / PAGE));
-  const current = Math.min(page, pages);
-  const shown = local ? matches.slice((current - 1) * PAGE, current * PAGE) : rows;
+  const segment = initial.segment;
   const showTeam = segment === "team";
 
-  // Mirrors the filters into the URL so the view can be shared or reloaded.
-  function urlFor(next: { q?: string; segment?: Segment; page?: number }) {
+  // Every filter and page lives in the URL, so a view can be shared or reloaded. Changing the search or tab starts
+  // again from the first page.
+  function go(next: { q?: string; segment?: Segment | null; after?: string | null }) {
     const p = new URLSearchParams(params.toString());
-    const set = (k: string, v: string | number | undefined) => (v ? p.set(k, String(v)) : p.delete(k));
-    set("q", next.q?.trim());
-    set("segment", next.segment);
-    set("page", next.page && next.page > 1 ? next.page : undefined);
-    return `${path}${p.size ? `?${p}` : ""}`;
+    const set = (k: string, v: string | null | undefined) => (v ? p.set(k, v) : p.delete(k));
+    if ("q" in next) set("q", next.q?.trim());
+    if ("segment" in next) set("segment", next.segment ?? null);
+    set("after", next.after ?? null);
+    start(() => router.replace(`${path}${p.size ? `?${p}` : ""}`, { scroll: false }));
   }
 
-  function update(next: { q: string; segment?: Segment; page: number }) {
-    setQ(next.q);
-    setSegment(next.segment);
-    setPage(next.page);
+  function typing(value: string) {
+    setQ(value);
     clearTimeout(timer.current);
-    const url = urlFor(next);
-    if (local) window.history.replaceState(null, "", url);
-    // Server mode: wait for a pause in typing, but page changes go straight away.
-    else if (next.q !== q) timer.current = setTimeout(() => start(() => router.replace(url, { scroll: false })), 250);
-    else start(() => router.replace(url, { scroll: false }));
+    timer.current = setTimeout(() => go({ q: value }), 300);
   }
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -101,10 +75,10 @@ export function UsersTable({ rows, local, serverTotal, initial, deleted, adminId
     <section className="et-card">
       <div className="et-filters">
         {/* The segments need every account in the browser, so past that size only search is offered. */}
-        {local && (
+        {tabs && (
           <div className="et-tabs">
             {SEGMENT_TABS.map((t) => (
-              <button key={t.label} type="button" className={t.value === segment ? "is-on" : ""} onClick={() => update({ q, segment: t.value, page: 1 })}>
+              <button key={t.label} type="button" className={t.value === segment ? "is-on" : ""} onClick={() => go({ segment: t.value ?? null })}>
                 {t.label}
               </button>
             ))}
@@ -112,9 +86,12 @@ export function UsersTable({ rows, local, serverTotal, initial, deleted, adminId
         )}
         <form role="search" className="et-user-search" onSubmit={(e) => e.preventDefault()}>
           {pending ? <Loader2 size={15} className="et-spin" /> : <Search size={15} />}
-          <input value={q} onChange={(e) => update({ q: e.target.value, segment, page: 1 })} className="et-input" placeholder="Search name or email" aria-label="Search customers" autoComplete="off" />
+          <input value={q} onChange={(e) => typing(e.target.value)} className="et-input" placeholder="Search name or email" aria-label="Search customers" autoComplete="off" />
           {q && (
-            <button type="button" aria-label="Clear search" onClick={() => update({ q: "", segment, page: 1 })}>
+            <button type="button" aria-label="Clear search" onClick={() => {
+                setQ("");
+                go({ q: "" });
+              }}>
               <X size={14} />
             </button>
           )}
@@ -199,19 +176,17 @@ export function UsersTable({ rows, local, serverTotal, initial, deleted, adminId
       ) : (
         <p className="et-empty">{q || segment ? "No customers match." : "No customers yet."}</p>
       )}
-      {pages > 1 && (
+      {(first || next) && (
         <div className="et-pager">
-          <span>
-            Page {current} of {pages}
-          </span>
+          <span>{first ? "More results" : `Showing the first ${shown.length}`}</span>
           <div>
-            {current > 1 && (
-              <button type="button" className="et-btn et-btn-ghost et-btn-sm" onClick={() => update({ q, segment, page: current - 1 })}>
-                <ChevronLeft size={14} /> Prev
+            {first && (
+              <button type="button" className="et-btn et-btn-ghost et-btn-sm" onClick={() => go({ after: null })}>
+                <ChevronLeft size={14} /> First page
               </button>
             )}
-            {current < pages && (
-              <button type="button" className="et-btn et-btn-ghost et-btn-sm" onClick={() => update({ q, segment, page: current + 1 })}>
+            {next && (
+              <button type="button" className="et-btn et-btn-ghost et-btn-sm" onClick={() => go({ after: next })}>
                 Next <ChevronRight size={14} />
               </button>
             )}
