@@ -19,6 +19,7 @@ import { redirect } from "next/navigation";
 import { StatStrip } from "@/components/dash/ui";
 import { BarChart } from "@/components/dash/BarChart";
 import { requireAdmin } from "@/lib/admin";
+import { featuresFor } from "@/lib/data/features";
 import { dayLabel, getActivityFeed } from "@/lib/data/admin";
 import { compactMoney, formatDate } from "@/lib/format";
 import { ROLE_LABELS, primaryRole } from "@/lib/roles";
@@ -38,6 +39,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   // Editors and accounts staff start in their own area.
   if (!admin.isSuper) redirect(admin.roles.includes("accountant") ? "/admin/financials" : "/admin/blog");
   const count = { count: "exact", head: true } as const;
+  const chatsOn = (await featuresFor(admin.roles)).support_chats;
 
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * DAY).toISOString();
@@ -84,7 +86,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     { icon: CalendarCheck, label: "New consulting requests", count: n(newBookings), href: "/admin/bookings" },
     { icon: Truck, label: "Printed orders to send", count: n(toSend), href: "/admin/books/orders" },
     { icon: UserCheck, label: "Course reviews to approve", count: n(reviews), href: "/admin/courses/reviews" },
-    { icon: MessagesSquare, label: "Open support chats", count: n(openChats), href: "/admin/chats" },
+    ...(chatsOn ? [{ icon: MessagesSquare, label: "Open support chats", count: n(openChats), href: "/admin/chats" }] : []),
     { icon: PenLine, label: "Draft courses", count: n(drafts), href: "/admin/courses?status=draft" },
     { icon: CalendarClock, label: "Scheduled announcements", count: n(scheduled), href: "/admin/announcements" },
   ];
@@ -129,7 +131,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           { label: "Customers", value: n(users), icon: Users, href: "/admin/users", hint: n(newUsers) ? `+${n(newUsers)} this week` : "No new customers this week" },
           { label: "Books on sale", value: n(books), icon: BookText, href: "/admin/books", hint: `${n(bookDrafts)} in draft` },
           { label: "Live courses", value: n(published), icon: BookOpen, href: "/admin/courses?status=published", hint: `${n(drafts)} in draft` },
-          { label: "Open chats", value: n(openChats), icon: MessagesSquare, href: "/admin/chats", hint: n(openChats) ? "Customers waiting" : "Inbox clear" },
+          chatsOn
+            ? { label: "Open chats", value: n(openChats), icon: MessagesSquare, href: "/admin/chats", hint: n(openChats) ? "Customers waiting" : "Inbox clear" }
+            : { label: "Printed orders to send", value: n(toSend), icon: Truck, href: "/admin/books/orders", hint: n(toSend) ? "Waiting to ship" : "Nothing to send" },
         ]}
       />
 
