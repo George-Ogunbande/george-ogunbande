@@ -3,7 +3,7 @@ import { BrandLogo, BrandMark } from "@/components/brand/BrandLogo";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, CalendarCheck, BookOpen, BookText, FileText, LifeBuoy, MessagesSquare, Newspaper, ShieldCheck, Tag, ChevronDown, ChevronsLeft, ChevronsRight, Compass, GraduationCap, LayoutDashboard, Library, LogOut, Megaphone, Menu, Moon, Search, Settings, Sun, UserRound, Users, X, type LucideIcon, Heart, Mail, ToggleRight, TrendingUp, Target } from "lucide-react";
+import { BarChart3, CalendarCheck, BookOpen, BookText, FileText, LifeBuoy, MessagesSquare, Newspaper, ShieldCheck, Tag, ChevronDown, ChevronsLeft, ChevronsRight, Compass, GraduationCap, LayoutDashboard, Library, LogOut, Megaphone, Menu, Moon, Search, Settings, Sun, UserRound, Users, X, type LucideIcon, Heart, Mail, ToggleRight, TrendingUp } from "lucide-react";
 import { useTheme, writeTheme } from "@/lib/theme";
 import { signOut } from "@/app/(app)/actions";
 import { adminSignOut } from "@/app/admin/actions";
@@ -17,7 +17,7 @@ import { Onboarding } from "@/components/dash/Onboarding";
 import { GuideTour } from "@/components/dash/GuideTour";
 import { HeaderInbox, INBOX_COUNTS } from "./HeaderInbox";
 import { PageTip } from "@/components/dash/PageTip";
-import { OPEN_LEARNING_PREFS, openLearningPrefs, type GuideState } from "@/lib/guide";
+import { OPEN_LEARNING_PREFS, type GuideState } from "@/lib/guide";
 import { loadOnboarding, type OnboardingAnswers } from "@/app/(app)/actions";
 import { ROLE_LABELS, canAccess, isStaff, primaryRole, type AdminArea, type AppRole } from "@/lib/roles";
 import { Avatar as PhotoAvatar } from "@/components/dash/Avatar";
@@ -473,19 +473,6 @@ function MenuBody({ user, initial, admin, close }: { user: ShellUser; initial: s
           <UserRound size={16} />
           Your profile
         </Link>
-      )}
-      {!admin && (
-        <button
-          type="button"
-          className="et-menu-item"
-          onClick={() => {
-            close();
-            openLearningPrefs();
-          }}
-        >
-          <Target size={16} />
-          Update learning goals
-        </button>
       )}
       <Link href={admin ? "/admin/settings" : "/settings"} onClick={close} className="et-menu-item">
         <Settings size={16} />
