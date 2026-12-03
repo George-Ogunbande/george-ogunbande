@@ -2,13 +2,11 @@ import Link from "next/link";
 import {
   BookOpen,
   BookText,
+  CalendarCheck,
   CalendarClock,
   CheckCircle2,
   ExternalLink,
-  GraduationCap,
-  Megaphone,
   MessagesSquare,
-  Newspaper,
   PenLine,
   Plus,
   Truck,
@@ -31,6 +29,9 @@ export const metadata = { title: "Dashboard" };
 
 const DAY = 86_400_000;
 
+// The bookings table is newer than the generated types, so it is read through a small untyped view.
+type Untyped = { from: (t: string) => { select: (c: string, o: { count: "exact"; head: true }) => { eq: (c: string, v: string) => PromiseLike<{ count: number | null }> } } };
+
 export default async function AdminHome({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
   const { admin, db } = await requireAdmin();
   const { denied } = await searchParams;
@@ -42,19 +43,16 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const weekAgo = new Date(now.getTime() - 7 * DAY).toISOString();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
-  const [users, newUsers, published, drafts, enrollments, newEnrollments, posts, openChats, reviews, scheduled, revenue, daily, recent, feed, books, bookDrafts, bookSales, toSend] =
+  const [users, newUsers, published, drafts, openChats, reviews, scheduled, revenue, daily, recent, feed, books, bookDrafts, bookSales, toSend, newBookings, confirmedBookings] =
     await Promise.all([
       db.from("profiles").select("id", count),
       db.from("profiles").select("id", count).gte("created_at", weekAgo),
       db.from("courses").select("id", count).eq("status", "published"),
       db.from("courses").select("id", count).eq("status", "draft"),
-      db.from("enrollments").select("user_id", count),
-      db.from("enrollments").select("user_id", count).gte("enrolled_at", weekAgo),
-      db.from("blog_posts").select("id", count).eq("status", "published"),
       db.from("support_threads").select("id", count).neq("status", "closed"),
       db.from("course_reviews").select("id", count).eq("approved", false),
       db.from("announcements").select("id", count).eq("status", "scheduled").gt("scheduled_at", now.toISOString()),
-      db.from("payments").select("amount_minor").eq("status", "success").gte("paid_at", monthStart),
+      db.from("payments").select("amount_minor, course_id, book_id").eq("status", "success").gte("paid_at", monthStart),
       db.rpc("admin_daily_activity", { p_days: 14 }),
       db
         .from("profiles")
@@ -67,10 +65,15 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       db.from("books").select("id", count).eq("status", "draft"),
       db.from("payments").select("quantity").eq("status", "success").not("book_id", "is", null),
       db.from("orders").select("id", count).eq("status", "success").eq("fulfillment", "unfulfilled"),
+      (db as unknown as Untyped).from("bookings").select("id", count).eq("status", "new"),
+      (db as unknown as Untyped).from("bookings").select("id", count).eq("status", "confirmed"),
     ]);
 
   const n = (r: { count: number | null }) => r.count ?? 0;
-  const monthRevenue = (revenue.data ?? []).reduce((sum, p) => sum + p.amount_minor, 0);
+  const paid = revenue.data ?? [];
+  const monthRevenue = paid.reduce((sum, p) => sum + p.amount_minor, 0);
+  const bookRevenue = paid.filter((p) => p.book_id).reduce((sum, p) => sum + p.amount_minor, 0);
+  const courseRevenue = paid.filter((p) => p.course_id).reduce((sum, p) => sum + p.amount_minor, 0);
   const booksSold = (bookSales.data ?? []).reduce((sum, p) => sum + p.quantity, 0);
   const signups = (daily.data ?? []).map((d) => ({ label: dayLabel(d.day), value: d.signups }));
   const signupTotal = signups.reduce((sum, d) => sum + d.value, 0);
@@ -78,6 +81,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const today = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
 
   const attention: { icon: LucideIcon; label: string; count: number; href: string }[] = [
+    { icon: CalendarCheck, label: "New consulting requests", count: n(newBookings), href: "/admin/bookings" },
     { icon: Truck, label: "Printed orders to send", count: n(toSend), href: "/admin/books/orders" },
     { icon: UserCheck, label: "Course reviews to approve", count: n(reviews), href: "/admin/courses/reviews" },
     { icon: MessagesSquare, label: "Open support chats", count: n(openChats), href: "/admin/chats" },
@@ -98,8 +102,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <Link href="/" target="_blank" className="et-btn et-btn-ghost">
             <ExternalLink size={15} /> View site
           </Link>
-          <Link href="/admin/announcements" className="et-btn et-btn-ghost">
-            <Megaphone size={15} /> New announcement
+          <Link href="/admin/bookings" className="et-btn et-btn-ghost">
+            <CalendarCheck size={15} /> Bookings
           </Link>
           <Link href="/admin/courses/new" className="et-btn et-btn-ghost">
             <Plus size={15} /> New course
@@ -114,25 +118,25 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
       <StatStrip
         items={[
-          { label: "Users", value: n(users), icon: Users, href: "/admin/users", hint: n(newUsers) ? `+${n(newUsers)} this week` : "No new users this week" },
-          { label: "Books on sale", value: n(books), icon: BookText, href: "/admin/books", hint: `${n(bookDrafts)} in draft` },
-          { label: "Live courses", value: n(published), icon: BookOpen, href: "/admin/courses?status=published", hint: `${n(drafts)} in draft` },
-          { label: "Enrollments", value: n(enrollments), icon: GraduationCap, href: "/admin/tracking", hint: n(newEnrollments) ? `+${n(newEnrollments)} this week` : "None this week" },
+          { label: "Revenue this month", value: compactMoney(monthRevenue), icon: Wallet, href: "/admin/financials", hint: "All successful payments" },
+          { label: "Book sales", value: compactMoney(bookRevenue), icon: BookText, href: "/admin/books/orders", hint: `${booksSold} sold in total` },
+          { label: "Course sales", value: compactMoney(courseRevenue), icon: BookOpen, href: "/admin/courses", hint: `${n(published)} live` },
+          { label: "Consulting requests", value: n(newBookings), icon: CalendarCheck, href: "/admin/bookings", hint: `${n(confirmedBookings)} confirmed` },
         ]}
       />
       <StatStrip
         items={[
-          { label: "Revenue this month", value: compactMoney(monthRevenue), icon: Wallet, href: "/admin/financials", hint: "Successful payments" },
-          { label: "Open chats", value: n(openChats), icon: MessagesSquare, href: "/admin/chats", hint: n(openChats) ? "Learners waiting" : "Inbox clear" },
-          { label: "Blog posts", value: n(posts), icon: Newspaper, href: "/admin/blog", hint: "Published" },
-          { label: "Books sold", value: booksSold, icon: Truck, href: "/admin/books/orders", hint: n(toSend) ? `${n(toSend)} printed to send` : "Nothing to send" },
+          { label: "Customers", value: n(users), icon: Users, href: "/admin/users", hint: n(newUsers) ? `+${n(newUsers)} this week` : "No new customers this week" },
+          { label: "Books on sale", value: n(books), icon: BookText, href: "/admin/books", hint: `${n(bookDrafts)} in draft` },
+          { label: "Live courses", value: n(published), icon: BookOpen, href: "/admin/courses?status=published", hint: `${n(drafts)} in draft` },
+          { label: "Open chats", value: n(openChats), icon: MessagesSquare, href: "/admin/chats", hint: n(openChats) ? "Customers waiting" : "Inbox clear" },
         ]}
       />
 
       <div className="et-grid-main is-stretch">
         <section className="et-card">
           <div className="et-card-head">
-            <h2>New sign-ups</h2>
+            <h2>New customers</h2>
             <span className="et-muted" style={{ fontSize: 12.5 }}>
               <b style={{ color: "var(--a-fg)" }}>{signupTotal}</b> in the last 14 days ·{" "}
               <Link href="/admin/tracking" style={{ color: "var(--accent)", fontWeight: 600 }}>
@@ -171,8 +175,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
           <section className="et-card">
             <div className="et-card-head">
-              <h2>Newest users</h2>
-              <Link href="/admin/users">All users</Link>
+              <h2>Newest customers</h2>
+              <Link href="/admin/users">All customers</Link>
             </div>
             <ul className="et-people">
               {(recent.data ?? []).map((u) => {

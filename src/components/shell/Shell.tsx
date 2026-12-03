@@ -3,11 +3,12 @@ import { BrandLogo, BrandMark } from "@/components/brand/BrandLogo";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, BookOpen, BookText, FileText, LifeBuoy, MessagesSquare, Newspaper, ShieldCheck, Tag, ChevronDown, ChevronsLeft, ChevronsRight, Compass, GraduationCap, LayoutDashboard, Library, LogOut, Megaphone, Menu, Moon, Search, Settings, Sun, UserRound, Users, X, type LucideIcon, Heart, Mail, ToggleRight, TrendingUp, Target } from "lucide-react";
+import { BarChart3, CalendarCheck, BookOpen, BookText, FileText, LifeBuoy, MessagesSquare, Newspaper, ShieldCheck, Tag, ChevronDown, ChevronsLeft, ChevronsRight, Compass, GraduationCap, LayoutDashboard, Library, LogOut, Megaphone, Menu, Moon, Search, Settings, Sun, UserRound, Users, X, type LucideIcon, Heart, Mail, ToggleRight, TrendingUp, Target } from "lucide-react";
 import { useTheme, writeTheme } from "@/lib/theme";
 import { signOut } from "@/app/(app)/actions";
 import { adminSignOut } from "@/app/admin/actions";
 import { createClient } from "@/lib/supabase/client";
+import "./dashboard-theme.css";
 import TipLayer from "./TipLayer";
 import { AiButton, AiWidget } from "./AiWidget";
 import type { FeatureKey, FeatureMap } from "@/lib/features";
@@ -41,31 +42,15 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
   (
     [
       {
-        label: "Panel",
+        label: "Overview",
         items: [
           { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true, area: "dashboard" },
-          { label: "Announcements", href: "/admin/announcements", icon: Megaphone, area: "announcements" },
-          {
-            label: "Blog",
-            href: "/admin/blog",
-            icon: Newspaper,
-            area: "blog",
-            badge: badges.comments,
-            children: [
-              { label: "All posts", href: "/admin/blog" },
-              { label: "New post", href: "/admin/blog/new" },
-              { label: "Categories", href: "/admin/blog/categories" },
-              { label: "Archives", href: "/admin/blog/archives" },
-              { label: "Post metrics", href: "/admin/blog/metrics" },
-              { label: "Comments", href: "/admin/blog/comments", badge: badges.comments },
-              { label: "Curated", href: "/admin/blog/curated" },
-            ],
-          },
         ],
       },
       {
-        label: "Manage",
+        label: "Sell",
         items: [
+          { label: "Consulting", href: "/admin/bookings", icon: CalendarCheck, area: "bookings" },
           {
             label: "Courses",
             href: "/admin/courses",
@@ -96,13 +81,12 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
               { label: "Delivery fees", href: "/admin/books/shipping" },
             ],
           },
-          { label: "Documents", href: "/admin/documents", icon: FileText, area: "documents" },
         ],
       },
       {
-        label: "Support",
+        label: "Audience",
         items: [
-          { label: "Users", href: "/admin/users", icon: Users, area: "users" },
+          { label: "Customers", href: "/admin/users", icon: Users, area: "users" },
           { label: "Chats", href: "/admin/chats", icon: MessagesSquare, area: "chats", badge: badges.chats },
           {
             label: "Emails",
@@ -114,6 +98,24 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
               { label: "Templates", href: "/admin/emails/templates" },
             ],
           },
+          {
+            label: "Blog",
+            href: "/admin/blog",
+            icon: Newspaper,
+            area: "blog",
+            badge: badges.comments,
+            children: [
+              { label: "All posts", href: "/admin/blog" },
+              { label: "New post", href: "/admin/blog/new" },
+              { label: "Categories", href: "/admin/blog/categories" },
+              { label: "Archives", href: "/admin/blog/archives" },
+              { label: "Post metrics", href: "/admin/blog/metrics" },
+              { label: "Comments", href: "/admin/blog/comments", badge: badges.comments },
+              { label: "Curated", href: "/admin/blog/curated" },
+            ],
+          },
+          { label: "Announcements", href: "/admin/announcements", icon: Megaphone, area: "announcements" },
+          { label: "Documents", href: "/admin/documents", icon: FileText, area: "documents" },
           { label: "Team", href: "/admin/team", icon: ShieldCheck, area: "team" },
         ],
       },
@@ -273,7 +275,7 @@ export default function Shell({
   const initial = display.charAt(0).toUpperCase();
 
   return (
-    <div className={`et-app${light ? " is-light" : ""}${collapsed ? " is-collapsed" : ""}${admin ? "" : " is-phone-app"}`}>
+    <div className={`et-app${light ? " is-light" : ""}${collapsed ? " is-collapsed" : ""} is-dash${admin ? "" : " is-phone-app"}`}>
       {mobileOpen && <button className="et-scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
       <aside
         className={`et-sidebar${mobileOpen ? " is-open" : ""}`}

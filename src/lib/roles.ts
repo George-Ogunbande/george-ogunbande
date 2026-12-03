@@ -34,6 +34,7 @@ export const ADMIN_AREAS = {
   books: ["super_admin"],
   blog: ["super_admin", "editor"],
   announcements: ["super_admin", "editor"],
+  bookings: ["super_admin", "editor"],
   documents: ["super_admin"],
   chats: ["super_admin"],
   tracking: ["super_admin"],

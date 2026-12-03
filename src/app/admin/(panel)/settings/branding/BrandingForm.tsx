@@ -16,6 +16,8 @@ type Initial = {
   iconUrl: string | null;
   accent: string;
   accentFg: string;
+  surface: string;
+  accent2: string;
   themeDefault: "light" | "dark";
   font: FontKey;
 };
@@ -33,18 +35,18 @@ export function BrandingForm({ initial }: { initial: Initial }) {
   const [saving, start] = useTransition();
   const [v, setV] = useState(initial);
   const set = <K extends keyof Initial>(k: K, val: Initial[K]) => setV((x) => ({ ...x, [k]: val }));
-  const accentOk = isHex(v.accent) && isHex(v.accentFg);
+  const accentOk = [v.accent, v.accentFg, v.surface, v.accent2].every(isHex);
 
   function save() {
     if (!accentOk) return show({ error: "Colors must be hex codes like #2563eb." });
-    start(async () => show((await saveBranding({ name: v.name, tagline: v.tagline, emailFromName: v.emailFromName, accent: v.accent, accentFg: v.accentFg, themeDefault: v.themeDefault, font: v.font })) ?? {}));
+    start(async () => show((await saveBranding({ name: v.name, tagline: v.tagline, emailFromName: v.emailFromName, accent: v.accent, accentFg: v.accentFg, surface: v.surface, accent2: v.accent2, themeDefault: v.themeDefault, font: v.font })) ?? {}));
   }
 
   return (
     <>
       {toast}
       {/* Live preview of the colors and font, scoped to this page until saved. */}
-      {accentOk && <style>{brandCss({ accent: v.accent, accentFg: v.accentFg, font: v.font }).replace(":root", ".sc-brand-preview")}</style>}
+      {accentOk && <style>{brandCss({ accent: v.accent, accentFg: v.accentFg, surface: v.surface, accent2: v.accent2, font: v.font }).replace(":root", ".sc-brand-preview")}</style>}
 
       <section className="et-card">
         <div className="et-card-head">
@@ -108,6 +110,22 @@ export function BrandingForm({ initial }: { initial: Initial }) {
               <input id="b-fg" value={v.accentFg} maxLength={7} onChange={(e) => set("accentFg", e.target.value.trim())} />
             </div>
             <small>Usually white. Use a dark color if the brand color is very light (yellow, lime).</small>
+          </div>
+          <div className="et-field">
+            <label htmlFor="b-surface">Page color</label>
+            <div className="sc-color">
+              <input type="color" aria-label="Pick page color" value={isHex(v.surface) ? v.surface : "#f5f1e8"} onChange={(e) => set("surface", e.target.value)} />
+              <input id="b-surface" value={v.surface} maxLength={7} onChange={(e) => set("surface", e.target.value.trim())} />
+            </div>
+            <small>The background of the dashboards. Panels and borders are shaded from it.</small>
+          </div>
+          <div className="et-field">
+            <label htmlFor="b-accent2">Second accent</label>
+            <div className="sc-color">
+              <input type="color" aria-label="Pick second accent" value={isHex(v.accent2) ? v.accent2 : "#dfb66c"} onChange={(e) => set("accent2", e.target.value)} />
+              <input id="b-accent2" value={v.accent2} maxLength={7} onChange={(e) => set("accent2", e.target.value.trim())} />
+            </div>
+            <small>Used in dark mode, where the brand color would be too dark to show.</small>
           </div>
           <div className="et-field">
             <label htmlFor="b-font">Font</label>

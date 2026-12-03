@@ -234,7 +234,7 @@ export default function Home() {
           <div className="gx-aside">
             <p>Practical support at the intersection of people and business: the strategy, systems, and conversations that help your organization move forward.</p>
             <p>For business owners and people leaders facing unclear priorities, growing teams, or HR processes that need more structure.</p>
-            <Link href="/contact" className="gx-btn gx-btn-navy">
+            <Link href="/book" className="gx-btn gx-btn-navy">
               Discuss your business <ArrowUpRight size={15} />
             </Link>
           </div>
@@ -407,7 +407,7 @@ export default function Home() {
               starts with <em>a conversation.</em>
             </h2>
           </div>
-          <Link href="/contact" className="gx-btn gx-btn-navy">
+          <Link href="/book" className="gx-btn gx-btn-navy">
             Start a conversation <ArrowUpRight size={15} />
           </Link>
         </div>

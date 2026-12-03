@@ -127,14 +127,14 @@ export async function saveAnnouncement(_prev: FormState, fd: FormData): Promise<
   return { ok: active ? "Announcement is live on learners' dashboards." : "Announcement saved (hidden)." };
 }
 
-export type BrandingInput = { name: string; tagline: string; emailFromName: string; accent: string; accentFg: string; themeDefault: "light" | "dark"; font: string };
+export type BrandingInput = { name: string; tagline: string; emailFromName: string; accent: string; accentFg: string; surface: string; accent2: string; themeDefault: "light" | "dark"; font: string };
 
 // Admin > Settings > Branding. updateTag refreshes the cached brand (lib/brand.ts) for every page at once.
 export async function saveBranding(input: BrandingInput): Promise<FormState> {
   const { admin, db } = await requireAdmin("platform");
   const name = input.name.trim().slice(0, 60);
   if (name.length < 2) return { error: "Give the school a name." };
-  if (!isHex(input.accent) || !isHex(input.accentFg)) return { error: "Colors must be hex codes like #2563eb." };
+  if (![input.accent, input.accentFg, input.surface, input.accent2].every(isHex)) return { error: "Colors must be hex codes like #2563eb." };
   if (!(input.font in FONTS)) return { error: "Pick one of the listed fonts." };
   const { error } = await db
     .from("platform_settings")
@@ -144,6 +144,8 @@ export async function saveBranding(input: BrandingInput): Promise<FormState> {
       email_from_name: input.emailFromName.trim().slice(0, 60) || null,
       accent_color: input.accent.toLowerCase(),
       accent_fg: input.accentFg.toLowerCase(),
+      surface_color: input.surface.toLowerCase(),
+      accent_2: input.accent2.toLowerCase(),
       theme_default: input.themeDefault === "dark" ? "dark" : "light",
       font: input.font,
       updated_by: admin.id,
