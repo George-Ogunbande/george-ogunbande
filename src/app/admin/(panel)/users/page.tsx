@@ -3,26 +3,49 @@ import { PageHead } from "@/components/dash/ui";
 import { requireAdmin } from "@/lib/admin";
 import { purgeExpiredUsers } from "./actions";
 import { UsersTable } from "./UsersTable";
-import { ROLE_TABS } from "./tabs";
+import { SEGMENT_TABS } from "./tabs";
 
-export const metadata = { title: "Users" };
+export const metadata = { title: "Customers" };
+
+// bookings is newer than the generated types, so it is read through a small untyped view.
+type BookingEmails = { from: (t: string) => { select: (c: string) => { limit: (n: number) => PromiseLike<{ data: { email: string }[] | null }> } } };
 
 // Up to this many accounts load at once, so search and role tabs filter in the browser as you type. Past it, the
 // list switches to searching on the server.
 const LOAD_ALL = 2000;
 const PAGE = 25;
 
-export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; role?: string; page?: string; deleted?: string }> }) {
+export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; segment?: string; page?: string; deleted?: string }> }) {
   const { db, admin } = await requireAdmin("users");
   const sp = await searchParams;
   const q = sp.q?.trim() ?? "";
-  const role = ROLE_TABS.find((t) => t.value === sp.role)?.value;
+  const segment = SEGMENT_TABS.find((t) => t.value === sp.segment)?.value;
   const page = Math.max(1, Number(sp.page) || 1);
   const deleted = sp.deleted === "1";
 
   await purgeExpiredUsers(db);
   const { data: all } = await db.rpc("admin_list_users", { p_deleted: deleted, p_limit: LOAD_ALL, p_offset: 0 });
   const everyone = all ?? [];
+
+  // What each person has bought: one pass over paid payments (and the consulting requests by email), added up here.
+  const [{ data: paid }, { data: asked }] = await Promise.all([
+    db.from("payments").select("user_id, order_id, amount_minor, book_id, course_id, quantity, paid_at").eq("status", "success").limit(20000),
+    (db as unknown as BookingEmails).from("bookings").select("email").limit(20000),
+  ]);
+  type Spend = { spent: number; orders: Set<string>; books: number; courses: number; last: string | null };
+  const spend = new Map<string, Spend>();
+  for (const p of paid ?? []) {
+    if (!p.user_id) continue;
+    const s = spend.get(p.user_id) ?? { spent: 0, orders: new Set<string>(), books: 0, courses: 0, last: null };
+    s.spent += p.amount_minor;
+    if (p.order_id) s.orders.add(p.order_id);
+    if (p.book_id) s.books += p.quantity ?? 1;
+    if (p.course_id) s.courses += 1;
+    if (p.paid_at && (!s.last || p.paid_at > s.last)) s.last = p.paid_at;
+    spend.set(p.user_id, s);
+  }
+  const calls = new Map<string, number>();
+  for (const b of asked ?? []) calls.set(b.email.toLowerCase(), (calls.get(b.email.toLowerCase()) ?? 0) + 1);
   const total = Number(everyone[0]?.total_count ?? 0);
   const local = total <= LOAD_ALL;
 
@@ -32,7 +55,6 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     : ((
         await db.rpc("admin_list_users", {
           p_search: q || undefined,
-          p_role: role,
           p_deleted: deleted,
           p_limit: PAGE,
           p_offset: (page - 1) * PAGE,
@@ -41,31 +63,40 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="et-page">
-      <PageHead title={deleted ? "Deleted users" : "Users"} sub={deleted ? "Restorable for 30 days, then erased automatically." : `${total} ${total === 1 ? "account" : "accounts"}`}>
+      <PageHead title={deleted ? "Deleted customers" : "Customers"} sub={deleted ? "Restorable for 30 days, then erased automatically." : `${total} ${total === 1 ? "account" : "accounts"}`}>
         <div className="et-inline">
           <Link href={deleted ? "/admin/users" : "/admin/users?deleted=1"} className="et-btn et-btn-ghost">
-            {deleted ? "Active users" : "Deleted users"}
+            {deleted ? "Active customers" : "Deleted customers"}
           </Link>
         </div>
       </PageHead>
       <UsersTable
-        key={local ? "local" : `${q}|${role}|${page}`}
-        rows={rows.map((u) => ({
+        key={local ? "local" : `${q}|${page}`}
+        rows={rows
+          .map((u) => {
+            const s = spend.get(u.id);
+            return {
           id: u.id,
           email: u.email,
           name: u.full_name ?? "",
           avatar: u.avatar_url,
           roles: u.roles,
           status: u.status,
-          enrolled: u.enrollment_count,
-          courses: u.course_count,
+          spent: s?.spent ?? 0,
+          orders: s?.orders.size ?? 0,
+          books: s?.books ?? 0,
+          courses: s?.courses ?? 0,
+          calls: calls.get(u.email.toLowerCase()) ?? 0,
+          lastPurchase: s?.last ?? null,
           joined: u.created_at,
           lastSignIn: u.last_sign_in_at,
           confirmed: u.email_confirmed,
-        }))}
+            };
+          })
+          .sort((a, b) => b.spent - a.spent || (a.joined < b.joined ? 1 : -1))}
         local={local}
         serverTotal={local ? 0 : Number(rows[0]?.total_count ?? 0)}
-        initial={{ q, role, page }}
+        initial={{ q, segment, page }}
         deleted={deleted}
         adminId={admin.id}
       />

@@ -1,10 +1,9 @@
-import type { AppRole } from "@/lib/roles";
-
-// The role tabs on /admin/users. Shared by the server page (reading ?role=) and the client table.
-export const ROLE_TABS: { label: string; value?: AppRole }[] = [
+// The tabs on /admin/users. Who a person is comes from what they bought, not from a school role. Staff are the
+// accounts that can open the admin. Shared by the server page and the client table.
+export type Segment = "buyers" | "subscribers" | "team";
+export const SEGMENT_TABS: { label: string; value?: Segment }[] = [
   { label: "All" },
-  { label: "Instructors", value: "tutor" },
-  { label: "Editors", value: "editor" },
-  { label: "Accounts", value: "accountant" },
-  { label: "Super admins", value: "super_admin" },
+  { label: "Buyers", value: "buyers" },
+  { label: "Signed up", value: "subscribers" },
+  { label: "Team", value: "team" },
 ];

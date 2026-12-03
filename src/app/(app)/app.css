@@ -3734,3 +3734,16 @@ button.et-pl-box:hover{border-color:var(--accent)}
 .et-brand-text:has(.sc-wordmark){flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 .et-brand-text:has(.sc-wordmark) small{margin-top:0}
 .et-brand-text .sc-wordmark{font-size:17px}
+
+/* Tables marked et-stack turn into one card per row on phones: the header goes, and each cell shows its own label. */
+@media(max-width:720px){
+.et-stack thead{display:none}
+.et-stack,.et-stack tbody,.et-stack tr,.et-stack td{display:block;width:100%}
+.et-stack tr{padding:12px 16px;border-bottom:1px solid var(--a-border)}
+.et-stack tr:last-child{border-bottom:0}
+.et-stack td{padding:5px 0;border:0;text-align:left}
+.et-stack td[data-label]{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right}
+.et-stack td[data-label]::before{content:attr(data-label);color:var(--a-faint);font-size:12px;text-align:left}
+.et-stack td b,.et-stack td small{max-width:none}
+.et-stack td[data-main]{padding-bottom:8px}
+}
