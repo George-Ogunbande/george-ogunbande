@@ -15,8 +15,9 @@ export async function updateBooking(_prev: FormState, fd: FormData): Promise<For
   if (!status) return { error: "Pick a status from the list." };
 
   // bookings isn't in the generated types yet (migration 0004), so this uses an untyped client.
-  const { error } = await (db as unknown as SupabaseClient).from("bookings").update({ status, notes: notes || null }).eq("id", id);
+  const { data, error } = await (db as unknown as SupabaseClient).from("bookings").update({ status, notes: notes || null }).eq("id", id).select("id");
   if (error) return { error: "Couldn't save. Please try again." };
+  if (!data?.length) return { error: "That booking no longer exists." };
   await audit(admin.id, "booking.update", { type: "booking", id }, { status });
   refresh();
   return { ok: "Saved." };

@@ -7,8 +7,13 @@ import { validSignature, verifyTransaction } from "@/lib/paystack";
 export async function POST(request: NextRequest) {
   const raw = await request.text();
   if (!validSignature(raw, request.headers.get("x-paystack-signature"))) return NextResponse.json({ error: "Bad signature" }, { status: 401 });
-  const event = JSON.parse(raw) as { event: string; data?: { reference?: string } };
-  if (event.event === "charge.success" && event.data?.reference) {
+  let event: { event?: string; data?: { reference?: string } };
+  try {
+    event = JSON.parse(raw);
+  } catch {
+    return NextResponse.json({ error: "Bad payload" }, { status: 400 });
+  }
+  if (event.event === "charge.success" && typeof event.data?.reference === "string" && event.data.reference.length <= 100) {
     // Re-check with Paystack rather than trusting the payload's amounts.
     const verified = await verifyTransaction(event.data.reference);
     if (verified.status && verified.data) await fulfillOrder(verified.data);

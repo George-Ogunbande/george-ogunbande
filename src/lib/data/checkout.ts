@@ -213,6 +213,12 @@ export async function completeFreeOrder(orderId: string) {
   return completeOrder(order, new Date().toISOString(), `/checkout/complete?order=${order.reference}${order.user_id ? "" : `&email=${encodeURIComponent(maskEmail(order.email))}`}`);
 }
 
+// Writes a note on a paid order that needs a person to finish it. The dashboard counts these ("Paid, but ...").
+async function flagOrder(orderId: string, what: string) {
+  console.error(`order ${orderId}: ${what}`);
+  await createAdminClient().from("orders").update({ note: `Paid, but ${what}. Check this order and grant access by hand.` }).eq("id", orderId);
+}
+
 // Marks the order paid, enrolls the buyer in every course and takes printed books out of stock. E-books need
 // nothing more: a paid payments row is what unlocks the download. Only the call that flips the order
 // from pending (or failed) to success does anything.
@@ -245,16 +251,24 @@ async function completeOrder(order: OrderRow, paidAt: string, destination: strin
   if (order.coupon_id) await recordRedemption({ ...order, user_id: userId });
   await rewardReferrer(userId, order.total_minor);
 
-  const { data: items } = await db
+  // The order is already marked paid, so a failure from here on would leave a buyer who has paid with nothing. Each
+  // step is checked, and a failure is written on the order (shown on the dashboard) so access can be granted by hand.
+  const { data: items, error: itemsError } = await db
     .from("payments")
     .update({ status: "success", paid_at: paidAt, user_id: userId })
     .eq("order_id", order.id)
     .select("id, course_id, book_id, book_format, quantity");
-  await Promise.all((items ?? []).filter((i) => i.book_id && i.book_format === "print").map((i) => db.rpc("take_book_stock", { p_book: i.book_id!, p_qty: i.quantity })));
+  if (itemsError) {
+    await flagOrder(order.id, "the item payments could not be recorded");
+    return { ok: true, destination };
+  }
+  const stock = await Promise.all((items ?? []).filter((i) => i.book_id && i.book_format === "print").map((i) => db.rpc("take_book_stock", { p_book: i.book_id!, p_qty: i.quantity })));
+  if (stock.some((r) => r.error)) await flagOrder(order.id, "stock could not be reduced for a printed book");
   const courseIds = (items ?? []).flatMap((i) => (i.course_id ? [i.course_id] : []));
   if (courseIds.length) {
-    await db.from("enrollments").upsert(courseIds.map((course_id) => ({ user_id: userId, course_id })), { onConflict: "user_id,course_id", ignoreDuplicates: true });
-    await renewAccess(userId, courseIds);
+    const { error: enrollError } = await db.from("enrollments").upsert(courseIds.map((course_id) => ({ user_id: userId, course_id })), { onConflict: "user_id,course_id", ignoreDuplicates: true });
+    if (enrollError) await flagOrder(order.id, "course access could not be granted");
+    else await renewAccess(userId, courseIds);
   }
   after(() => emailOrderReceipt(order.id));
   // New accounts get their login details; buyers who already had an account just sign in as usual.
