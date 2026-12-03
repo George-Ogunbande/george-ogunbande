@@ -1,115 +1,138 @@
+import Link from "next/link";
 import { after } from "next/server";
-import { getCatalog, getMyCourses, quizProgress } from "@/lib/data/learn";
-import { getLearnerProfile } from "@/lib/data/profile";
-import { getChecklist, getGuideState } from "@/lib/data/guide";
-import { getQuizStats, getQuizzesToDo } from "@/lib/data/dashboard";
-import { LearnBoard } from "@/components/dash/LearnBoard";
-import { BADGE_INFO, nextBadge } from "@/lib/badges";
-import type { Task } from "@/components/dash/LearnBoardClient";
-import { WelcomeHero } from "@/components/dash/WelcomeHero";
-import { MobileHome } from "@/components/dash/MobileHome";
-import { getPlatformSettings } from "@/lib/platform";
+import { BookOpen, BookText, CalendarCheck, Download } from "lucide-react";
+import { EmptyMini } from "@/components/dash/ui";
+import { BookCover } from "@/components/market/BookGrid";
 import { AnnouncementBar } from "@/components/dash/AnnouncementBar";
 import { getCurrentUser } from "@/lib/auth";
+import { getMyCourses } from "@/lib/data/learn";
+import { getMyBooks } from "@/lib/data/books";
 import { syncBadges } from "@/lib/data/badges";
 import { syncCertificates } from "@/lib/data/certificates";
 import { sendDueAnnouncements } from "@/lib/email/notify";
+import { getPlatformSettings } from "@/lib/platform";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { formatBytes } from "@/lib/format";
 
-export const metadata = { title: "Learn" };
+export const metadata = { title: "My library" };
 
-export default async function LearnDashboard() {
+type BookingRow = { id: string; engagement: string; format: string; event_date: string | null; status: string };
+type BookingsView = { from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { order: (c: string, o: { ascending: boolean }) => { limit: (n: number) => PromiseLike<{ data: BookingRow[] | null }> } } } } };
+
+const STATUS: Record<string, string> = { new: "Received", contacted: "In touch", confirmed: "Confirmed", declined: "Declined", done: "Done" };
+
+// What this customer has bought or booked, in one place: e-books, courses and consulting.
+export default async function MyLibrary() {
   const user = await getCurrentUser();
-  // Sends any scheduled announcement whose time has passed (claimed once, so this is cheap when there's nothing due).
   after(sendDueAnnouncements);
-  // Landing page after sign-in, so it also catches badges earned outside a lesson (e.g. Pioneer).
-  const [mine, platform, profile, guide, quiz, catalog] = await Promise.all([
-    getMyCourses(),
-    getPlatformSettings(),
-    getLearnerProfile(user.id),
-    getGuideState(user.id),
-    getQuizStats(),
-    getCatalog(24),
-    syncBadges(user.id),
-    syncCertificates(user.id),
-  ]);
+  const [mine, books, platform] = await Promise.all([getMyCourses(), getMyBooks(user.id), getPlatformSettings(), syncBadges(user.id), syncCertificates(user.id)]);
+  // The bookings table is newer than the generated types, so it is read through a small untyped view.
+  const { data: bookings } = await (createAdminClient() as unknown as BookingsView)
+    .from("bookings")
+    .select("id, engagement, format, event_date, status")
+    .eq("email", user.email.toLowerCase())
+    .order("created_at", { ascending: false })
+    .limit(5);
+
+  const first = (user.name || "there").split(" ")[0];
   const active = mine.filter((c) => !c.completed);
-  const [quizzes, quizCounts, checklist] = await Promise.all([
-    getQuizzesToDo(active.map((c) => ({ id: c.id, title: c.title }))),
-    quizProgress(
-      user.id,
-      mine.map((c) => c.id),
-    ),
-    guide.checklist_hidden ? Promise.resolve([]) : getChecklist(user.id, guide),
-  ]);
-  const quizTotal = [...quizCounts.values()].reduce((n, q) => n + q.quizzes, 0);
-  const quizPassed = [...quizCounts.values()].reduce((n, q) => n + q.passed, 0);
-  const now = new Date().toISOString();
-  const soon = new Date(Date.parse(now) + 30 * 86400e3).toISOString();
-  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  // The banner's one next step: the course they touched most recently, else something new to start.
-  const current = active[0];
-  const hero = current
-    ? {
-        message: current.done
-          ? `You're ${current.progress}% through ${current.title}. Keep going to reach your goal.`
-          : `You're enrolled in ${current.title}. Start your first lesson today.`,
-        cta: { label: current.done ? "Continue learning" : "Start learning", href: `/learn/course/${current.id}` },
-      }
-    : mine.length
-      ? { message: "You've finished every course you started. Ready for the next one?", cta: { label: "Find a new course", href: "/learn/browse" } }
-      : { message: "Find your first course and start learning today. Your progress, badges, and certificates start here.", cta: { label: "Browse courses", href: "/learn/browse" } };
-  // Tasks: the next lesson and quizzes still to pass, then the getting-started steps.
-  const at = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-  const tasks: Task[] = [
-    ...(current ? [{ key: "continue", label: `Continue ${current.title}`, hint: `${current.lessonsLeft} ${current.lessonsLeft === 1 ? "lesson" : "lessons"} left`, href: `/learn/course/${current.id}`, done: false }] : []),
-    ...quizzes.slice(0, 2).map((q) => ({ key: `quiz-${q.id}`, label: `Pass ${q.title}`, hint: q.courseTitle, href: `/learn/course/${q.courseId}/quiz/${q.id}`, done: false })),
-    // Courses whose access ends within 30 days.
-    ...active
-      .filter((c) => c.expiresAt && !c.expired && c.expiresAt < soon)
-      .map((c) => ({ key: `ends-${c.id}`, label: `Finish ${c.title}`, hint: "Access ends", when: at(c.expiresAt!), href: `/learn/course/${c.id}`, done: false })),
-    ...checklist,
-  ];
-  // Overall progress across every enrolled course, for the banner.
-  const totalLessons = mine.reduce((n, c) => n + c.lessonCount, 0);
-  const lessonsDone = mine.reduce((n, c) => n + c.done, 0);
-  const overall = totalLessons ? Math.round((lessonsDone / totalLessons) * 100) : 0;
+  const nothing = !mine.length && !books.ebooks.length && !books.orders.length && !bookings?.length;
 
   return (
-    <div className="et-page et-home">
-      <MobileHome
-        name={(user.name || "there").split(" ")[0]}
-        avatar={{ src: user.avatarUrl, seed: user.name || user.email }}
-        inbox="/learn/announcements"
-        courses={active}
-      />
+    <div className="et-page">
       {platform.announcement && <AnnouncementBar text={platform.announcement.text} link={platform.announcement.link} />}
-      <WelcomeHero
-        name={(user.name || "there").split(" ")[0]}
-        date={today}
-        message={hero.message}
-        cta={hero.cta}
-        variant="strip"
-        avatar={{ src: user.avatarUrl, seed: user.name || user.email }}
-        stat={mine.length ? { value: overall, label: "Overall progress" } : null}
-      />
-      <LearnBoard
-        current={current ?? null}
-        weeks={profile?.heatmap.weeks ?? []}
-        secondsLearned={profile?.stats.secondsLearned ?? 0}
-        streak={profile?.heatmap.currentStreak ?? 0}
-        quiz={quiz}
-        quizzes={quizzes}
-        quizTotal={quizTotal}
-        quizPassed={quizPassed}
-        tasks={tasks}
-        badges={(profile?.badges ?? []).map((b) => ({ id: b.id, label: BADGE_INFO[b.id]?.label ?? b.id }))}
-        next={
-          profile
-            ? nextBadge({ joinedAt: profile.profile.joinedAt, lessonsDone, coursesCompleted: mine.filter((c) => c.completed).length, longestStreak: profile.heatmap.longestStreak })
-            : null
-        }
-        available={catalog.filter((c) => !mine.some((m) => m.id === c.id)).slice(0, 8)}
-      />
+      <div className="et-admin-head">
+        <div>
+          <h1>Welcome back, {first}</h1>
+          <p className="et-muted">Your books, courses and bookings in one place.</p>
+        </div>
+        {active[0] && (
+          <Link href={`/learn/course/${active[0].id}`} className="et-btn et-btn-primary">
+            Continue {active[0].title}
+          </Link>
+        )}
+      </div>
+
+      {nothing && (
+        <section className="et-card">
+          <EmptyMini icon={BookText} title="Nothing here yet" action={{ href: "/books", label: "Browse books" }}>
+            Books and courses you buy, and consulting you book, show up here.
+          </EmptyMini>
+        </section>
+      )}
+
+      {books.ebooks.length > 0 && (
+        <section className="et-card">
+          <div className="et-card-head">
+            <h2>My books</h2>
+            <Link href="/learn/books">All books and orders</Link>
+          </div>
+          <ul className="et-mybooks">
+            {books.ebooks.slice(0, 4).map((b) => (
+              <li key={b.id}>
+                <BookCover url={b.coverUrl} title={b.title} />
+                <div>
+                  <Link href={`/books/${b.slug}`}>
+                    <b>{b.title}</b>
+                  </Link>
+                  <small>{[b.author, b.fileSize ? formatBytes(b.fileSize) : null].filter(Boolean).join(" · ")}</small>
+                </div>
+                <a href={`/api/books/${b.id}/download`} className="et-btn et-btn-primary et-btn-sm">
+                  <Download size={14} /> Download
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {mine.length > 0 && (
+        <section className="et-card">
+          <div className="et-card-head">
+            <h2>My courses</h2>
+            <Link href="/learn/courses">All courses</Link>
+          </div>
+          <ul className="et-people">
+            {mine.slice(0, 5).map((c) => (
+              <li key={c.id}>
+                <Link href={`/learn/course/${c.id}`}>
+                  <span className="et-set-icon">
+                    <BookOpen size={16} />
+                  </span>
+                  <span className="et-people-main">
+                    <b>{c.title}</b>
+                    <small>{c.completed ? "Completed" : `${c.progress}% done`}</small>
+                  </span>
+                  <span className="et-tag">{c.completed ? "Review" : c.done ? "Continue" : "Start"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {bookings && bookings.length > 0 && (
+        <section className="et-card">
+          <div className="et-card-head">
+            <h2>My bookings</h2>
+            <Link href="/book">Book a call</Link>
+          </div>
+          <ul className="et-people">
+            {bookings.map((b) => (
+              <li key={b.id}>
+                <span className="et-set-icon">
+                  <CalendarCheck size={16} />
+                </span>
+                <span className="et-people-main">
+                  <b>{b.engagement}</b>
+                  <small>{[b.format, b.event_date].filter(Boolean).join(" · ")}</small>
+                </span>
+                <span className="et-tag">{STATUS[b.status] ?? b.status}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

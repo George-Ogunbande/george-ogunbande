@@ -25,7 +25,7 @@ import { CartButton } from "@/components/market/CartButton";
 import { MobileSection, MobileFab, MobileTabBar, MobileTopBar, mobileTabs } from "./MobileChrome";
 
 export type ShellUser = { id: string; name: string; email: string; roles: AppRole[]; avatarUrl: string | null };
-type SubItem = { label: string; href: string; badge?: number };
+type SubItem = { label: string; href: string; badge?: number; feature?: FeatureKey };
 type Item = { label: string; href: string; icon: LucideIcon; exact?: boolean; badge?: number; area?: AdminArea; children?: SubItem[]; feature?: FeatureKey };
 type Group = { label: string; items: Item[] };
 
@@ -33,7 +33,7 @@ const account: Group = {
   label: "Account",
   items: [
     { label: "Profile", href: "/profile", icon: UserRound },
-    { label: "Support", href: "/support", icon: LifeBuoy },
+    { label: "Support", href: "/support", icon: LifeBuoy, feature: "support_chats" },
     { label: "Settings", href: "/settings", icon: Settings },
   ],
 };
@@ -60,12 +60,12 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
             children: [
               { label: "All courses", href: "/admin/courses" },
               { label: "New course", href: "/admin/courses/new" },
-              { label: "Categories", href: "/admin/courses/categories" },
-              { label: "Students", href: "/admin/courses/students" },
-              { label: "Course metrics", href: "/admin/courses/metrics" },
-              { label: "Quizzes", href: "/admin/courses/quizzes" },
+              { label: "Categories", href: "/admin/courses/categories", feature: "course_categories" },
+              { label: "Buyers", href: "/admin/courses/students" },
+              { label: "Course metrics", href: "/admin/courses/metrics", feature: "course_metrics" },
+              { label: "Quizzes", href: "/admin/courses/quizzes", feature: "course_quizzes" },
               { label: "Reviews", href: "/admin/courses/reviews", badge: badges.reviews },
-              { label: "Certificates", href: "/admin/courses/certificates" },
+              { label: "Certificates", href: "/admin/courses/certificates", feature: "course_certificates" },
             ],
           },
           {
@@ -87,7 +87,7 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
         label: "Audience",
         items: [
           { label: "Customers", href: "/admin/users", icon: Users, area: "users" },
-          { label: "Chats", href: "/admin/chats", icon: MessagesSquare, area: "chats", badge: badges.chats },
+          { label: "Chats", href: "/admin/chats", icon: MessagesSquare, area: "chats", badge: badges.chats, feature: "support_chats" },
           {
             label: "Emails",
             href: "/admin/emails",
@@ -114,7 +114,7 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
               { label: "Curated", href: "/admin/blog/curated" },
             ],
           },
-          { label: "Announcements", href: "/admin/announcements", icon: Megaphone, area: "announcements" },
+          { label: "Announcements", href: "/admin/announcements", icon: Megaphone, area: "announcements", feature: "announcements" },
           { label: "Documents", href: "/admin/documents", icon: FileText, area: "documents" },
           { label: "Team", href: "/admin/team", icon: ShieldCheck, area: "team" },
         ],
@@ -131,7 +131,7 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
         items: [
           { label: "Settings", href: "/admin/settings", icon: Settings, area: "settings" },
           { label: "Features", href: "/admin/settings/features", icon: ToggleRight, area: "platform" },
-          { label: "Tracking", href: "/admin/tracking", icon: BarChart3, area: "tracking" },
+          { label: "Tracking", href: "/admin/tracking", icon: BarChart3, area: "tracking", feature: "tracking" },
         ],
       },
     ] satisfies Group[]
@@ -143,17 +143,17 @@ const learnNav: Group[] = [
   {
     label: "Overview",
     items: [
-      { label: "Dashboard", href: "/learn", icon: LayoutDashboard, exact: true },
-      { label: "Announcements", href: "/learn/announcements", icon: Megaphone },
+      { label: "My library", href: "/learn", icon: LayoutDashboard, exact: true },
+      { label: "Announcements", href: "/learn/announcements", icon: Megaphone, feature: "announcements" },
     ],
   },
   {
-    label: "Learning",
+    label: "My purchases",
     items: [
-      { label: "My courses", href: "/learn/courses", icon: Library },
-      { label: "Browse courses", href: "/learn/browse", icon: Compass },
-      { label: "Saved", href: "/learn/saved", icon: Heart },
       { label: "My books", href: "/learn/books", icon: BookText },
+      { label: "My courses", href: "/learn/courses", icon: Library },
+      { label: "Browse courses", href: "/learn/browse", icon: Compass, feature: "course_browse" },
+      { label: "Saved", href: "/learn/saved", icon: Heart, feature: "course_browse" },
     ],
   },
   account,
@@ -259,6 +259,7 @@ export default function Shell({
       ...g,
       items: g.items
         .filter((i) => !i.feature || features[i.feature] !== false)
+        .map((i) => (i.children ? { ...i, children: i.children.filter((c) => !c.feature || features[c.feature] !== false) } : i))
         // Unread support replies on Support; kept live by the header's messages menu.
         .map((i) => (!admin && i.href === "/support" && unread.support ? { ...i, badge: unread.support } : i)),
     }))

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Shell from "@/components/shell/Shell";
 import { requireAdmin } from "@/lib/admin";
 import { canAccess } from "@/lib/roles";
+import { featuresFor } from "@/lib/data/features";
 import "@/app/(app)/app.css";
 
 export const metadata: Metadata = {
@@ -35,9 +36,12 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
     ? await db.from("orders").select("id", { count: "exact", head: true }).eq("status", "success").eq("fulfillment", "unfulfilled")
     : { count: 0 };
 
+  const features = await featuresFor(admin.roles);
+
   return (
     <Shell
       mode="admin"
+      features={features}
       badges={{ chats: chats ?? 0, comments: comments ?? 0, reviews: reviews ?? 0, bookOrders: bookOrders ?? 0 }}
       user={{ id: admin.id, name: admin.name, email: admin.email, roles: admin.roles, avatarUrl: admin.avatarUrl }}
     >
