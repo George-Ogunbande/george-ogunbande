@@ -143,11 +143,15 @@ export async function deleteAccount(_prev: FormState, fd: FormData): Promise<For
   const { supabase, user } = await authed();
   if (text(fd, "confirm") !== "DELETE") return { error: 'Type DELETE to confirm.' };
 
+  const { data: roles } = await createAdminClient().from("user_roles").select("role").eq("user_id", user.id).neq("role", "student");
+  if (roles?.length) return { error: "Team accounts can't be deleted here. Ask a super admin to remove your team role first." };
+
   const { error } = await createAdminClient()
     .from("profiles")
     .update({ deleted_at: new Date().toISOString(), deleted_by: user.id })
     .eq("id", user.id);
   if (error) return { error: "Could not delete your account. Contact support." };
+  await createAdminClient().auth.admin.updateUserById(user.id, { ban_duration: "876000h" });
 
   await supabase.auth.signOut({ scope: "global" });
   redirect("/login");
@@ -171,7 +175,7 @@ export async function removeCard(fd: FormData) {
 // Cover banner saves immediately on upload, separate from the details form.
 export async function saveCover(url: string | null) {
   const { supabase, user } = await authed();
-  if (url && !/^https?:\/\//.test(url)) return { error: "Invalid image URL." };
+  if (url && !keyFromUrl(url)?.startsWith("banners/")) return { error: "Upload an image first." };
   const { data: before } = await supabase.from("profiles").select("cover_url").eq("id", user.id).single();
   const { error } = await supabase.from("profiles").update({ cover_url: url }).eq("id", user.id);
   if (error) return { error: "Could not save your cover." };
@@ -231,7 +235,7 @@ export async function claimUsername(raw: string): Promise<{ ok?: string; error?:
 export async function saveAvatar(url: string | null) {
   const { supabase, user } = await authed();
   // An uploaded photo (full URL) or one of the character faces (a site path like /avatars/03.svg).
-  if (url && !/^https?:\/\//.test(url) && !isAvatarFace(url)) return { error: "Invalid image URL." };
+  if (url && !keyFromUrl(url)?.startsWith("avatars/") && !isAvatarFace(url)) return { error: "Upload an image first." };
   const { data: before } = await supabase.from("profiles").select("avatar_url").eq("id", user.id).single();
   const { error } = await supabase.from("profiles").update({ avatar_url: url }).eq("id", user.id);
   if (error) return { error: "Could not save your photo." };

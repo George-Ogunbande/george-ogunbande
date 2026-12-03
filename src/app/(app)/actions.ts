@@ -77,8 +77,8 @@ export async function saveOnboarding(answers: OnboardingAnswers | null, update =
   if (answers) {
     const goals = parseGoals(answers.goals?.join(","));
     if (goals.length) patch.learning_goal = [...new Set(goals)].join(",");
-    if (answers.level) patch.skill_level = answers.level;
-    if (answers.hours) {
+    if (answers.level && answers.level in LEVEL_LABELS) patch.skill_level = answers.level;
+    if (answers.hours && answers.hours in GOAL_FOR_HOURS) {
       patch.weekly_hours = answers.hours;
       patch.weekly_goal = GOAL_FOR_HOURS[answers.hours];
     }
