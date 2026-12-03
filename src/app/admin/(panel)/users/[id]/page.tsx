@@ -364,7 +364,7 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
           <section className="et-card">
             <div className="et-card-head">
               <h2>Consulting requests</h2>
-              <Link href="/admin/bookings">All bookings</Link>
+              <Link href="/admin/consulting/requests">All bookings</Link>
             </div>
             {requests.data?.length ? (
               <div className="et-table-wrap">

@@ -52,7 +52,7 @@ async function Bookings({ searchParams }: Props) {
   const counts = (s: BookingStatus) => perStatus[BOOKING_STATUSES.indexOf(s)]?.count ?? 0;
   const everything = total.count ?? 0;
   const pages = Math.max(1, Math.ceil((matching ?? 0) / PAGE));
-  const href = (v: string, n = 1) => `/admin/bookings?show=${v}${n > 1 ? `&page=${n}` : ""}`;
+  const href = (v: string, n = 1) => `/admin/consulting/requests?show=${v}${n > 1 ? `&page=${n}` : ""}`;
 
   if (error) {
     return (

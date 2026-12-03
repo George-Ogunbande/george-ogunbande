@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   // The buyer area used to live at /learn. Old emails, bookmarks and saved notification links keep working.
   async redirects() {
     return [
+      { source: "/admin/bookings", destination: "/admin/consulting/requests", permanent: true },
       { source: "/learn", destination: "/library", permanent: true },
       { source: "/learn/:path*", destination: "/library/:path*", permanent: true },
     ];

@@ -25,7 +25,7 @@ import { CartButton } from "@/components/market/CartButton";
 import { MobileSection, MobileFab, MobileTabBar, MobileTopBar, mobileTabs } from "./MobileChrome";
 
 export type ShellUser = { id: string; name: string; email: string; roles: AppRole[]; avatarUrl: string | null };
-type SubItem = { label: string; href: string; badge?: number; feature?: FeatureKey };
+type SubItem = { label: string; href: string; badge?: number; feature?: FeatureKey; area?: AdminArea };
 type Item = { label: string; href: string; icon: LucideIcon; exact?: boolean; badge?: number; area?: AdminArea; children?: SubItem[]; feature?: FeatureKey };
 type Group = { label: string; items: Item[] };
 
@@ -50,7 +50,18 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
       {
         label: "Sell",
         items: [
-          { label: "Consulting", href: "/admin/bookings", icon: CalendarCheck, area: "bookings" },
+          {
+            label: "Consulting",
+            href: "/admin/consulting",
+            icon: CalendarCheck,
+            area: "bookings",
+            children: [
+              { label: "Calls", href: "/admin/consulting" },
+              { label: "Requests", href: "/admin/consulting/requests" },
+              { label: "Availability", href: "/admin/consulting/availability", area: "scheduling" },
+              { label: "Session types", href: "/admin/consulting/types", area: "scheduling" },
+            ],
+          },
           {
             label: "Courses",
             href: "/admin/courses",
@@ -136,7 +147,12 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
       },
     ] satisfies Group[]
   )
-    .map((g) => ({ ...g, items: g.items.filter((i) => canAccess(roles, i.area)) }))
+    .map((g) => ({
+      ...g,
+      items: g.items
+        .filter((i) => canAccess(roles, i.area))
+        .map((i) => (i.children ? { ...i, children: i.children.filter((c) => !c.area || canAccess(roles, c.area)) } : i)),
+    }))
     .filter((g) => g.items.length);
 
 const learnNav: Group[] = [
@@ -325,7 +341,7 @@ export default function Shell({
               </button>
             </form>
           ) : (
-            <Link href="/book" className="et-callcard" data-tip="Book a call" data-tour="book-call">
+            <Link href="/consult" className="et-callcard" data-tip="Book a call" data-tour="book-call">
               <CalendarCheck size={18} />
               <span className="et-callcard-text">
                 <strong>Book a call</strong>

@@ -35,3 +35,15 @@ select cron.schedule(
   );
   $$
 );
+
+-- Reminder emails for booked calls (a day before and an hour before), every 10 minutes.
+select cron.schedule(
+  'appointment-reminders',
+  '*/10 * * * *',
+  $$
+  select net.http_get(
+    url := 'https://YOUR-DOMAIN/api/cron/appointment-reminders',
+    headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret'))
+  );
+  $$
+);

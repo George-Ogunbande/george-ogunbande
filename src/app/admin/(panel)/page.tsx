@@ -35,7 +35,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const { admin, db } = await requireAdmin();
   const { denied } = await searchParams;
   // Editors and accounts staff start in their own area.
-  if (!admin.isSuper) redirect(admin.roles.includes("accountant") ? "/admin/financials" : admin.roles.includes("support") ? "/admin/bookings" : "/admin/blog");
+  if (!admin.isSuper) redirect(admin.roles.includes("accountant") ? "/admin/financials" : admin.roles.includes("support") ? "/admin/consulting/requests" : "/admin/blog");
   const count = { count: "exact", head: true } as const;
   const flags = await featuresFor(admin.roles);
   const chatsOn = flags.support_chats;
@@ -84,7 +84,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   const attention: { icon: LucideIcon; label: string; count: number; href: string }[] = [
     { icon: Wallet, label: "Paid orders that need finishing", count: n(stuckOrders), href: "/admin/financials" },
-    { icon: CalendarCheck, label: "New consulting requests", count: n(newBookings), href: "/admin/bookings" },
+    { icon: CalendarCheck, label: "New consulting requests", count: n(newBookings), href: "/admin/consulting/requests" },
     { icon: Truck, label: "Printed orders to send", count: n(toSend), href: "/admin/books/orders" },
     { icon: UserCheck, label: "Course reviews to approve", count: n(reviews), href: "/admin/courses/reviews" },
     ...(chatsOn ? [{ icon: MessagesSquare, label: "Open support chats", count: n(openChats), href: "/admin/chats" }] : []),
@@ -105,7 +105,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <Link href="/" target="_blank" className="et-btn et-btn-ghost">
             <ExternalLink size={15} /> View site
           </Link>
-          <Link href="/admin/bookings" className="et-btn et-btn-ghost">
+          <Link href="/admin/consulting/requests" className="et-btn et-btn-ghost">
             <CalendarCheck size={15} /> Bookings
           </Link>
           <Link href="/admin/courses/new" className="et-btn et-btn-ghost">
@@ -124,7 +124,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           { label: "Revenue this month", value: compactMoney(monthRevenue), icon: Wallet, href: "/admin/financials", hint: "All successful payments" },
           { label: "Book sales", value: compactMoney(bookRevenue), icon: BookText, href: "/admin/books/orders", hint: `${booksSold} sold in total` },
           { label: "Course sales", value: compactMoney(courseRevenue), icon: BookOpen, href: "/admin/courses", hint: `${n(published)} live` },
-          { label: "Consulting requests", value: n(newBookings), icon: CalendarCheck, href: "/admin/bookings", hint: `${n(confirmedBookings)} confirmed` },
+          { label: "Consulting requests", value: n(newBookings), icon: CalendarCheck, href: "/admin/consulting/requests", hint: `${n(confirmedBookings)} confirmed` },
         ]}
       />
       <StatStrip
