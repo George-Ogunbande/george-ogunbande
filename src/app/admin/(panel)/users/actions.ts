@@ -4,6 +4,7 @@ import { renewAccess } from "@/lib/data/access";
 import { refresh } from "next/cache";
 import { audit, requireAdmin } from "@/lib/admin";
 import { ROLE_LABELS, type AppRole } from "@/lib/roles";
+import { isUuid } from "@/lib/validate";
 import type { FormState } from "@/lib/form-state";
 import { purgeAccount } from "@/lib/data/account-purge";
 
@@ -13,8 +14,9 @@ const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 // Loads the target. Nobody edits their own account from here.
 async function guardTarget(targetId: string) {
   const ctx = await requireAdmin("users");
+  if (!isUuid(targetId)) throw new Error("User not found.");
   if (targetId === ctx.admin.id) throw new Error("You can't change your own account here.");
-  const { data: target } = await ctx.db.from("profiles").select("id, status, full_name, deleted_at").eq("id", targetId).single();
+  const { data: target } = await ctx.db.from("profiles").select("id, status, full_name, deleted_at").eq("id", targetId).maybeSingle();
   if (!target) throw new Error("User not found.");
   return { ...ctx, target };
 }
@@ -97,6 +99,7 @@ export async function setUserStatus(fd: FormData) {
 export async function sendPasswordReset(_prev: FormState, fd: FormData): Promise<FormState> {
   const { admin, db } = await requireAdmin("users");
   const id = str(fd, "id");
+  if (!isUuid(id)) return { error: "User not found." };
   const { data } = await db.auth.admin.getUserById(id);
   const email = data.user?.email;
   if (!email) return { error: "This user has no email address." };
@@ -111,7 +114,8 @@ export async function grantCourseAccess(_prev: FormState, fd: FormData): Promise
   const { admin, db } = await requireAdmin("users");
   const userId = str(fd, "id");
   const courseId = str(fd, "course_id");
-  if (!courseId) return { error: "Pick a course." };
+  if (!isUuid(userId)) return { error: "User not found." };
+  if (!isUuid(courseId)) return { error: "Pick a course." };
   const { error } = await db.from("enrollments").insert({ user_id: userId, course_id: courseId });
   if (error?.code === "23505") {
     // Already enrolled: if their access had ended, this gives them a fresh period.
@@ -128,6 +132,7 @@ export async function revokeCourseAccess(fd: FormData) {
   const { admin, db } = await requireAdmin("users");
   const userId = str(fd, "id");
   const courseId = str(fd, "course_id");
+  if (!isUuid(userId) || !isUuid(courseId)) return;
   await db.from("enrollments").delete().eq("user_id", userId).eq("course_id", courseId);
   await audit(admin.id, "user.revoke_course", { type: "user", id: userId }, { course_id: courseId });
   refresh();

@@ -3,9 +3,11 @@ import { refresh, updateTag } from "next/cache";
 import { audit, requireAdmin } from "@/lib/admin";
 import { deleteObject, keyFromUrl } from "@/lib/r2";
 import type { FormState } from "@/lib/form-state";
+import { text } from "@/lib/validate";
 import { FONTS, isHex } from "@/lib/brand-shared";
 
-const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
+const str = (fd: FormData, key: string) => text(fd.get(key), 600);
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // "x.com/yourschool" or a full URL → https URL; "" stays empty; null when it isn't a valid link.
 function link(raw: string): string | null {
@@ -21,6 +23,8 @@ function link(raw: string): string | null {
 export async function savePlatformSettings(_prev: FormState, fd: FormData): Promise<FormState> {
   const { admin, db } = await requireAdmin("platform");
   const whatsapp = str(fd, "support_whatsapp");
+  const supportEmail = str(fd, "support_email").toLowerCase();
+  if (supportEmail && !EMAIL.test(supportEmail)) return { error: "Enter a valid support email." };
   if (whatsapp && !/^\+?[0-9 ]{7,20}$/.test(whatsapp)) return { error: "WhatsApp number should look like +234 801 234 5678." };
 
   const socials: Record<string, string | null> = {};
@@ -33,7 +37,7 @@ export async function savePlatformSettings(_prev: FormState, fd: FormData): Prom
   const { error } = await db
     .from("platform_settings")
     .update({
-      support_email: str(fd, "support_email") || null,
+      support_email: supportEmail || null,
       support_whatsapp: whatsapp || null,
       ...socials,
       updated_by: admin.id,
@@ -41,7 +45,7 @@ export async function savePlatformSettings(_prev: FormState, fd: FormData): Prom
     })
     .eq("id", true);
   if (error) return { error: "Could not save settings." };
-  await audit(admin.id, "settings.update", undefined, { support_email: str(fd, "support_email") || null });
+  await audit(admin.id, "settings.update", undefined, { support_email: supportEmail || null });
   updateTag("brand"); // legal pages show the support email
   refresh();
   return { ok: "Platform settings saved." };
@@ -49,7 +53,7 @@ export async function savePlatformSettings(_prev: FormState, fd: FormData): Prom
 
 export async function saveAdminProfile(_prev: FormState, fd: FormData): Promise<FormState> {
   const { admin, db } = await requireAdmin("settings");
-  const name = str(fd, "full_name");
+  const name = str(fd, "full_name").slice(0, 120);
   if (!name) return { error: "Add your name." };
   // The photo saves on its own from the crop modal (saveAvatar), so this only touches the name.
   const { error } = await db.from("profiles").update({ full_name: name }).eq("id", admin.id);
@@ -62,7 +66,7 @@ export async function saveAdminProfile(_prev: FormState, fd: FormData): Promise<
 export async function saveHeroBackground(_prev: FormState, fd: FormData): Promise<FormState> {
   const { admin, db } = await requireAdmin("platform");
   const url = fd.get("reset") === "1" ? "" : str(fd, "hero_bg_url");
-  if (url && !/^https?:\/\//.test(url)) return { error: "Upload an image first." };
+  if (url && !keyFromUrl(url)?.startsWith("banners/")) return { error: "Upload an image first." };
 
   const { data: before } = await db.from("platform_settings").select("hero_bg_url").single();
   const { error } = await db
@@ -113,7 +117,7 @@ export async function saveAnnouncement(_prev: FormState, fd: FormData): Promise<
   const text = str(fd, "announcement_text").slice(0, 200);
   const active = fd.get("announcement_active") === "on";
   const href = str(fd, "announcement_link");
-  const url = href.startsWith("/") ? href : link(href);
+  const url = href.startsWith("/") && !href.startsWith("//") ? href : link(href);
   if (url === null) return { error: "The link isn't a valid web address. Use a full link or a path like /learn/browse." };
   if (active && !text) return { error: "Write the announcement before turning it on." };
 
@@ -165,7 +169,7 @@ const BRAND_IMAGES = ["logo_url", "logo_dark_url", "icon_url"] as const;
 export async function setBrandImage(field: (typeof BRAND_IMAGES)[number], url: string | null): Promise<FormState> {
   const { admin, db } = await requireAdmin("platform");
   if (!BRAND_IMAGES.includes(field)) return { error: "Unknown image." };
-  if (url && !/^https:\/\//.test(url)) return { error: "Upload an image first." };
+  if (url && !keyFromUrl(url)?.startsWith("brand/")) return { error: "Upload an image first." };
   const { data: before } = await db.from("platform_settings").select(field).single();
   const { error } = await db
     .from("platform_settings")

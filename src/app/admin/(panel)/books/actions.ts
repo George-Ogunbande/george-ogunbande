@@ -45,7 +45,7 @@ export async function saveBook(_prev: FormState, fd: FormData): Promise<FormStat
   const savedCover = cover && id ? (await db.from("books").select("cover_url").eq("id", id).maybeSingle()).data?.cover_url : null;
   if (cover && cover !== savedCover && !keyFromUrl(cover)?.startsWith("covers/")) return { error: "That cover didn't upload properly. Upload it again." };
   const kept = !newKey && str(fd, "file", 600) ? existing : null;
-  const file = newKey ? { file_key: newKey, file_name: str(fd, "file_name", 200) || null, file_size: Number(str(fd, "file_size", 20)) || null } : (kept ?? { file_key: null, file_name: null, file_size: null });
+  const file = newKey ? { file_key: newKey, file_name: str(fd, "file_name", 200) || null, file_size: Math.min(Math.max(Math.floor(Number(str(fd, "file_size", 20))) || 0, 0), 300 * 1024 * 1024) || null } : (kept ?? { file_key: null, file_name: null, file_size: null });
 
   if (digital && !file.file_key) return { error: "Upload the e-book file (PDF or EPUB), or switch the e-book off." };
   if (digital && !(digitalPrice > 0)) return { error: "Enter the e-book price in naira." };

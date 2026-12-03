@@ -5,6 +5,7 @@ import { sendDueAnnouncements } from "@/lib/email/notify";
 import { audit, requireAdminFeature } from "@/lib/admin";
 import { deleteObject, keyFromUrl } from "@/lib/r2";
 import { sanitizeRichText } from "@/lib/sanitize";
+import { isUuid } from "@/lib/validate";
 import { stripHtml, type Announcement, type AnnouncementStatus } from "@/lib/announcements";
 
 const COLS = "id, title, body, status, pinned, created_at, scheduled_at, cover_image_url, cover_video_url, course_id";
@@ -25,14 +26,15 @@ type Result = { data?: Announcement; error?: string };
 
 function validate(input: AnnouncementInput): string | null {
   if (!input.title.trim()) return "Add a title.";
+  if (input.body.length > 100_000) return "That announcement is too long.";
   if (!stripHtml(input.body)) return "Write the announcement.";
   if (input.status === "scheduled") {
     if (!input.scheduled_at) return "Please pick a date and time.";
     if (Date.parse(input.scheduled_at) <= Date.now()) return "Scheduled time must be in the future.";
   }
-  if (input.cover_image_url && !/^https?:\/\//.test(input.cover_image_url)) return "Cover image must be an uploaded image.";
+  if (input.cover_image_url && !keyFromUrl(input.cover_image_url)?.startsWith("blog/")) return "Cover image must be an uploaded image.";
   if (input.cover_video_url && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(input.cover_video_url)) return "Cover video must be a YouTube link.";
-  if (input.course_id && !/^[0-9a-f-]{36}$/i.test(input.course_id)) return "Pick a course from the list.";
+  if (input.course_id && !isUuid(input.course_id)) return "Pick a course from the list.";
   return null;
 }
 
@@ -65,6 +67,7 @@ export async function createAnnouncement(input: AnnouncementInput): Promise<Resu
 
 export async function updateAnnouncement(id: string, input: AnnouncementInput): Promise<Result> {
   const { admin, db } = await requireAdminFeature("announcements", "announcements");
+  if (!isUuid(id)) return { error: "That announcement could not be found." };
   const problem = validate(input);
   if (problem) return { error: problem };
   const { data: before } = await db.from("announcements").select("cover_image_url").eq("id", id).maybeSingle();
@@ -79,6 +82,7 @@ export async function updateAnnouncement(id: string, input: AnnouncementInput): 
 
 export async function deleteAnnouncement(id: string): Promise<{ error?: string }> {
   const { admin, db } = await requireAdminFeature("announcements", "announcements");
+  if (!isUuid(id)) return { error: "Delete failed." };
   const { data: before } = await db.from("announcements").select("title, cover_image_url").eq("id", id).maybeSingle();
   const { error } = await db.from("announcements").delete().eq("id", id);
   if (error) return { error: "Delete failed." };
