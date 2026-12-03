@@ -10,7 +10,7 @@ const coverOf = (a: Announcement) => (a.cover_video_url ? getYoutubeThumbnail(a.
 function Card({ a }: { a: Announcement }) {
   const cover = coverOf(a);
   return (
-    <Link href={`/learn/announcements/${a.id}`} className={`et-card et-ann-card${a.pinned ? " is-pinned" : ""}`}>
+    <Link href={`/library/announcements/${a.id}`} className={`et-card et-ann-card${a.pinned ? " is-pinned" : ""}`}>
       {cover && (
         <span className="et-ann-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -42,7 +42,7 @@ function Card({ a }: { a: Announcement }) {
 function Row({ a }: { a: Announcement }) {
   const cover = coverOf(a);
   return (
-    <Link href={`/learn/announcements/${a.id}`} className={`et-card et-ann-row${a.pinned ? " is-pinned" : ""}`}>
+    <Link href={`/library/announcements/${a.id}`} className={`et-card et-ann-row${a.pinned ? " is-pinned" : ""}`}>
       <span className="et-ann-row-thumb">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {cover ? <img src={cover} alt="" /> : <Megaphone size={20} />}

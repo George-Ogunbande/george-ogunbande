@@ -95,10 +95,10 @@ export function Welcome() {
       </div>
 
       <div className="et-welcome-actions">
-        <Link href="/signup?next=/learn" className="et-welcome-primary">
+        <Link href="/signup?next=/library" className="et-welcome-primary">
           Get started
         </Link>
-        <Link href="/login?next=/learn" className="et-welcome-secondary">
+        <Link href="/login?next=/library" className="et-welcome-secondary">
           I already have an account
         </Link>
         <p className="et-welcome-legal">

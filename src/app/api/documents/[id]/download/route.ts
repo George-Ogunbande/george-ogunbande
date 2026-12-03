@@ -9,12 +9,12 @@ import { isUuid } from "@/lib/validate";
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const to = (path: string) => NextResponse.redirect(new URL(path, request.url));
-  if (!isUuid(id)) return to("/learn");
+  if (!isUuid(id)) return to("/library");
   const supabase = await createClient();
   const viewer = await sessionUser(supabase);
   if (!viewer) return to(`/login?next=${encodeURIComponent(request.nextUrl.pathname)}`);
   const { data: doc } = await supabase.from("documents").select("file_key, file_url, file_name, title").eq("id", id).maybeSingle();
-  if (!doc) return to("/learn");
+  if (!doc) return to("/library");
   // Files uploaded before keys were stored fall back to their saved address.
   if (!doc.file_key) return NextResponse.redirect(doc.file_url);
   const ext = doc.file_key.split(".").pop() ?? "pdf";

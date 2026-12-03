@@ -3,6 +3,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // The buyer area used to live at /learn. Old emails, bookmarks and saved notification links keep working.
+  async redirects() {
+    return [
+      { source: "/learn", destination: "/library", permanent: true },
+      { source: "/learn/:path*", destination: "/library/:path*", permanent: true },
+    ];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

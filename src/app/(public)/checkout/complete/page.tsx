@@ -33,10 +33,10 @@ async function NextSteps({ searchParams }: Props) {
       <>
         <p>Your receipt is on its way to <b>{viewer.email}</b>. Everything you bought is ready in your account.</p>
         <div className="et-home-ctas">
-          <Link href="/learn/courses" className="et-btn et-btn-primary et-home-btn">
+          <Link href="/library/courses" className="et-btn et-btn-primary et-home-btn">
             <BookOpen size={16} /> My courses
           </Link>
-          <Link href="/learn/books" className="et-btn et-btn-ghost et-home-btn">
+          <Link href="/library/books" className="et-btn et-btn-ghost et-home-btn">
             <BookText size={16} /> My books
           </Link>
         </div>

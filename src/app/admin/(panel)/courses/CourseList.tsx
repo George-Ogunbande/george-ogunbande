@@ -157,7 +157,7 @@ export function CourseList({ courses, categories, metrics }: { courses: AdminCou
                               <Undo2 size={14} />
                             </button>
                           )}
-                          <Link href={`/learn/course/${c.id}`} target="_blank" data-tip="Preview as a learner" aria-label="Preview">
+                          <Link href={`/library/course/${c.id}`} target="_blank" data-tip="Preview as a learner" aria-label="Preview">
                             <Eye size={14} />
                           </Link>
                           <Link href={`/admin/courses/${c.id}`} data-tip="Edit" aria-label="Edit">

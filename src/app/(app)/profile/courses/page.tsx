@@ -19,6 +19,6 @@ async function Courses() {
   const data = await getLearnerProfile(user.id);
   if (!data) notFound();
   return (
-    <ProfileCourses data={data} courseHref={(id) => `/learn/course/${id}`} />
+    <ProfileCourses data={data} courseHref={(id) => `/library/course/${id}`} />
   );
 }

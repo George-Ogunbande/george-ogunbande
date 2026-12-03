@@ -20,8 +20,8 @@ export const openLearningPrefs = () => window.dispatchEvent(new Event(OPEN_LEARN
 
 // One tip per main learner page, shown the first time they open it. Keyed by exact path.
 export const PAGE_TIPS: Record<string, { title: string; body: string }> = {
-  "/learn/browse": { title: "Find your next course", body: "Every course we offer. Use the level filters, or For you to see the best matches for your goals." },
-  "/learn/courses": { title: "Your courses live here", body: "Everything you've enrolled in, with your progress. Open a course to pick up exactly where you stopped." },
-  "/learn/saved": { title: "Saved for later", body: "Tap the heart on any course to keep it here until you're ready to start." },
-  "/learn/announcements": { title: "Announcements", body: "Updates from the team: new courses, changes and events." },
+  "/library/browse": { title: "Find your next course", body: "Every course we offer. Use the level filters, or For you to see the best matches for your goals." },
+  "/library/courses": { title: "Your courses live here", body: "Everything you've enrolled in, with your progress. Open a course to pick up exactly where you stopped." },
+  "/library/saved": { title: "Saved for later", body: "Tap the heart on any course to keep it here until you're ready to start." },
+  "/library/announcements": { title: "Announcements", body: "Updates from the team: new courses, changes and events." },
 };

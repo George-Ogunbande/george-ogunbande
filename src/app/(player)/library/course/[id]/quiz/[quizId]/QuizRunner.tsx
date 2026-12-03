@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, ListChecks, RotateCcw, Trophy, X } from "lucide-react";
-import { submitQuiz, type QuizResult } from "@/app/(app)/learn/course-actions";
+import { submitQuiz, type QuizResult } from "@/app/(app)/library/course-actions";
 
 export function QuizRunner({
   courseId,

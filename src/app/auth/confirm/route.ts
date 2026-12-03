@@ -11,9 +11,9 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const tokenHash = params.get("token_hash");
   const type = params.get("type") as EmailOtpType | null;
-  const next = params.get("next") ?? "/learn";
+  const next = params.get("next") ?? "/library";
   // Only same-site paths, never another domain.
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/learn";
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/library";
 
   if (tokenHash && type && TYPES.includes(type)) {
     const supabase = await createClient();

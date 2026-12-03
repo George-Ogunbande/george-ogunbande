@@ -17,7 +17,7 @@ import { announcementEmail, bookShippedEmail, receiptEmail, guestAccessEmail, ch
 export async function emailWelcome(userId: string) {
   const r = await recipient(userId);
   if (!r) return;
-  const email = await compose("welcome", { name: r.name, browse_url: `${siteUrl()}/learn/browse` }, () => welcomeEmail({ name: r.name }));
+  const email = await compose("welcome", { name: r.name, browse_url: `${siteUrl()}/library/browse` }, () => welcomeEmail({ name: r.name }));
   await sendEmail({ to: r.email, userId, kind: "welcome", ref: userId, ...email });
 }
 
@@ -31,7 +31,7 @@ export async function emailEnrolled(userId: string, courseId: string) {
   if (!r || !c) return;
   const instructor = c.instructor?.full_name ?? null;
   const access = e?.expires_at ? `${accessPeriod(c.access_days)} (until ${formatDate(e.expires_at)})` : "Lifetime";
-  const email = await compose("enrolled", { name: r.name, course: c.title, instructor: instructor ?? "{{brand}}", access, course_url: `${siteUrl()}/learn/course/${courseId}` }, () =>
+  const email = await compose("enrolled", { name: r.name, course: c.title, instructor: instructor ?? "{{brand}}", access, course_url: `${siteUrl()}/library/course/${courseId}` }, () =>
     enrolledEmail({ name: r.name, course: c.title, instructor, courseId, access }),
   );
   await sendEmail({ to: r.email, userId, kind: "enrolled", ref: courseId, ...email });
@@ -75,7 +75,7 @@ export async function emailReviewReply(reviewId: string) {
   const r = await recipient(rv.user_id, "course_updates");
   if (!r) return;
   const course = rv.course?.title ?? "your course";
-  const email = await compose("review_reply", { name: r.name, course, reply: rv.admin_reply, course_url: `${siteUrl()}/learn/course/${rv.course_id}` }, () =>
+  const email = await compose("review_reply", { name: r.name, course, reply: rv.admin_reply, course_url: `${siteUrl()}/library/course/${rv.course_id}` }, () =>
     reviewReplyEmail({ name: r.name, course, courseId: rv.course_id, reply: rv.admin_reply! }),
   );
   await sendEmail({ to: r.email, userId: r.userId, kind: "review_reply", ref: reviewId, ...email });
@@ -100,7 +100,7 @@ export async function sendDueAnnouncements() {
     }
     const summary = stripHtml(a.body);
     const stored = await storedTemplate("announcement");
-    const url = a.course_id ? `${siteUrl()}/learn/announcements/${a.id}` : `${siteUrl()}/learn/announcements`;
+    const url = a.course_id ? `${siteUrl()}/library/announcements/${a.id}` : `${siteUrl()}/library/announcements`;
     const mails: Mail[] = people.map((r) => ({
       to: r.email,
       userId: r.userId,
@@ -128,7 +128,7 @@ async function orderSummary(orderId: string) {
   // One course goes straight to it; anything else opens the dashboard.
   const onlyCourse = rows.length === 1 && rows[0].course_id ? rows[0].course_id : null;
   // Orders with only books open My books, where e-books download and printed orders are tracked.
-  const next = onlyCourse ? `/learn/course/${onlyCourse}` : rows.length && rows.every((r) => r.book_id) ? "/learn/books" : "/learn";
+  const next = onlyCourse ? `/library/course/${onlyCourse}` : rows.length && rows.every((r) => r.book_id) ? "/library/books" : "/library";
   return { order, titles, next, onlyCourse: !!onlyCourse };
 }
 
@@ -145,7 +145,7 @@ export async function emailOrderReceipt(orderId: string) {
     date: new Date(s.order.paid_at ?? Date.now()).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
     item_url: `${siteUrl()}${s.next}`,
   };
-  const cta = s.onlyCourse ? "Start the course" : s.next === "/learn/books" ? "Go to my books" : "Go to my dashboard";
+  const cta = s.onlyCourse ? "Start the course" : s.next === "/library/books" ? "Go to my books" : "Go to my dashboard";
   const email = await compose("receipt", vars, () => receiptEmail({ ...vars, url: vars.item_url, cta }));
   await sendEmail({ to: r.email, userId: r.userId, kind: "receipt", ref: s.order.reference, ...email });
 }
@@ -164,7 +164,7 @@ export async function emailBookShipped(orderId: string) {
     reference: o.reference,
     address: [o.shipping_address, o.shipping_city, o.state, o.country].filter(Boolean).join(", "),
     tracking: o.tracking,
-    url: `${siteUrl()}/learn/books`,
+    url: `${siteUrl()}/library/books`,
   });
   await sendEmail({ to: o.email, userId: o.user_id, kind: "book_shipped", ref: o.reference, ...mail });
 }

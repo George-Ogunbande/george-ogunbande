@@ -16,8 +16,8 @@ export default async function MePage() {
   const display = user.name || user.email;
 
   const learning: Row[] = [
-    { label: "Announcements", href: "/learn/announcements", icon: Megaphone },
-    { label: "Saved", href: "/learn/saved", icon: Heart },
+    { label: "Announcements", href: "/library/announcements", icon: Megaphone },
+    { label: "Saved", href: "/library/saved", icon: Heart },
     { label: "Certificates", href: "/profile/certificates", icon: Award },
   ];
   const account: Row[] = [

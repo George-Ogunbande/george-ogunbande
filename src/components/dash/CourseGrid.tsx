@@ -3,7 +3,7 @@ import { defaultAvatar } from "@/lib/avatars";
 import { Cover } from "@/components/dash/ui";
 import { formatPrice } from "@/lib/format";
 import { ArrowRight, BookOpen, Heart, Sparkles, Star } from "lucide-react";
-import { enrollFree, toggleSaved } from "@/app/(app)/learn/actions";
+import { enrollFree, toggleSaved } from "@/app/(app)/library/actions";
 import type { CourseCard } from "@/lib/data/learn";
 
 export function CourseGrid({ courses, enrolledIds, savedIds }: { courses: (CourseCard & { reason?: string | null })[]; enrolledIds: Set<string>; savedIds?: Set<string> }) {
@@ -15,7 +15,7 @@ export function CourseGrid({ courses, enrolledIds, savedIds }: { courses: (Cours
         return (
           <article key={c.id} className="et-card et-course et-ccard">
             {/* The whole card opens the course; the save and enroll buttons sit above this link. */}
-            <Link href={enrolled ? `/learn/course/${c.id}` : `/learn/browse/${c.id}`} className="et-ccard-link" aria-label={enrolled ? `Continue ${c.title}` : `View ${c.title}`} />
+            <Link href={enrolled ? `/library/course/${c.id}` : `/library/browse/${c.id}`} className="et-ccard-link" aria-label={enrolled ? `Continue ${c.title}` : `View ${c.title}`} />
             <div className="et-ccard-media">
               <Cover url={c.coverUrl} />
               <span className="et-ccard-level">{c.level}</span>
@@ -62,7 +62,7 @@ export function CourseGrid({ courses, enrolledIds, savedIds }: { courses: (Cours
                 <b className="et-ccard-price">{formatPrice(c.priceMinor, c.currency)}</b>
               )}
               {enrolled ? (
-                <Link href={`/learn/course/${c.id}`} className="et-btn et-btn-primary et-btn-sm">
+                <Link href={`/library/course/${c.id}`} className="et-btn et-btn-primary et-btn-sm">
                   Continue <ArrowRight size={14} />
                 </Link>
               ) : c.priceMinor === 0 ? (

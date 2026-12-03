@@ -16,7 +16,7 @@ export function catalogTile(c: CourseCard & { reason?: string | null }, mine: Ma
     title: c.title,
     summary: c.summary,
     coverUrl: c.coverUrl,
-    href: enrolled ? `/learn/course/${c.id}` : `/learn/browse/${c.id}`,
+    href: enrolled ? `/library/course/${c.id}` : `/library/browse/${c.id}`,
     tags: [c.level, ...(forYou.has(c.id) ? ["for-you"] : [])],
     tagline: c.reason ?? c.category,
     forYou: !!c.reason,

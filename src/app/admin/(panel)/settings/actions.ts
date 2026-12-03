@@ -118,7 +118,7 @@ export async function saveAnnouncement(_prev: FormState, fd: FormData): Promise<
   const active = fd.get("announcement_active") === "on";
   const href = str(fd, "announcement_link");
   const url = href.startsWith("/") && !href.startsWith("//") ? href : link(href);
-  if (url === null) return { error: "The link isn't a valid web address. Use a full link or a path like /learn/browse." };
+  if (url === null) return { error: "The link isn't a valid web address. Use a full link or a path like /library/browse." };
   if (active && !text) return { error: "Write the announcement before turning it on." };
 
   const { error } = await db

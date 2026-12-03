@@ -50,7 +50,7 @@ async function Detail({ params }: Props) {
 
   return (
     <div className="et-page">
-      <Link href="/learn/announcements" className="et-back">
+      <Link href="/library/announcements" className="et-back">
         <ArrowLeft size={14} /> All announcements
       </Link>
       {hasCover ? (

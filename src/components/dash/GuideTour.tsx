@@ -13,11 +13,11 @@ type Step = { targets?: string[]; icon: LucideIcon | null; title: string; body: 
 
 const STEPS: Step[] = [
   { icon: null, title: "Welcome", body: "Here's a one-minute tour of where everything lives. You can replay it any time from your account menu." },
-  { targets: ["/learn"], icon: LayoutDashboard, title: "Your dashboard", body: "Home base: the course to continue, your weekly goal, streak and badges." },
-  { targets: ["/learn/browse"], icon: Compass, title: "Find courses", body: "Browse every course. For you shows the best matches for your goals." },
-  { targets: ["/learn/courses"], icon: Library, title: "My courses", body: "Everything you're enrolled in, with your progress. Open one to pick up exactly where you stopped." },
-  { targets: ["/learn/announcements"], icon: Megaphone, title: "Announcements", body: "News from the team: new courses, changes and events." },
-  { targets: ["/learn/saved"], icon: Heart, title: "Saved", body: "Courses you've hearted, kept here until you're ready to start." },
+  { targets: ["/library"], icon: LayoutDashboard, title: "Your dashboard", body: "Home base: the course to continue, your weekly goal, streak and badges." },
+  { targets: ["/library/browse"], icon: Compass, title: "Find courses", body: "Browse every course. For you shows the best matches for your goals." },
+  { targets: ["/library/courses"], icon: Library, title: "My courses", body: "Everything you're enrolled in, with your progress. Open one to pick up exactly where you stopped." },
+  { targets: ["/library/announcements"], icon: Megaphone, title: "Announcements", body: "News from the team: new courses, changes and events." },
+  { targets: ["/library/saved"], icon: Heart, title: "Saved", body: "Courses you've hearted, kept here until you're ready to start." },
   { targets: ["search"], icon: Search, title: "Search the menu", body: "Looking for a page? Type here, or press ⌘K (Ctrl+K on Windows) from anywhere." },
   { targets: ["account", "/me"], icon: UserRound, title: "Your account", body: "Profile, settings and sign out. Take this tour again from here whenever you need it." },
   { icon: BadgeCheck, title: "You're all set", body: "Start with a course that fits your goals. The getting-started list on your dashboard shows what to do next." },

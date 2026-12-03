@@ -23,7 +23,7 @@ async function Saved() {
   if (!saved.length)
     return (
       <section className="et-card">
-        <EmptyMini icon={Heart} title="Nothing saved yet" action={{ href: "/learn/browse", label: "Browse courses" }}>
+        <EmptyMini icon={Heart} title="Nothing saved yet" action={{ href: "/library/browse", label: "Browse courses" }}>
           Tap the heart on any course to save it for later.
         </EmptyMini>
       </section>

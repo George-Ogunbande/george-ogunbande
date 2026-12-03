@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
         question: r.content,
         at: r.created_at,
         where: r.feature === "lesson_chat" ? (r.lesson?.title ?? r.course?.title ?? "A lesson") : "AI assistant",
-        href: r.feature === "lesson_chat" && r.course_id ? `/learn/course/${r.course_id}${r.lesson ? `?lesson=${r.lesson.id}` : ""}` : null,
+        href: r.feature === "lesson_chat" && r.course_id ? `/library/course/${r.course_id}${r.lesson ? `?lesson=${r.lesson.id}` : ""}` : null,
       })),
     },
     { headers: { "Cache-Control": "no-store" } },
@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
       .limit(8),
   ]);
   const roleList = (roles ?? []).map((r) => r.role);
-  const learning = (enrolled ?? []).filter((e) => e.course).map((e) => `- ${e.course!.title}${e.completed_at ? " (completed)" : ""}: /learn/course/${e.course!.id}`);
+  const learning = (enrolled ?? []).filter((e) => e.course).map((e) => `- ${e.course!.title}${e.completed_at ? " (completed)" : ""}: /library/course/${e.course!.id}`);
   const courses = (catalogue ?? []).map((c) => `- ${c.title} (${c.level}, ${c.price_minor === 0 ? "free" : "paid"}): /courses/${c.slug}${c.summary ? `. ${promptText(c.summary, 140)}` : ""}`);
 
   const brand = await getBrand();
@@ -116,8 +116,8 @@ export async function POST(request: NextRequest) {
     teaching?.length ? `Courses they teach: ${teaching.map((c) => `${c.title} (${c.status})`).join("; ")}` : "",
     courses.length ? `Courses on ${brand.name} you can recommend (only these, never invent courses):\n${courses.join("\n")}` : "",
     [
-      "Where things are in the app (link with markdown, e.g. [My courses](/learn/courses)):",
-      "Dashboard /learn, My courses /learn/courses, Browse courses /learn/browse, Saved /learn/saved, Announcements /learn/announcements, Certificates /profile/certificates, Profile /profile, Settings /settings (name, username, photo or character avatar, password), Support /support.",
+      "Where things are in the app (link with markdown, e.g. [My courses](/library/courses)):",
+      "Dashboard /library, My courses /library/courses, Browse courses /library/browse, Saved /library/saved, Announcements /library/announcements, Certificates /profile/certificates, Profile /profile, Settings /settings (name, username, photo or character avatar, password), Support /support.",
       isStaff(roleList) ? "Staff manage courses, users and settings in the admin dashboard at /admin." : "",
       "Inside a course, each lesson has an Ask AI tab for questions about that lesson.",
     ]

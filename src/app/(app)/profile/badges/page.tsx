@@ -53,7 +53,7 @@ async function BadgesContent() {
             <p>{next.badge.how}</p>
             <Progress value={percent(next.current, next.target)} label={`${next.current} / ${next.target} ${next.unit}`} />
             <div>
-              <Link href={data.courses.length ? "/learn/courses" : "/learn/browse"} className="et-btn et-btn-primary">
+              <Link href={data.courses.length ? "/library/courses" : "/library/browse"} className="et-btn et-btn-primary">
                 {data.courses.length ? "Continue learning" : "Find a course"} <ArrowRight size={15} />
               </Link>
             </div>

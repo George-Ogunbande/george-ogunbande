@@ -30,7 +30,7 @@ export const TEMPLATES: TemplateDef[] = [
     group: "app",
     when: "First time someone finishes or skips the welcome guide",
     subject: "Welcome to {{brand}}, {{name}}",
-    placeholders: [name, P("browse_url", "Browse courses link", `${SITE()}/learn/browse`)],
+    placeholders: [name, P("browse_url", "Browse courses link", `${SITE()}/library/browse`)],
     starter: {
       banner: "welcome",
       parts: [
@@ -47,7 +47,7 @@ export const TEMPLATES: TemplateDef[] = [
     group: "app",
     when: "Enrolling in a course",
     subject: "You're enrolled: {{course}}",
-    placeholders: [name, course, P("instructor", "Instructor", "Nnamdi Obi"), P("access", "Access", "Lifetime"), P("course_url", "Course link", `${SITE()}/learn/course/…`)],
+    placeholders: [name, course, P("instructor", "Instructor", "Nnamdi Obi"), P("access", "Access", "Lifetime"), P("course_url", "Course link", `${SITE()}/library/course/…`)],
     starter: {
       banner: "enrolled",
       parts: [
@@ -126,7 +126,7 @@ export const TEMPLATES: TemplateDef[] = [
     group: "app",
     when: "Admin replies to a course review",
     subject: "Reply to your review of {{course}}",
-    placeholders: [name, course, P("reply", "Our reply", "Thank you, Ada! We're adding a module on responsive layouts next month."), P("course_url", "Course link", `${SITE()}/learn/course/…`)],
+    placeholders: [name, course, P("reply", "Our reply", "Thank you, Ada! We're adding a module on responsive layouts next month."), P("course_url", "Course link", `${SITE()}/library/course/…`)],
     starter: {
       banner: "review_reply",
       parts: [
@@ -148,7 +148,7 @@ export const TEMPLATES: TemplateDef[] = [
       name,
       P("title", "Announcement title", "New: course details pages"),
       P("summary", "Announcement text", "You can now open any course to see its full outline, reviews and instructor before you enroll."),
-      P("announcement_url", "Announcements link", `${SITE()}/learn/announcements`),
+      P("announcement_url", "Announcements link", `${SITE()}/library/announcements`),
     ],
     starter: {
       banner: "announcement",
@@ -172,7 +172,7 @@ export const TEMPLATES: TemplateDef[] = [
       P("amount", "Amount paid", "₦12,000"),
       P("reference", "Payment reference", "ET8F3K2M9QZ1"),
       P("date", "Payment date", "19 October 2026"),
-      P("item_url", "Link to open it", `${SITE()}/learn/library`),
+      P("item_url", "Link to open it", `${SITE()}/library`),
     ],
     starter: {
       banner: "receipt",

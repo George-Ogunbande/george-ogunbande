@@ -19,7 +19,7 @@ export default async function Content({ params }: Props) {
   if (!player || idx < 0) notFound();
   const mod = player.modules[idx];
   const quiz = mod.quiz!;
-  const back = `/learn/course/${id}`;
+  const back = `/library/course/${id}`;
   const nextModule = player.modules[idx + 1];
   const nextLesson = nextModule?.lessons[0];
   const next = quiz.passed && nextLesson && !nextModule.locked ? { href: `${back}?lesson=${nextLesson.id}`, label: "Next lesson" } : null;

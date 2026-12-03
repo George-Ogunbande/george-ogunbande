@@ -41,7 +41,7 @@ export default async function AppearanceSettings() {
                 id="announcement_link"
                 name="announcement_link"
                 defaultValue={settings?.announcement_link ?? ""}
-                placeholder="/learn/browse or https://…"
+                placeholder="/library/browse or https://…"
               />
             </div>
             <label className="et-set-box et-set-box-row" style={{ cursor: "pointer", alignSelf: "end" }}>

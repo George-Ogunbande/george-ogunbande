@@ -40,7 +40,7 @@ export function BookBuy({ book, ownsEbook }: Props) {
         ))}
       </div>
       {chosen?.key === "ebook" && ownsEbook ? (
-        <Link href="/learn/books" className="et-btn et-btn-primary et-ud-cta et-book-get">
+        <Link href="/library/books" className="et-btn et-btn-primary et-ud-cta et-book-get">
           <Download size={16} /> Go to my books
         </Link>
       ) : chosen && !chosen.disabled ? (

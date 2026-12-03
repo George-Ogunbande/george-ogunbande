@@ -256,7 +256,7 @@ export function Onboarding({
             <button type="button" className="et-btn et-btn-ghost" onClick={() => dialog.current?.close()}>
               Go to dashboard
             </button>
-            <Link href="/learn/browse" className="et-btn et-btn-primary" onClick={() => dialog.current?.close()}>
+            <Link href="/library/browse" className="et-btn et-btn-primary" onClick={() => dialog.current?.close()}>
               Find a course <ArrowRight size={15} />
             </Link>
           </>

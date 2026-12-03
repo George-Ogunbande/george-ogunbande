@@ -12,17 +12,17 @@ const KEY_EVENTS: Record<string, { icon: LucideIcon; color: string; label: strin
 };
 
 const PAGES: Record<string, string> = {
-  "/learn": "Dashboard",
-  "/learn/courses": "My courses",
-  "/learn/browse": "Browse courses",
-  "/learn/announcements": "Announcements",
+  "/library": "Dashboard",
+  "/library/courses": "My courses",
+  "/library/browse": "Browse courses",
+  "/library/announcements": "Announcements",
   "/profile": "Profile",
   "/profile/activity": "Profile · Activity",
   "/profile/badges": "Profile · Badges",
   "/profile/certificates": "Profile · Certificates",
   "/profile/courses": "Profile · Courses",
   "/profile/notes": "Profile · Notes",
-  "/learn/saved": "Saved",
+  "/library/saved": "Saved",
   "/settings": "Settings",
   "/settings/account": "Settings · Account",
   "/settings/billing": "Settings · Billing",
@@ -37,7 +37,7 @@ function pageName(path: string | null, course: string | null) {
   const clean = path.split("?")[0].replace(/\/$/, "") || "/";
   if (PAGES[clean]) return PAGES[clean];
   if (course) return course;
-  if (clean.startsWith("/learn/announcements/")) return "An announcement";
+  if (clean.startsWith("/library/announcements/")) return "An announcement";
   if (clean.startsWith("/support/")) return "A support chat";
   if (clean === "/") return "Home page";
   return clean;

@@ -36,7 +36,7 @@ async function Certificates() {
   if (!certs.length && !locked.length)
     return (
       <section className="et-card">
-        <EmptyMini icon={Award} title="No certificates yet" action={{ href: "/learn/browse", label: "Browse courses" }}>
+        <EmptyMini icon={Award} title="No certificates yet" action={{ href: "/library/browse", label: "Browse courses" }}>
           Enroll in a course and finish every lesson. Your certificate is issued automatically.
         </EmptyMini>
       </section>
@@ -99,7 +99,7 @@ async function Certificates() {
                       {c.total ? `${left} lesson${left === 1 ? "" : "s"} left to earn this certificate` : "Lessons are on the way"}
                     </small>
                     <div className="et-inline">
-                      <Link href={`/learn/course/${c.id}`} className="et-btn et-btn-primary et-btn-sm">
+                      <Link href={`/library/course/${c.id}`} className="et-btn et-btn-primary et-btn-sm">
                         {c.done ? "Continue course" : "Start course"}
                       </Link>
                     </div>

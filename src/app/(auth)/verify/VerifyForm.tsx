@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import { signOut } from "@/app/(app)/actions";
 
 function nextPath() {
-  const next = new URLSearchParams(window.location.search).get("next") ?? "/learn";
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/learn";
+  const next = new URLSearchParams(window.location.search).get("next") ?? "/library";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "/library";
 }
 
 // Second step of sign-in for accounts with an authenticator app.

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/lib/database.types";
 import { NextResponse, type NextRequest } from "next/server";
 
-const APP_PREFIXES = ["/learn", "/me", "/settings", "/support", "/profile"];
+const APP_PREFIXES = ["/library", "/me", "/settings", "/support", "/profile"];
 
 // Carry refreshed auth cookies over to a redirect response.
 function redirectWithCookies(url: URL, from: NextResponse) {
@@ -99,7 +99,7 @@ export async function updateSession(request: NextRequest) {
   }
   if (user && isAuthPage) {
     const url = request.nextUrl.clone();
-    url.pathname = "/learn";
+    url.pathname = "/library";
     url.search = "";
     return redirectWithCookies(url, response);
   }
