@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { CalendarCheck, Mail } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { Select } from "@/components/dash/Select";
@@ -32,8 +31,7 @@ export default function BookingsPage({ searchParams }: Props) {
 async function Bookings({ searchParams }: Props) {
   const { show = "all" } = await searchParams;
   const { db } = await requireAdmin("bookings");
-  // bookings isn't in the generated types yet (migration 0004), so this uses an untyped client.
-  const { data, error } = await (db as unknown as SupabaseClient)
+  const { data, error } = await db
     .from("bookings")
     .select("id, name, email, organisation, engagement, format, event_date, location, audience, message, status, notes, created_at")
     .order("created_at", { ascending: false });

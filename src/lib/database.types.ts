@@ -531,6 +531,57 @@ export type Database = {
           },
         ]
       }
+      bookings: {
+        Row: {
+          audience: string | null
+          created_at: string
+          email: string
+          engagement: string
+          event_date: string | null
+          format: string
+          id: string
+          location: string | null
+          message: string
+          name: string
+          notes: string | null
+          organisation: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          audience?: string | null
+          created_at?: string
+          email: string
+          engagement: string
+          event_date?: string | null
+          format: string
+          id?: string
+          location?: string | null
+          message: string
+          name: string
+          notes?: string | null
+          organisation?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string | null
+          created_at?: string
+          email?: string
+          engagement?: string
+          event_date?: string | null
+          format?: string
+          id?: string
+          location?: string | null
+          message?: string
+          name?: string
+          notes?: string | null
+          organisation?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       books: {
         Row: {
           author: string | null
@@ -2130,6 +2181,36 @@ export type Database = {
         }
         Relationships: []
       }
+      subscribers: {
+        Row: {
+          created_at: string
+          email: string
+          first_name: string | null
+          id: string
+          source: string
+          updated_at: string
+          wants_updates: boolean
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          first_name?: string | null
+          id?: string
+          source?: string
+          updated_at?: string
+          wants_updates?: boolean
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          first_name?: string | null
+          id?: string
+          source?: string
+          updated_at?: string
+          wants_updates?: boolean
+        }
+        Relationships: []
+      }
       support_messages: {
         Row: {
           body: string
@@ -2389,6 +2470,27 @@ export type Database = {
           completions: number
           page_views: number
           active_users: number
+        }[]
+      }
+      admin_list_customers: {
+        Args: { p_search?: string; p_segment?: string; p_deleted?: boolean; p_limit?: number; p_after_spent?: number; p_after_id?: string }
+        Returns: {
+          id: string
+          email: string
+          full_name: string
+          avatar_url: string
+          roles: Database["public"]["Enums"]["app_role"][]
+          status: Database["public"]["Enums"]["account_status"]
+          created_at: string
+          last_sign_in_at: string
+          email_confirmed: boolean
+          spent_minor: number
+          orders: number
+          books: number
+          courses: number
+          calls: number
+          last_purchase: string
+          total_count: number
         }[]
       }
       admin_list_users: {

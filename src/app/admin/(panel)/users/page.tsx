@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PageHead } from "@/components/dash/ui";
 import { requireAdmin } from "@/lib/admin";
-import type { AppRole } from "@/lib/roles";
 import { purgeExpiredUsers } from "./actions";
 import { UsersTable, type UserRow } from "./UsersTable";
 import { SEGMENT_TABS } from "./tabs";
@@ -13,29 +12,6 @@ const PAGE = 25;
 // A cursor is the last row of the page before: "<spent in kobo>.<user id>". Anything else starts from the top.
 const CURSOR = /^(\d{1,18})\.([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
-// The list function is newer than the generated types (migration 0006), so it is called through a small untyped view.
-type CustomerRow = {
-  id: string;
-  email: string;
-  full_name: string | null;
-  avatar_url: string | null;
-  roles: AppRole[];
-  status: string;
-  created_at: string;
-  last_sign_in_at: string | null;
-  email_confirmed: boolean;
-  spent_minor: number | string;
-  orders: number;
-  books: number;
-  courses: number;
-  calls: number;
-  last_purchase: string | null;
-  total_count: number | string;
-};
-type CustomersRpc = {
-  rpc: (fn: "admin_list_customers", args: Record<string, unknown>) => PromiseLike<{ data: CustomerRow[] | null; error: { message: string } | null }>;
-};
-
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; segment?: string; after?: string; deleted?: string }> }) {
   const { db, admin } = await requireAdmin("users");
   const sp = await searchParams;
@@ -45,13 +21,13 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   const cursor = CURSOR.exec(sp.after ?? "");
 
   await purgeExpiredUsers(db);
-  const { data, error } = await (db as unknown as CustomersRpc).rpc("admin_list_customers", {
-    p_search: q || null,
-    p_segment: segment ?? null,
+  const { data, error } = await db.rpc("admin_list_customers", {
+    p_search: q || undefined,
+    p_segment: segment,
     p_deleted: deleted,
     p_limit: PAGE + 1,
-    p_after_spent: cursor ? cursor[1] : null,
-    p_after_id: cursor ? cursor[2] : null,
+    p_after_spent: cursor ? Number(cursor[1]) : undefined,
+    p_after_id: cursor ? cursor[2] : undefined,
   });
 
   let rows: UserRow[];
@@ -64,7 +40,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     const page = got.slice(0, PAGE);
     total = Number(got[0]?.total_count ?? 0);
     const last = page[page.length - 1];
-    next = got.length > PAGE && last ? `${Number(last.spent_minor)}.${last.id}` : null;
+    next = got.length > PAGE && last ? `${last.spent_minor}.${last.id}` : null;
     rows = page.map((u) => ({
       id: u.id,
       email: u.email,
@@ -72,7 +48,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       avatar: u.avatar_url,
       roles: u.roles,
       status: u.status,
-      spent: Number(u.spent_minor),
+      spent: u.spent_minor,
       orders: u.orders,
       books: u.books,
       courses: u.courses,

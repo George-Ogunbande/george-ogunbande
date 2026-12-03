@@ -16,9 +16,6 @@ import { Select } from "@/components/dash/Select";
 
 export const metadata = { title: "Customer" };
 
-// bookings is newer than the generated types, so it is read through a small untyped view.
-type ConsultRequest = { id: string; engagement: string; format: string; event_date: string | null; status: string; created_at: string };
-type BookingsView = { from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { order: (c: string, o: { ascending: boolean }) => PromiseLike<{ data: ConsultRequest[] | null }> } } } };
 
 const PURGE_AFTER_DAYS = 30;
 
@@ -77,7 +74,7 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
       .not("book_id", "is", null)
       .order("paid_at", { ascending: false }),
     // Consulting requests sent with this email address.
-    (db as unknown as BookingsView).from("bookings").select("id, engagement, format, event_date, status, created_at").eq("email", (user.email ?? "").toLowerCase()).order("created_at", { ascending: false }),
+    db.from("bookings").select("id, engagement, format, event_date, status, created_at").eq("email", (user.email ?? "").toLowerCase()).order("created_at", { ascending: false }),
   ]);
 
   const enrolled = enrollments.data ?? [];
