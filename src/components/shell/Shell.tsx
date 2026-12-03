@@ -42,32 +42,15 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
   (
     [
       {
-        label: "Panel",
+        label: "Overview",
         items: [
           { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true, area: "dashboard" },
-          { label: "Announcements", href: "/admin/announcements", icon: Megaphone, area: "announcements" },
-          { label: "Bookings", href: "/admin/bookings", icon: CalendarCheck, area: "bookings" },
-          {
-            label: "Blog",
-            href: "/admin/blog",
-            icon: Newspaper,
-            area: "blog",
-            badge: badges.comments,
-            children: [
-              { label: "All posts", href: "/admin/blog" },
-              { label: "New post", href: "/admin/blog/new" },
-              { label: "Categories", href: "/admin/blog/categories" },
-              { label: "Archives", href: "/admin/blog/archives" },
-              { label: "Post metrics", href: "/admin/blog/metrics" },
-              { label: "Comments", href: "/admin/blog/comments", badge: badges.comments },
-              { label: "Curated", href: "/admin/blog/curated" },
-            ],
-          },
         ],
       },
       {
-        label: "Manage",
+        label: "Sell",
         items: [
+          { label: "Consulting", href: "/admin/bookings", icon: CalendarCheck, area: "bookings" },
           {
             label: "Courses",
             href: "/admin/courses",
@@ -98,13 +81,12 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
               { label: "Delivery fees", href: "/admin/books/shipping" },
             ],
           },
-          { label: "Documents", href: "/admin/documents", icon: FileText, area: "documents" },
         ],
       },
       {
-        label: "Support",
+        label: "Audience",
         items: [
-          { label: "Users", href: "/admin/users", icon: Users, area: "users" },
+          { label: "Customers", href: "/admin/users", icon: Users, area: "users" },
           { label: "Chats", href: "/admin/chats", icon: MessagesSquare, area: "chats", badge: badges.chats },
           {
             label: "Emails",
@@ -116,6 +98,24 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
               { label: "Templates", href: "/admin/emails/templates" },
             ],
           },
+          {
+            label: "Blog",
+            href: "/admin/blog",
+            icon: Newspaper,
+            area: "blog",
+            badge: badges.comments,
+            children: [
+              { label: "All posts", href: "/admin/blog" },
+              { label: "New post", href: "/admin/blog/new" },
+              { label: "Categories", href: "/admin/blog/categories" },
+              { label: "Archives", href: "/admin/blog/archives" },
+              { label: "Post metrics", href: "/admin/blog/metrics" },
+              { label: "Comments", href: "/admin/blog/comments", badge: badges.comments },
+              { label: "Curated", href: "/admin/blog/curated" },
+            ],
+          },
+          { label: "Announcements", href: "/admin/announcements", icon: Megaphone, area: "announcements" },
+          { label: "Documents", href: "/admin/documents", icon: FileText, area: "documents" },
           { label: "Team", href: "/admin/team", icon: ShieldCheck, area: "team" },
         ],
       },
