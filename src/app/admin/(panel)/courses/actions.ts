@@ -24,12 +24,16 @@ type Result = { ok?: string; error?: string; id?: string };
 type DB = Awaited<ReturnType<typeof requireAdmin>>["db"];
 
 // category_id plus the main category's name in `category`, which recommendations match against learner interests.
+const LEGACY_CATEGORIES = ["Design", "Development", "Marketing", "Business", "Data & AI", "Product", "Content creation", "Finance", "Photography & video", "Writing", "Sales", "Personal growth"];
+
 async function categoryColumns(db: DB, id: string) {
   if (!isUuid(id)) return { category_id: null, category: null };
   const { data: cat } = await db.from("course_categories").select("id, name, parent_id").eq("id", id).maybeSingle();
   if (!cat) return { category_id: null, category: null };
   const parent = cat.parent_id ? (await db.from("course_categories").select("name").eq("id", cat.parent_id).maybeSingle()).data : null;
-  return { category_id: cat.id, category: parent?.name ?? cat.name };
+  // The old text column only allows the original twelve names; a custom category lives in category_id alone.
+  const name = parent?.name ?? cat.name;
+  return { category_id: cat.id, category: LEGACY_CATEGORIES.includes(name) ? name : null };
 }
 
 function safeUrl(input: string) {
