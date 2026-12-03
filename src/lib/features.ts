@@ -4,7 +4,7 @@
 export type FeatureStatus = "off" | "staff" | "on";
 
 export const FEATURES = {
-  ai_assistant: { label: "AI assistant", description: "The floating AI helper in the app.", initial: "on" },
+  ai_assistant: { label: "AI assistant", description: "The floating AI helper in the app.", initial: "off" },
   ai_course_tools: { label: "AI course tools", description: "AI suggestions while creating courses: outlines, descriptions, lesson notes and covers.", initial: "on" },
   ai_lesson: { label: "Ask AI in lessons", description: "The Ask AI tab in the course player.", initial: "on" },
   support_chats: { label: "Support chats", description: "The in-site chat inbox. Staff are emailed when a customer writes. Off hides it from customers.", initial: "on" },
