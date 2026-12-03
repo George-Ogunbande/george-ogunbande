@@ -17,7 +17,7 @@ import { Onboarding } from "@/components/dash/Onboarding";
 import { GuideTour } from "@/components/dash/GuideTour";
 import { HeaderInbox, INBOX_COUNTS } from "./HeaderInbox";
 import { PageTip } from "@/components/dash/PageTip";
-import { OPEN_LEARNING_PREFS, openLearningPrefs, startTour, type GuideState } from "@/lib/guide";
+import { OPEN_LEARNING_PREFS, openLearningPrefs, type GuideState } from "@/lib/guide";
 import { loadOnboarding, type OnboardingAnswers } from "@/app/(app)/actions";
 import { ROLE_LABELS, canAccess, isStaff, primaryRole, type AdminArea, type AppRole } from "@/lib/roles";
 import { Avatar as PhotoAvatar } from "@/components/dash/Avatar";
@@ -152,7 +152,7 @@ const learnNav: Group[] = [
     items: [
       { label: "My books", href: "/library/books", icon: BookText },
       { label: "My courses", href: "/library/courses", icon: Library },
-      { label: "Browse courses", href: "/library/browse", icon: Compass, feature: "course_browse" },
+      { label: "Browse", href: "/library/browse", icon: Compass },
       { label: "Saved", href: "/library/saved", icon: Heart, feature: "course_browse" },
     ],
   },
@@ -272,7 +272,6 @@ export default function Shell({
 
   const tabs = mobileTabs({ features });
   const display = user.name || user.email;
-  const first = display.split(/[\s@]/)[0];
   const initial = display.charAt(0).toUpperCase();
 
   return (
@@ -289,7 +288,7 @@ export default function Shell({
             <BrandMark className="et-brand-mark" />
             <span className="et-brand-text">
               <BrandLogo className="et-brand-logo" />
-              <small>{admin ? ROLE_LABELS[primaryRole(user.roles)] : "Learn"}</small>
+              <small>{admin ? ROLE_LABELS[primaryRole(user.roles)] : "My library"}</small>
             </span>
           </Link>
           <button
@@ -305,22 +304,7 @@ export default function Shell({
         </div>
 
         <nav className="et-nav" aria-label="Dashboard navigation">
-          <div className="et-search" data-tour="search">
-            <Search size={14} />
-            <input
-              ref={searchRef}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search menu…"
-              aria-label="Search menu"
-            />
-            <kbd>⌘K</kbd>
-          </div>
-          {results
-            ? results.length
-              ? results.map((i) => <NavLink key={i.href} item={i} active={isActive(i)} />)
-              : <p className="et-nav-empty">No results</p>
-            : groups.map((g, gi) => (
+          {groups.map((g, gi) => (
                 <div key={g.label} className="et-nav-group">
                   {gi > 0 && <p className="et-nav-label">{g.label}</p>}
                   {g.items.map((i) =>
@@ -358,9 +342,25 @@ export default function Shell({
             <button className="et-icon-btn et-menu-btn" onClick={() => setMobileOpen(true)} aria-label="Open menu">
               <Menu size={18} />
             </button>
-            <p>
-              Welcome back, <span>{first}</span>
-            </p>
+            <div className="et-hsearch" data-tour="search">
+              <div className="et-hsearch-box">
+                <Search size={14} />
+                <input
+                  ref={searchRef}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => e.key === "Escape" && setSearch("")}
+                  placeholder="Search menu…"
+                  aria-label="Search menu"
+                />
+                <kbd>⌘K</kbd>
+              </div>
+              {results && (
+                <div className="et-hsearch-results" onClick={() => setSearch("")}>
+                  {results.length ? results.map((i) => <NavLink key={i.href} item={i} active={isActive(i)} />) : <p className="et-nav-empty">No results</p>}
+                </div>
+              )}
+            </div>
           </div>
           <div className="et-header-right">
             {!admin && <CartButton />}
@@ -401,7 +401,7 @@ export default function Shell({
         {!admin && !guideOpen && prefs && <Onboarding name={user.name || user.email} askUsername={false} askQuestions initial={prefs} onClosed={() => setPrefs(null)} />}
         {/* Badge celebrations wait until the welcome guide is out of the way. */}
         {!admin && !guideOpen && <BadgeCelebration trigger={unseenBadges} />}
-        {/* The tour starts once the welcome guide is closed, the first time only; replays come from the account menu. */}
+        {/* The tour starts once the welcome guide is closed, the first time only; replays start from the dashboard checklist. */}
         {!admin && !guideOpen && <GuideTour autoStart={!guideState.tour} features={features} />}
       </div>
     </div>
@@ -473,19 +473,6 @@ function MenuBody({ user, initial, admin, close }: { user: ShellUser; initial: s
           <UserRound size={16} />
           Your profile
         </Link>
-      )}
-      {!admin && (
-        <button
-          type="button"
-          className="et-menu-item"
-          onClick={() => {
-            close();
-            startTour();
-          }}
-        >
-          <Compass size={16} />
-          Take the tour
-        </button>
       )}
       {!admin && (
         <button

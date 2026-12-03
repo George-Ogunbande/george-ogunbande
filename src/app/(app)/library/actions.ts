@@ -8,6 +8,7 @@ import { emailEnrolled } from "@/lib/email/notify";
 import { createClient } from "@/lib/supabase/server";
 import { syncBadges } from "@/lib/data/badges";
 import { syncCertificates } from "@/lib/data/certificates";
+import { isUuid } from "@/lib/validate";
 
 async function requireUserId() {
   const supabase = await createClient();
@@ -21,7 +22,7 @@ async function requireUserId() {
 // Free courses only. RLS rejects anything else; paid enrollments are written after payment verification.
 export async function enrollFree(formData: FormData) {
   const courseId = String(formData.get("courseId") ?? "");
-  if (!courseId) return;
+  if (!isUuid(courseId)) return;
   const { supabase, userId } = await requireUserId();
   const { error } = await supabase.from("enrollments").insert({ user_id: userId, course_id: courseId });
   if (error && error.code !== "23505") throw new Error("Could not enroll in this course.");
@@ -37,7 +38,7 @@ export async function enrollFree(formData: FormData) {
 export async function setLessonDone(formData: FormData) {
   const lessonId = String(formData.get("lessonId") ?? "");
   const done = formData.get("done") === "1";
-  if (!lessonId) return;
+  if (!isUuid(lessonId)) return;
   const { supabase, userId } = await requireUserId();
   if (done) {
     // Refused by the database when a video lesson hasn't been watched enough yet (see lesson_watch).
@@ -56,7 +57,7 @@ export async function setLessonDone(formData: FormData) {
 // ♡ on course cards: save or unsave a course for later.
 export async function toggleSaved(formData: FormData) {
   const courseId = String(formData.get("courseId") ?? "");
-  if (!courseId) return;
+  if (!isUuid(courseId)) return;
   const { supabase, userId } = await requireUserId();
   if (formData.get("saved") === "1") await supabase.from("saved_courses").delete().eq("user_id", userId).eq("course_id", courseId);
   else await supabase.from("saved_courses").upsert({ user_id: userId, course_id: courseId }, { ignoreDuplicates: true });
@@ -65,6 +66,7 @@ export async function toggleSaved(formData: FormData) {
 
 // Lesson notes autosave from the player. Saving an empty note on an unbookmarked lesson removes the row.
 export async function saveLessonNote(lessonId: string, body: string): Promise<{ ok: boolean }> {
+  if (!isUuid(lessonId)) return { ok: false };
   const { supabase, userId } = await requireUserId();
   const text = body.slice(0, 10000);
   const { error } = await supabase.from("lesson_notes").upsert({ user_id: userId, lesson_id: lessonId, body: text });
@@ -73,6 +75,7 @@ export async function saveLessonNote(lessonId: string, body: string): Promise<{ 
 }
 
 export async function setBookmark(lessonId: string, on: boolean): Promise<{ ok: boolean }> {
+  if (!isUuid(lessonId)) return { ok: false };
   const { supabase, userId } = await requireUserId();
   const { error } = await supabase.from("lesson_notes").upsert({ user_id: userId, lesson_id: lessonId, bookmarked: on });
   if (!error && !on) await supabase.from("lesson_notes").delete().eq("user_id", userId).eq("lesson_id", lessonId).eq("body", "");

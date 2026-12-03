@@ -19,7 +19,7 @@ const STEPS: Step[] = [
   { targets: ["/library/announcements"], icon: Megaphone, title: "Announcements", body: "News from the team: new courses, changes and events." },
   { targets: ["/library/saved"], icon: Heart, title: "Saved", body: "Courses you've hearted, kept here until you're ready to start." },
   { targets: ["search"], icon: Search, title: "Search the menu", body: "Looking for a page? Type here, or press ⌘K (Ctrl+K on Windows) from anywhere." },
-  { targets: ["account", "/me"], icon: UserRound, title: "Your account", body: "Profile, settings and sign out. Take this tour again from here whenever you need it." },
+  { targets: ["account", "/me"], icon: UserRound, title: "Your account", body: "Profile, settings and sign out." },
   { icon: BadgeCheck, title: "You're all set", body: "Start with a course that fits your goals. The getting-started list on your dashboard shows what to do next." },
 ];
 

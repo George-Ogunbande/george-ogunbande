@@ -31,7 +31,7 @@ async function MyBooks({ searchParams }: Props) {
   if (!ebooks.length && !orders.length)
     return (
       <section className="et-card">
-        <EmptyMini icon={BookText} title="No books yet" action={{ href: "/books", label: "Browse books" }}>
+        <EmptyMini icon={BookText} title="No books yet" action={{ href: "/library/browse", label: "Browse" }}>
           Books you buy show up here. E-books download straight away.
         </EmptyMini>
       </section>

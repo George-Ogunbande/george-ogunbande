@@ -5,7 +5,7 @@ import { OPEN_AI } from "./AiWidget";
 import { AiAvatar } from "@/components/learn/AiAvatar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Plus, BookOpen, ChevronLeft, Compass, House, Inbox, UserRound, type LucideIcon } from "lucide-react";
+import { Bell, Plus, BookOpen, BookText, ChevronLeft, Compass, House, Inbox, UserRound, type LucideIcon } from "lucide-react";
 import { Avatar as PhotoAvatar } from "@/components/dash/Avatar";
 import type { FeatureMap } from "@/lib/features";
 import "./mobile-app.css";
@@ -21,9 +21,9 @@ const starts = (p: string, ...prefixes: string[]) => prefixes.some((x) => p === 
 
 const learnTabs: Tab[] = [
   { label: "Home", href: "/library", icon: House, match: (p) => p === "/library" },
-  { label: "Learn", href: "/library/courses", icon: BookOpen, match: (p) => starts(p, "/library/courses", "/library/saved") },
   { label: "Browse", href: "/library/browse", icon: Compass, match: (p) => starts(p, "/library/browse") },
-  { label: "News", href: "/library/announcements", icon: Inbox, match: (p) => starts(p, "/library/announcements") },
+  { label: "Books", href: "/library/books", icon: BookText, match: (p) => starts(p, "/library/books") },
+  { label: "Courses", href: "/library/courses", icon: BookOpen, match: (p) => starts(p, "/library/courses", "/library/saved") },
   { label: "Me", href: "/me", icon: UserRound, match: (p) => starts(p, "/me", "/profile", "/settings", "/support") },
 ];
 
