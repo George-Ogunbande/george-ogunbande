@@ -49,7 +49,7 @@ export default async function AdminDocuments({ searchParams }: { searchParams: P
           </div>
           {docs?.length ? (
             <div className="et-table-wrap">
-              <table className="et-table">
+              <table className="et-table et-stack">
                 <thead>
                   <tr>
                     <th>Document</th>
@@ -69,11 +69,11 @@ export default async function AdminDocuments({ searchParams }: { searchParams: P
                           {d.file_size ? ` · ${formatBytes(d.file_size)}` : ""}
                         </small>
                       </td>
-                      <td>{d.course ? <Link href={`/admin/courses/${d.course.id}`}>{d.course.title}</Link> : "None"}</td>
-                      <td>
+                      <td data-label="Course">{d.course ? <Link href={`/admin/courses/${d.course.id}`}>{d.course.title}</Link> : "None"}</td>
+                      <td data-label="Visible to">
                         <VisibilitySelect id={d.id} value={d.visibility} />
                       </td>
-                      <td>{formatDate(d.created_at)}</td>
+                      <td data-label="Added">{formatDate(d.created_at)}</td>
                       <td>
                         <div className="et-row-actions">
                           <a href={`/api/documents/${d.id}/download`} aria-label="Open file" data-tip="Open file">

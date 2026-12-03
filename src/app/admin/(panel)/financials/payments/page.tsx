@@ -59,7 +59,7 @@ export default async function Payments({ searchParams }: { searchParams: Promise
           </div>
           {payments?.length ? (
             <div className="et-table-wrap">
-              <table className="et-table">
+              <table className="et-table et-stack">
                 <thead>
                   <tr>
                     <th>Buyer</th>
@@ -85,12 +85,12 @@ export default async function Payments({ searchParams }: { searchParams: Promise
                           {p.course?.title ?? p.book?.title ?? "Sale"} · {p.provider} · {p.reference}
                         </small>
                       </td>
-                      <td className="et-td-right et-money">{formatMoney(p.amount_minor, p.currency)}</td>
-                      <td className="et-td-right">{p.discount_minor ? formatMoney(p.discount_minor, p.currency) : "-"}</td>
-                      <td>
+                      <td className="et-td-right et-money" data-label="Amount">{formatMoney(p.amount_minor, p.currency)}</td>
+                      <td className="et-td-right" data-label="Discount">{p.discount_minor ? formatMoney(p.discount_minor, p.currency) : "-"}</td>
+                      <td data-label="Status">
                         <Status value={p.status} />
                       </td>
-                      <td>{formatDateTime(p.paid_at ?? p.created_at)}</td>
+                      <td data-label="Date">{formatDateTime(p.paid_at ?? p.created_at)}</td>
                       <td className="et-td-right">
                         {p.status === "success" && (
                           <form action={refundPayment} className="et-inline" style={{ justifyContent: "flex-end" }}>
