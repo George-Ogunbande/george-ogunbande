@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Download, Trash2 } from "lucide-react";
+import { isUuid } from "@/lib/validate";
 import { PageHead } from "@/components/dash/ui";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { Uploader } from "@/components/dash/Uploader";
@@ -14,15 +15,15 @@ export const metadata = { title: "Documents" };
 export default async function AdminDocuments({ searchParams }: { searchParams: Promise<{ course?: string; q?: string }> }) {
   const { db } = await requireAdmin("documents");
   const sp = await searchParams;
-  const q = sp.q?.trim() ?? "";
+  const q = (sp.q?.trim() ?? "").slice(0, 100);
 
   let query = db
     .from("documents")
     .select("id, title, description, file_url, file_name, file_size, visibility, created_at, course:courses(id, title)")
     .order("created_at", { ascending: false });
-  if (sp.course) query = query.eq("course_id", sp.course);
-  if (q) query = query.ilike("title", `%${q}%`);
-  const [{ data: docs }, { data: courses }] = await Promise.all([query, db.from("courses").select("id, title").order("title")]);
+  if (sp.course && isUuid(sp.course)) query = query.eq("course_id", sp.course);
+  if (q) query = query.ilike("title", `%${q.replace(/[\%_]/g, (c) => "\\" + c)}%`);
+  const [{ data: docs }, { data: courses }] = await Promise.all([query.limit(200), db.from("courses").select("id, title").order("title")]);
 
   return (
     <div className="et-page">
