@@ -86,7 +86,7 @@ export function UsersTable({ rows: shown, total, next, first, initial, deleted, 
         )}
         <form role="search" className="et-user-search" onSubmit={(e) => e.preventDefault()}>
           {pending ? <Loader2 size={15} className="et-spin" /> : <Search size={15} />}
-          <input value={q} onChange={(e) => typing(e.target.value)} className="et-input" placeholder="Search name or email" aria-label="Search customers" autoComplete="off" />
+          <input value={q} onChange={(e) => typing(e.target.value)} className="et-input" placeholder="Search name or email" aria-label="Search users" autoComplete="off" />
           {q && (
             <button type="button" aria-label="Clear search" onClick={() => {
                 setQ("");
@@ -134,6 +134,7 @@ export function UsersTable({ rows: shown, total, next, first, initial, deleted, 
                         <small>
                           {u.email}
                           {!u.confirmed && " · unconfirmed"}
+                          {u.roles.some((r) => STAFF_ROLES.includes(r)) && ` · ${u.roles.filter((r) => STAFF_ROLES.includes(r)).map((r) => ROLE_LABELS[r]).join(", ")}`}
                         </small>
                       </span>
                     </Link>
@@ -174,7 +175,7 @@ export function UsersTable({ rows: shown, total, next, first, initial, deleted, 
           </table>
         </div>
       ) : (
-        <p className="et-empty">{q || segment ? "No customers match." : "No customers yet."}</p>
+        <p className="et-empty">{q || segment ? "No users match." : "No users yet."}</p>
       )}
       {(first || next) && (
         <div className="et-pager">

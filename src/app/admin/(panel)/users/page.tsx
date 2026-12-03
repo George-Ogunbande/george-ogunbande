@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/admin";
 import { UsersTable, type UserRow } from "./UsersTable";
 import { SEGMENT_TABS } from "./tabs";
 
-export const metadata = { title: "Customers" };
+export const metadata = { title: "Users" };
 
 const PAGE = 25;
 
@@ -80,10 +80,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="et-page">
-      <PageHead title={deleted ? "Deleted customers" : "Customers"} sub={deleted ? "Restorable for 30 days, then erased automatically." : `${total} ${total === 1 ? "account" : "accounts"}`}>
+      <PageHead title={deleted ? "Deleted users" : "Users"} sub={deleted ? "Restorable for 30 days, then erased automatically." : `${total} ${total === 1 ? "account" : "accounts"}`}>
         <div className="et-inline">
           <Link href={deleted ? "/admin/users" : "/admin/users?deleted=1"} className="et-btn et-btn-ghost">
-            {deleted ? "Active customers" : "Deleted customers"}
+            {deleted ? "Active users" : "Deleted users"}
           </Link>
         </div>
       </PageHead>

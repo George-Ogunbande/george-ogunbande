@@ -129,7 +129,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       />
       <StatStrip
         items={[
-          { label: "Customers", value: n(users), icon: Users, href: "/admin/users", hint: n(newUsers) ? `+${n(newUsers)} this week` : "No new customers this week" },
+          { label: "Users", value: n(users), icon: Users, href: "/admin/users", hint: n(newUsers) ? `+${n(newUsers)} this week` : "No new users this week" },
           { label: "Books on sale", value: n(books), icon: BookText, href: "/admin/books", hint: `${n(bookDrafts)} in draft` },
           { label: "Live courses", value: n(published), icon: BookOpen, href: "/admin/courses?status=published", hint: `${n(drafts)} in draft` },
           chatsOn
@@ -141,7 +141,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <div className="et-grid-main is-stretch">
         <section className="et-card">
           <div className="et-card-head">
-            <h2>New customers</h2>
+            <h2>New users</h2>
             <span className="et-muted" style={{ fontSize: 12.5 }}>
               <b style={{ color: "var(--a-fg)" }}>{signupTotal}</b> in the last 14 days ·{" "}
               <Link href="/admin/tracking" style={{ color: "var(--accent)", fontWeight: 600 }}>
@@ -180,8 +180,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
           <section className="et-card">
             <div className="et-card-head">
-              <h2>Newest customers</h2>
-              <Link href="/admin/users">All customers</Link>
+              <h2>Newest users</h2>
+              <Link href="/admin/users">All users</Link>
             </div>
             <ul className="et-people">
               {(recent.data ?? []).map((u) => {

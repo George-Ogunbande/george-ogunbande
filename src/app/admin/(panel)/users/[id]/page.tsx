@@ -15,7 +15,7 @@ import { deleteUser, grantCourseAccess, purgeUser, restoreUser, revokeCourseAcce
 import { Avatar } from "@/components/dash/Avatar";
 import { Select } from "@/components/dash/Select";
 
-export const metadata = { title: "Customer" };
+export const metadata = { title: "User" };
 
 
 
@@ -110,7 +110,7 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
     <div className="et-page">
       <p className="et-set-crumb">
         <Users size={12} />
-        <Link href={deleted ? "/admin/users?deleted=1" : "/admin/users"}>Customers</Link> <span>/</span> {name} <span>/</span> {current.label}
+        <Link href={deleted ? "/admin/users?deleted=1" : "/admin/users"}>Users</Link> <span>/</span> {name} <span>/</span> {current.label}
       </p>
 
       {deleted && (

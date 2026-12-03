@@ -86,7 +86,7 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
       {
         label: "Audience",
         items: [
-          { label: "Customers", href: "/admin/users", icon: Users, area: "users" },
+          { label: "Users", href: "/admin/users", icon: Users, area: "users" },
           { label: "Chats", href: "/admin/chats", icon: MessagesSquare, area: "chats", badge: badges.chats, feature: "support_chats" },
           {
             label: "Emails",
