@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { X } from "lucide-react";
 import { PageHead } from "@/components/dash/ui";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { requireAdmin } from "@/lib/admin";
 import { formatDate } from "@/lib/format";
 import { ROLE_BLURBS, ROLE_LABELS, STAFF_ROLES } from "@/lib/roles";
-import { addStaff, removeStaffRole } from "./actions";
+import { addStaff } from "./actions";
+import { RoleSwitcher } from "../users/RoleSwitcher";
 import { Select } from "@/components/dash/Select";
 
 export const metadata = { title: "Team" };
@@ -22,18 +22,19 @@ export default async function Team() {
       <PageHead title="Team" sub="Staff who can sign in to the admin dashboard, and what each can open." />
       <div className="et-grid-main" style={{ gridTemplateColumns: "minmax(0,1fr) 360px" }}>
         <section className="et-card">
-          <table className="et-table">
+          <div className="et-table-wrap">
+          <table className="et-table et-stack">
             <thead>
               <tr>
                 <th>Member</th>
-                <th>Staff roles</th>
+                <th>Role</th>
                 <th>Last sign-in</th>
               </tr>
             </thead>
             <tbody>
               {team.map((m) => (
                 <tr key={m.id}>
-                  <td>
+                  <td data-main>
                     <Link href={`/admin/users/${m.id}`}>
                       <b>
                         {m.full_name || "Unnamed"}
@@ -42,29 +43,15 @@ export default async function Team() {
                     </Link>
                     <small>{m.email}</small>
                   </td>
-                  <td>
-                    <span className="et-inline" style={{ gap: 6 }}>
-                      {m.roles
-                        .filter((r) => STAFF_ROLES.includes(r))
-                        .map((r) => (
-                          <form key={r} action={removeStaffRole} className="et-tag" style={{ gap: 4, paddingRight: 4 }}>
-                            {ROLE_LABELS[r]}
-                            <input type="hidden" name="id" value={m.id} />
-                            <input type="hidden" name="role" value={r} />
-                            {!(r === "super_admin" && m.id === admin.id) && (
-                              <button type="submit" aria-label={`Remove ${ROLE_LABELS[r]}`} data-tip="Remove this role" style={{ background: "none", border: 0, display: "grid", placeItems: "center", color: "var(--a-faint)" }}>
-                                <X size={12} />
-                              </button>
-                            )}
-                          </form>
-                        ))}
-                    </span>
+                  <td data-label="Role">
+                    <RoleSwitcher user={{ id: m.id, name: m.full_name ?? "", email: m.email, avatar: m.avatar_url, roles: m.roles }} self={m.id === admin.id} />
                   </td>
-                  <td>{m.last_sign_in_at ? formatDate(m.last_sign_in_at) : "Never"}</td>
+                  <td data-label="Last sign-in">{m.last_sign_in_at ? formatDate(m.last_sign_in_at) : "Never"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         </section>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <section className="et-card">
@@ -107,6 +94,8 @@ export default async function Team() {
               <dd>Blog, plus dashboard and own settings.</dd>
               <dt>{ROLE_LABELS.accountant}</dt>
               <dd>Financials, payments, and tutor payouts.</dd>
+              <dt>{ROLE_LABELS.tutor}</dt>
+              <dd>{ROLE_BLURBS.tutor}</dd>
             </dl>
           </section>
         </div>

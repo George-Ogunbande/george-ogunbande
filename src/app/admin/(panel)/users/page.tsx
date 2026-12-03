@@ -12,7 +12,7 @@ const PAGE = 25;
 const CURSOR = /^(\d{1,18})\.([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; segment?: string; after?: string; deleted?: string }> }) {
-  const { db, admin } = await requireAdmin("users");
+  const { db } = await requireAdmin("users");
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 100);
   const segment = SEGMENT_TABS.find((t) => t.value === sp.segment)?.value;
@@ -88,7 +88,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         </div>
       </PageHead>
       {fallback && <p className="et-flash et-flash-err">Purchase totals and tabs need database migration 0006. Until it is run, this is the plain account list.</p>}
-      <UsersTable key={`${q}|${segment}|${sp.after ?? ""}|${deleted}`} rows={rows} total={total} next={next} first={!!cursor} initial={{ q, segment }} deleted={deleted} adminId={admin.id} tabs={!fallback} />
+      <UsersTable key={`${q}|${segment}|${sp.after ?? ""}|${deleted}`} rows={rows} total={total} next={next} first={!!cursor} initial={{ q, segment }} deleted={deleted} tabs={!fallback} />
     </div>
   );
 }
