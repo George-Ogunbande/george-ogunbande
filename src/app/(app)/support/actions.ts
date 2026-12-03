@@ -9,6 +9,7 @@ import { featureOn } from "@/lib/data/features";
 import type { SendResult } from "@/components/chat/ChatThread";
 import type { FormState } from "@/lib/form-state";
 import { moderate } from "@/lib/moderation";
+import { SUPPORT_TOPICS } from "@/lib/support-topics";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 
@@ -39,9 +40,11 @@ export async function startThread(_prev: FormState, fd: FormData): Promise<FormS
   const user = await getCurrentUser();
   if (!(await featureOn("support_chats"))) return { error: "Chat support is not available right now." };
   const supabase = await createClient();
-  const subject = str(fd, "subject").slice(0, 140);
+  const topic = SUPPORT_TOPICS.find((t) => t === fd.get("topic")) ?? "Something else";
+  const typed = str(fd, "subject").slice(0, 100);
   const body = str(fd, "body").slice(0, 5000);
-  if (subject.length < 3) return { error: "Add a short subject." };
+  if (typed.length < 3) return { error: "Add a short subject." };
+  const subject = `${topic}: ${typed}`;
   if (!body) return { error: "Tell us how we can help." };
   const mod = await moderate("support_message", user.id, [subject, body]);
   if (mod.error) return { error: mod.error };

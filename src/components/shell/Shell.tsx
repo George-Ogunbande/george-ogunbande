@@ -33,7 +33,7 @@ const account: Group = {
   label: "Account",
   items: [
     { label: "Profile", href: "/profile", icon: UserRound },
-    { label: "Support", href: "/support", icon: LifeBuoy, feature: "support_chats" },
+    { label: "Contact us", href: "/support", icon: LifeBuoy, feature: "support_chats" },
     { label: "Settings", href: "/settings", icon: Settings },
   ],
 };
