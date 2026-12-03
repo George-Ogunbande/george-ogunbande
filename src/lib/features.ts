@@ -11,6 +11,7 @@ export const FEATURES = {
   announcements: { label: "Announcements", description: "Announcements to customers, in the admin and the customer menu. Newsletters are better sent from an email tool.", initial: "off" },
   tracking: { label: "Tracking", description: "The activity tracking page in the admin.", initial: "off" },
   course_browse: { label: "Browse and save courses", description: "The Browse courses and Saved links in the customer menu.", initial: "off" },
+  documents: { label: "Documents library", description: "The standalone Documents page in the admin. Files attached to a lesson are not affected.", initial: "off" },
   // Course admin tabs a solo seller rarely needs. Turning one off only hides its tab; nothing is deleted.
   course_metrics: { label: "Course metrics", description: "The Course metrics tab under Courses.", initial: "off" },
   course_categories: { label: "Course categories", description: "The Categories tab under Courses.", initial: "off" },
