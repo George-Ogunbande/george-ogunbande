@@ -289,7 +289,7 @@ export default function Shell({
             <BrandMark className="et-brand-mark" />
             <span className="et-brand-text">
               <BrandLogo className="et-brand-logo" />
-              <small>{admin ? ROLE_LABELS[primaryRole(user.roles)] : "Learn"}</small>
+              <small>{admin ? ROLE_LABELS[primaryRole(user.roles)] : "My library"}</small>
             </span>
           </Link>
           <button
