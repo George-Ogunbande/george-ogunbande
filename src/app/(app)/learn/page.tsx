@@ -16,9 +16,6 @@ import { formatBytes } from "@/lib/format";
 
 export const metadata = { title: "My library" };
 
-type BookingRow = { id: string; engagement: string; format: string; event_date: string | null; status: string };
-type BookingsView = { from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { order: (c: string, o: { ascending: boolean }) => { limit: (n: number) => PromiseLike<{ data: BookingRow[] | null }> } } } } };
-
 const STATUS: Record<string, string> = { new: "Received", contacted: "In touch", confirmed: "Confirmed", declined: "Declined", done: "Done" };
 
 // What this customer has bought or booked, in one place: e-books, courses and consulting.
@@ -26,8 +23,7 @@ export default async function MyLibrary() {
   const user = await getCurrentUser();
   after(sendDueAnnouncements);
   const [mine, books, platform] = await Promise.all([getMyCourses(), getMyBooks(user.id), getPlatformSettings(), syncBadges(user.id), syncCertificates(user.id)]);
-  // The bookings table is newer than the generated types, so it is read through a small untyped view.
-  const { data: bookings } = await (createAdminClient() as unknown as BookingsView)
+  const { data: bookings } = await createAdminClient()
     .from("bookings")
     .select("id, engagement, format, event_date, status")
     .eq("email", user.email.toLowerCase())

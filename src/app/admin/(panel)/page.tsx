@@ -30,8 +30,6 @@ export const metadata = { title: "Dashboard" };
 
 const DAY = 86_400_000;
 
-// The bookings table is newer than the generated types, so it is read through a small untyped view.
-type Untyped = { from: (t: string) => { select: (c: string, o: { count: "exact"; head: true }) => { eq: (c: string, v: string) => PromiseLike<{ count: number | null }> } } };
 
 export default async function AdminHome({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
   const { admin, db } = await requireAdmin();
@@ -68,8 +66,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       db.from("books").select("id", count).eq("status", "draft"),
       db.from("payments").select("quantity").eq("status", "success").not("book_id", "is", null),
       db.from("orders").select("id", count).eq("status", "success").eq("fulfillment", "unfulfilled"),
-      (db as unknown as Untyped).from("bookings").select("id", count).eq("status", "new"),
-      (db as unknown as Untyped).from("bookings").select("id", count).eq("status", "confirmed"),
+      db.from("bookings").select("id", count).eq("status", "new"),
+      db.from("bookings").select("id", count).eq("status", "confirmed"),
       db.from("orders").select("id", count).eq("status", "success").like("note", "Paid, but%"),
     ]);
 

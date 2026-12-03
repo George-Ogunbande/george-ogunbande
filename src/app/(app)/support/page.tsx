@@ -5,9 +5,10 @@ import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
+import { SUPPORT_TOPICS } from "@/lib/support-topics";
 import { startThread } from "./actions";
 
-export const metadata = { title: "Support" };
+export const metadata = { title: "Contact us" };
 
 export default async function SupportPage() {
   const user = await getCurrentUser();
@@ -25,8 +26,8 @@ export default async function SupportPage() {
   return (
     <div className="et-page">
       <PageHead
-        title="Support"
-        sub="Questions about a course, payments, or your account? Message the team."
+        title="Contact us"
+        sub="Questions about an order, a book, a course or booking a call? Message us and we will reply here and by email."
       />
       <div
         className="et-grid-main"
@@ -90,13 +91,21 @@ export default async function SupportPage() {
             <div className="et-card-pad">
               <ActionForm action={startThread}>
                 <div className="et-field">
+                  <label htmlFor="topic">What is it about?</label>
+                  <select id="topic" name="topic" defaultValue={SUPPORT_TOPICS[0]}>
+                    {SUPPORT_TOPICS.map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="et-field">
                   <label htmlFor="subject">Subject</label>
                   <input
                     id="subject"
                     name="subject"
                     required
-                    maxLength={140}
-                    placeholder="e.g. Can't access my course"
+                    maxLength={100}
+                    placeholder="e.g. My download link is not working"
                   />
                 </div>
                 <div className="et-field">
@@ -111,7 +120,7 @@ export default async function SupportPage() {
                 </div>
                 <div className="et-form-foot">
                   <SubmitButton pendingLabel="Sending…">
-                    Send to support
+                    Send message
                   </SubmitButton>
                 </div>
               </ActionForm>

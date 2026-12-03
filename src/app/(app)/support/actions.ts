@@ -1,5 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { emailStaffNewMessage } from "@/lib/email/support-staff";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
@@ -7,6 +9,7 @@ import { featureOn } from "@/lib/data/features";
 import type { SendResult } from "@/components/chat/ChatThread";
 import type { FormState } from "@/lib/form-state";
 import { moderate } from "@/lib/moderation";
+import { SUPPORT_TOPICS } from "@/lib/support-topics";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 
@@ -37,9 +40,11 @@ export async function startThread(_prev: FormState, fd: FormData): Promise<FormS
   const user = await getCurrentUser();
   if (!(await featureOn("support_chats"))) return { error: "Chat support is not available right now." };
   const supabase = await createClient();
-  const subject = str(fd, "subject").slice(0, 140);
+  const topic = SUPPORT_TOPICS.find((t) => t === fd.get("topic")) ?? "Something else";
+  const typed = str(fd, "subject").slice(0, 100);
   const body = str(fd, "body").slice(0, 5000);
-  if (subject.length < 3) return { error: "Add a short subject." };
+  if (typed.length < 3) return { error: "Add a short subject." };
+  const subject = `${topic}: ${typed}`;
   if (!body) return { error: "Tell us how we can help." };
   const mod = await moderate("support_message", user.id, [subject, body]);
   if (mod.error) return { error: mod.error };
@@ -49,12 +54,14 @@ export async function startThread(_prev: FormState, fd: FormData): Promise<FormS
     const id = await addToThread(supabase, user.id, open, subject, body);
     if (!id) return { error: "Could not send your message. Please try again." };
     await mod.record(id);
+    after(() => emailStaffNewMessage(open.id, user.name || user.email, subject, body));
     redirect(`/support/${open.id}`);
   }
   const { data: thread, error } = await supabase.from("support_threads").insert({ user_id: user.id, subject }).select("id").single();
   if (error || !thread) return { error: "Could not start the conversation." };
   await supabase.from("support_messages").insert({ thread_id: thread.id, sender_id: user.id, body });
   await mod.record(thread.id);
+  after(() => emailStaffNewMessage(thread.id, user.name || user.email, subject, body));
   redirect(`/support/${thread.id}`);
 }
 
@@ -62,16 +69,18 @@ export async function userReply(fd: FormData): Promise<SendResult> {
   const user = await getCurrentUser();
   const supabase = await createClient();
   const body = str(fd, "body").slice(0, 5000);
+  const threadId = str(fd, "thread_id");
   if (!body) return { error: "Write a message first." };
   const mod = await moderate("support_message", user.id, [body]);
   if (mod.error) return { error: mod.error };
   const { data, error } = await supabase
     .from("support_messages")
-    .insert({ thread_id: str(fd, "thread_id"), sender_id: user.id, body })
+    .insert({ thread_id: threadId, sender_id: user.id, body })
     .select("id, body, is_staff, created_at")
     .single();
   if (error || !data) return { error: "Could not send. This conversation may be closed." };
   await mod.record(data.id);
+  after(() => emailStaffNewMessage(threadId, user.name || user.email, "Reply", body));
   refresh();
   return { message: data };
 }
@@ -91,6 +100,7 @@ export async function askFromLesson(_prev: FormState, fd: FormData): Promise<For
     const id = await addToThread(supabase, user.id, open, subject || "Question about a lesson", body);
     if (!id) return { error: "Could not send your message. Please try again." };
     await mod.record(id);
+    after(() => emailStaffNewMessage(open.id, user.name || user.email, subject || "Question about a lesson", body));
     refresh();
     return { ok: "Added to your open support conversation. The team will reply there and by email." };
   }
@@ -98,6 +108,7 @@ export async function askFromLesson(_prev: FormState, fd: FormData): Promise<For
   if (error || !thread) return { error: "Could not send your message. Please try again." };
   await supabase.from("support_messages").insert({ thread_id: thread.id, sender_id: user.id, body });
   await mod.record(thread.id);
+  after(() => emailStaffNewMessage(thread.id, user.name || user.email, subject || "Question about a lesson", body));
   refresh();
   return { ok: "Sent. The team will reply here and by email." };
 }

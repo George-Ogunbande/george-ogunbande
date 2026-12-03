@@ -2,27 +2,28 @@ import { Suspense } from "react";
 import { COURSE_STATUS_LABEL } from "@/lib/course-status";
 import Link from "next/link";
 import { UserTimeline } from "./UserTimeline";
-import { LearnerAchievements, LearnerBilling, LearnerProfile } from "./LearnerDetails";
+import { LearnerAchievements, LearnerBilling } from "./LearnerDetails";
 import { notFound } from "next/navigation";
 import { Activity, Ban, BookCheck, CheckCircle2, GraduationCap, RotateCcw, Trash2, Users, Wallet, X } from "lucide-react";
 import { Progress, StatStrip, Status } from "@/components/dash/ui";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { requireAdmin } from "@/lib/admin";
 import { compactMoney, formatDate, formatDateTime, formatMoney, percent } from "@/lib/format";
+import { PURGE_AFTER_DAYS } from "@/lib/data/account-purge";
 import { ROLE_BLURBS, ROLE_LABELS, STAFF_ROLES } from "@/lib/roles";
 import { deleteUser, grantCourseAccess, purgeUser, restoreUser, revokeCourseAccess, sendPasswordReset, setUserRoles, setUserStatus } from "../actions";
 import { Avatar } from "@/components/dash/Avatar";
 import { Select } from "@/components/dash/Select";
 
-export const metadata = { title: "User" };
+export const metadata = { title: "Customer" };
 
-const PURGE_AFTER_DAYS = 30;
+
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
 const TABS = [
   { id: "overview", label: "Overview" },
-  { id: "learning", label: "Learning" },
+  { id: "learning", label: "Library" },
   { id: "billing", label: "Payments" },
   { id: "activity", label: "Activity" },
   { id: "access", label: "Roles and access" },
@@ -45,7 +46,7 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
   const user = authUser.user;
   const roles = (roleRows ?? []).map((r) => r.role);
 
-  const [enrollments, progress, taught, payments, threads, courses, events] = await Promise.all([
+  const [enrollments, progress, taught, payments, threads, courses, events, bookBuys, requests] = await Promise.all([
     db.from("enrollments").select("course_id, enrolled_at, completed_at, course:courses(title)").eq("user_id", id).order("enrolled_at", { ascending: false }),
     db.from("lesson_progress").select("lesson:lessons(course_id)").eq("user_id", id),
     db.from("courses").select("id, title, status, created_at").eq("instructor_id", id).order("created_at", { ascending: false }),
@@ -64,6 +65,16 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
       .order("created_at", { ascending: false })
       .gte("created_at", daysAgo(30))
       .limit(300),
+    // E-books and printed copies they have paid for, with where a printed order is.
+    db
+      .from("payments")
+      .select("id, book_format, quantity, amount_minor, paid_at, book:books(title, slug), order:orders(reference, fulfillment, tracking)")
+      .eq("user_id", id)
+      .eq("status", "success")
+      .not("book_id", "is", null)
+      .order("paid_at", { ascending: false }),
+    // Consulting requests sent with this email address.
+    db.from("bookings").select("id, engagement, format, event_date, status, created_at").eq("email", (user.email ?? "").toLowerCase()).order("created_at", { ascending: false }),
   ]);
 
   const enrolled = enrollments.data ?? [];
@@ -99,7 +110,7 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
     <div className="et-page">
       <p className="et-set-crumb">
         <Users size={12} />
-        <Link href={deleted ? "/admin/users?deleted=1" : "/admin/users"}>Users</Link> <span>/</span> {name} <span>/</span> {current.label}
+        <Link href={deleted ? "/admin/users?deleted=1" : "/admin/users"}>Customers</Link> <span>/</span> {name} <span>/</span> {current.label}
       </p>
 
       {deleted && (
@@ -175,15 +186,15 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
         <>
           <StatStrip
             items={[
-              { label: "Courses enrolled", value: enrolled.length, icon: GraduationCap, href: tabHref("learning") },
-              { label: "Lessons done", value: lessonsDone, icon: BookCheck, href: tabHref("learning") },
+              { label: "Courses", value: enrolled.length, icon: GraduationCap, href: tabHref("learning") },
+              { label: "Books", value: (bookBuys.data ?? []).reduce((n, b) => n + b.quantity, 0), icon: BookCheck, href: tabHref("learning") },
               {
                 label: "Total spent",
                 value: compactMoney(spent),
                 icon: Wallet,
                 href: tabHref("billing"),
               },
-              { label: "Last active", value: lastActive ? formatDate(lastActive) : "Never", icon: Activity, href: tabHref("activity") },
+              { label: "Consulting requests", value: requests.data?.length ?? 0, icon: Activity, href: tabHref("learning") },
             ]}
           />
           <div className="et-grid-2" style={{ alignItems: "start" }}>
@@ -212,9 +223,39 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
                 <dd style={{ fontFamily: "var(--font-geist-mono)", fontSize: 11.5 }}>{id}</dd>
               </dl>
             </section>
-            <Suspense fallback={skel(420)}>
-              <LearnerProfile db={db} id={id} profile={profile} />
-            </Suspense>
+            <section className="et-card">
+              <div className="et-card-head">
+                <h2>Recent purchases</h2>
+                <Link href={tabHref("billing")}>All payments</Link>
+              </div>
+              {(payments.data ?? []).filter((p) => p.status === "success").length ? (
+                <div className="et-table-wrap">
+                  <table className="et-table et-stack">
+                    <tbody>
+                      {(payments.data ?? [])
+                        .filter((p) => p.status === "success")
+                        .slice(0, 6)
+                        .map((p) => (
+                          <tr key={p.id}>
+                            <td data-main>
+                              <b>{p.course?.title ?? p.book?.title ?? "Item"}</b>
+                              <small>{p.paid_at ? formatDate(p.paid_at) : formatDate(p.created_at)}</small>
+                            </td>
+                            <td data-label="Paid" className="et-td-right">
+                              {formatMoney(p.amount_minor, p.currency)}
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="et-empty">No purchases yet.</p>
+              )}
+              <p className="et-muted" style={{ padding: "0 20px 16px", fontSize: 12.5 }}>
+                Last active {lastActive ? formatDate(lastActive) : "never"}. {lessonsDone} lessons completed.
+              </p>
+            </section>
           </div>
         </>
       )}
@@ -280,6 +321,74 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
                 </SubmitButton>
               </ActionForm>
             </div>
+          </section>
+          <section className="et-card">
+            <div className="et-card-head">
+              <h2>Books</h2>
+              <span className="et-muted">{(bookBuys.data ?? []).length} purchases</span>
+            </div>
+            {bookBuys.data?.length ? (
+              <div className="et-table-wrap">
+                <table className="et-table et-stack">
+                  <tbody>
+                    {bookBuys.data.map((b) => (
+                      <tr key={b.id}>
+                        <td data-main>
+                          <b>{b.book?.title ?? "Removed book"}</b>
+                          <small>
+                            {b.book_format === "print" ? `Printed copy${b.quantity > 1 ? ` x ${b.quantity}` : ""}` : "E-book"} · {b.paid_at ? formatDate(b.paid_at) : ""}
+                          </small>
+                        </td>
+                        <td data-label="Delivery">
+                          {b.book_format === "print" ? (
+                            <>
+                              {b.order?.fulfillment === "shipped" ? "Sent" : b.order?.fulfillment === "delivered" ? "Delivered" : "To send"}
+                              {b.order?.tracking ? ` · ${b.order.tracking}` : ""}
+                            </>
+                          ) : (
+                            "Download ready"
+                          )}
+                        </td>
+                        <td data-label="Order" className="et-td-right">
+                          {b.order?.reference ?? ""}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="et-empty">No books bought.</p>
+            )}
+          </section>
+          <section className="et-card">
+            <div className="et-card-head">
+              <h2>Consulting requests</h2>
+              <Link href="/admin/bookings">All bookings</Link>
+            </div>
+            {requests.data?.length ? (
+              <div className="et-table-wrap">
+                <table className="et-table et-stack">
+                  <tbody>
+                    {requests.data.map((r) => (
+                      <tr key={r.id}>
+                        <td data-main>
+                          <b>{r.engagement}</b>
+                          <small>
+                            {[r.format, r.event_date].filter(Boolean).join(" · ")} · sent {formatDate(r.created_at)}
+                          </small>
+                        </td>
+                        <td data-label="Status" className="et-td-right">
+                          <Status value={r.status} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="et-empty">No consulting requests from this email address.</p>
+            )}
           </section>
           {(roles.includes("tutor") || !!taught.data?.length) && (
             <section className="et-card">

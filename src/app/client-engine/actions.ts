@@ -1,6 +1,5 @@
 "use server";
 import { redirect } from "next/navigation";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { esc, render } from "@/lib/email/layout";
 import { sendEmail, sentRecently } from "@/lib/email/send";
 import { getPlatformSettings } from "@/lib/platform";
@@ -47,8 +46,7 @@ export async function registerForWorkshop(_prev: FormState, fd: FormData): Promi
   if (!EMAIL.test(email)) return { error: "Please enter a valid email address so we can send your seat." };
   if (await sentRecently("workshop", email, 2)) redirect("/client-engine/thank-you");
 
-  // subscribers isn't in the generated types yet (migration 0003), so this uses an untyped client.
-  const db = createAdminClient() as unknown as SupabaseClient;
+  const db = createAdminClient();
   const { data: existing } = await db.from("subscribers").select("wants_updates").eq("email", email).maybeSingle();
   const { error: saveError } = await db
     .from("subscribers")

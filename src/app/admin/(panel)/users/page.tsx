@@ -1,74 +1,94 @@
 import Link from "next/link";
 import { PageHead } from "@/components/dash/ui";
 import { requireAdmin } from "@/lib/admin";
-import { purgeExpiredUsers } from "./actions";
-import { UsersTable } from "./UsersTable";
-import { ROLE_TABS } from "./tabs";
+import { UsersTable, type UserRow } from "./UsersTable";
+import { SEGMENT_TABS } from "./tabs";
 
-export const metadata = { title: "Users" };
+export const metadata = { title: "Customers" };
 
-// Up to this many accounts load at once, so search and role tabs filter in the browser as you type. Past it, the
-// list switches to searching on the server.
-const LOAD_ALL = 2000;
 const PAGE = 25;
 
-export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; role?: string; page?: string; deleted?: string }> }) {
+// A cursor is the last row of the page before: "<spent in kobo>.<user id>". Anything else starts from the top.
+const CURSOR = /^(\d{1,18})\.([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; segment?: string; after?: string; deleted?: string }> }) {
   const { db, admin } = await requireAdmin("users");
   const sp = await searchParams;
-  const q = sp.q?.trim() ?? "";
-  const role = ROLE_TABS.find((t) => t.value === sp.role)?.value;
-  const page = Math.max(1, Number(sp.page) || 1);
+  const q = (sp.q ?? "").trim().slice(0, 100);
+  const segment = SEGMENT_TABS.find((t) => t.value === sp.segment)?.value;
   const deleted = sp.deleted === "1";
+  const cursor = CURSOR.exec(sp.after ?? "");
 
-  await purgeExpiredUsers(db);
-  const { data: all } = await db.rpc("admin_list_users", { p_deleted: deleted, p_limit: LOAD_ALL, p_offset: 0 });
-  const everyone = all ?? [];
-  const total = Number(everyone[0]?.total_count ?? 0);
-  const local = total <= LOAD_ALL;
+  const { data, error } = await db.rpc("admin_list_customers", {
+    p_search: q || undefined,
+    p_segment: segment,
+    p_deleted: deleted,
+    p_limit: PAGE + 1,
+    p_after_spent: cursor ? Number(cursor[1]) : undefined,
+    p_after_id: cursor ? cursor[2] : undefined,
+  });
 
-  // Too many to hold in the browser: search, filter and page on the server instead.
-  const rows = local
-    ? everyone
-    : ((
-        await db.rpc("admin_list_users", {
-          p_search: q || undefined,
-          p_role: role,
-          p_deleted: deleted,
-          p_limit: PAGE,
-          p_offset: (page - 1) * PAGE,
-        })
-      ).data ?? []);
+  let rows: UserRow[];
+  let total: number;
+  let next: string | null = null;
+  // Until migration 0006 is run, fall back to the plain account list (no purchase totals, no segments).
+  const fallback = !!error;
+  if (!fallback) {
+    const got = data ?? [];
+    const page = got.slice(0, PAGE);
+    total = Number(got[0]?.total_count ?? 0);
+    const last = page[page.length - 1];
+    next = got.length > PAGE && last ? `${last.spent_minor}.${last.id}` : null;
+    rows = page.map((u) => ({
+      id: u.id,
+      email: u.email,
+      name: u.full_name ?? "",
+      avatar: u.avatar_url,
+      roles: u.roles,
+      status: u.status,
+      spent: u.spent_minor,
+      orders: u.orders,
+      books: u.books,
+      courses: u.courses,
+      calls: u.calls,
+      lastPurchase: u.last_purchase,
+      joined: u.created_at,
+      lastSignIn: u.last_sign_in_at,
+      confirmed: u.email_confirmed,
+    }));
+  } else {
+    const { data: plain } = await db.rpc("admin_list_users", { p_search: q || undefined, p_deleted: deleted, p_limit: PAGE, p_offset: 0 });
+    total = Number(plain?.[0]?.total_count ?? 0);
+    rows = (plain ?? []).map((u) => ({
+      id: u.id,
+      email: u.email,
+      name: u.full_name ?? "",
+      avatar: u.avatar_url,
+      roles: u.roles,
+      status: u.status,
+      spent: 0,
+      orders: 0,
+      books: 0,
+      courses: 0,
+      calls: 0,
+      lastPurchase: null,
+      joined: u.created_at,
+      lastSignIn: u.last_sign_in_at,
+      confirmed: u.email_confirmed,
+    }));
+  }
 
   return (
     <div className="et-page">
-      <PageHead title={deleted ? "Deleted users" : "Users"} sub={deleted ? "Restorable for 30 days, then erased automatically." : `${total} ${total === 1 ? "account" : "accounts"}`}>
+      <PageHead title={deleted ? "Deleted customers" : "Customers"} sub={deleted ? "Restorable for 30 days, then erased automatically." : `${total} ${total === 1 ? "account" : "accounts"}`}>
         <div className="et-inline">
           <Link href={deleted ? "/admin/users" : "/admin/users?deleted=1"} className="et-btn et-btn-ghost">
-            {deleted ? "Active users" : "Deleted users"}
+            {deleted ? "Active customers" : "Deleted customers"}
           </Link>
         </div>
       </PageHead>
-      <UsersTable
-        key={local ? "local" : `${q}|${role}|${page}`}
-        rows={rows.map((u) => ({
-          id: u.id,
-          email: u.email,
-          name: u.full_name ?? "",
-          avatar: u.avatar_url,
-          roles: u.roles,
-          status: u.status,
-          enrolled: u.enrollment_count,
-          courses: u.course_count,
-          joined: u.created_at,
-          lastSignIn: u.last_sign_in_at,
-          confirmed: u.email_confirmed,
-        }))}
-        local={local}
-        serverTotal={local ? 0 : Number(rows[0]?.total_count ?? 0)}
-        initial={{ q, role, page }}
-        deleted={deleted}
-        adminId={admin.id}
-      />
+      {fallback && <p className="et-flash et-flash-err">Purchase totals and tabs need database migration 0006. Until it is run, this is the plain account list.</p>}
+      <UsersTable key={`${q}|${segment}|${sp.after ?? ""}|${deleted}`} rows={rows} total={total} next={next} first={!!cursor} initial={{ q, segment }} deleted={deleted} adminId={admin.id} tabs={!fallback} />
     </div>
   );
 }

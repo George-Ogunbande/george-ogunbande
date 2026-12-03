@@ -340,16 +340,19 @@ export function CourseWizard({
                 <small>{summary.length}/300</small>
               </div>
               <div className="et-form-grid">
-                <div className="et-field">
-                  <label htmlFor="w-instructor">Instructor</label>
-                  <Select id="w-instructor" value={instructorId} onChange={(e) => setInstructorId(e.target.value)}>
-                    {instructors.map((i) => (
-                      <option key={i.id} value={i.id}>
-                        {i.label}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
+                {/* With one possible instructor (the author) there is nothing to choose, so the picker only appears for a team. */}
+                {instructors.length > 1 && (
+                  <div className="et-field">
+                    <label htmlFor="w-instructor">Instructor</label>
+                    <Select id="w-instructor" value={instructorId} onChange={(e) => setInstructorId(e.target.value)}>
+                      {instructors.map((i) => (
+                        <option key={i.id} value={i.id}>
+                          {i.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                )}
                 <div className="et-field">
                   <label htmlFor="w-cat">Category</label>
                   <Select id="w-cat" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
@@ -578,8 +581,12 @@ export function CourseWizard({
               <dl className="et-kv">
                 <dt>Title</dt>
                 <dd>{title}</dd>
-                <dt>Instructor</dt>
-                <dd>{instructors.find((i) => i.id === instructorId)?.label}</dd>
+                {instructors.length > 1 && (
+                  <>
+                    <dt>Instructor</dt>
+                    <dd>{instructors.find((i) => i.id === instructorId)?.label}</dd>
+                  </>
+                )}
                 <dt>Category</dt>
                 <dd>{catLabel}</dd>
                 <dt>Level</dt>
