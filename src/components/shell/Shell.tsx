@@ -25,7 +25,7 @@ import { CartButton } from "@/components/market/CartButton";
 import { MobileSection, MobileFab, MobileTabBar, MobileTopBar, mobileTabs } from "./MobileChrome";
 
 export type ShellUser = { id: string; name: string; email: string; roles: AppRole[]; avatarUrl: string | null };
-type SubItem = { label: string; href: string; badge?: number };
+type SubItem = { label: string; href: string; badge?: number; feature?: FeatureKey };
 type Item = { label: string; href: string; icon: LucideIcon; exact?: boolean; badge?: number; area?: AdminArea; children?: SubItem[]; feature?: FeatureKey };
 type Group = { label: string; items: Item[] };
 
@@ -60,12 +60,12 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
             children: [
               { label: "All courses", href: "/admin/courses" },
               { label: "New course", href: "/admin/courses/new" },
-              { label: "Categories", href: "/admin/courses/categories" },
-              { label: "Students", href: "/admin/courses/students" },
+              { label: "Categories", href: "/admin/courses/categories", feature: "course_categories" },
+              { label: "Buyers", href: "/admin/courses/students" },
               { label: "Course metrics", href: "/admin/courses/metrics" },
-              { label: "Quizzes", href: "/admin/courses/quizzes" },
+              { label: "Quizzes", href: "/admin/courses/quizzes", feature: "course_quizzes" },
               { label: "Reviews", href: "/admin/courses/reviews", badge: badges.reviews },
-              { label: "Certificates", href: "/admin/courses/certificates" },
+              { label: "Certificates", href: "/admin/courses/certificates", feature: "course_certificates" },
             ],
           },
           {
@@ -259,6 +259,7 @@ export default function Shell({
       ...g,
       items: g.items
         .filter((i) => !i.feature || features[i.feature] !== false)
+        .map((i) => (i.children ? { ...i, children: i.children.filter((c) => !c.feature || features[c.feature] !== false) } : i))
         // Unread support replies on Support; kept live by the header's messages menu.
         .map((i) => (!admin && i.href === "/support" && unread.support ? { ...i, badge: unread.support } : i)),
     }))
