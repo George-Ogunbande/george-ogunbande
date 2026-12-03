@@ -3,7 +3,7 @@
 export type Segment = "buyers" | "subscribers" | "team";
 export const SEGMENT_TABS: { label: string; value?: Segment }[] = [
   { label: "All" },
-  { label: "Buyers", value: "buyers" },
+  { label: "Students", value: "buyers" },
   { label: "Signed up", value: "subscribers" },
   { label: "Team", value: "team" },
 ];
