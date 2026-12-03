@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
+import { featureOn } from "@/lib/data/features";
 import type { SendResult } from "@/components/chat/ChatThread";
 import type { FormState } from "@/lib/form-state";
 import { moderate } from "@/lib/moderation";
@@ -34,6 +35,7 @@ async function addToThread(supabase: DB, userId: string, thread: { id: string; s
 
 export async function startThread(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await getCurrentUser();
+  if (!(await featureOn("support_chats"))) return { error: "Chat support is not available right now." };
   const supabase = await createClient();
   const subject = str(fd, "subject").slice(0, 140);
   const body = str(fd, "body").slice(0, 5000);
@@ -77,6 +79,7 @@ export async function userReply(fd: FormData): Promise<SendResult> {
 // Asked from the course player's Support tab: same as a new conversation, but stays on the lesson.
 export async function askFromLesson(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await getCurrentUser();
+  if (!(await featureOn("support_chats"))) return { error: "Chat support is not available right now." };
   const supabase = await createClient();
   const subject = str(fd, "subject").slice(0, 140);
   const body = str(fd, "body").slice(0, 5000);

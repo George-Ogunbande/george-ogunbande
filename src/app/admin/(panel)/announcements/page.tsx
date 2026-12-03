@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdminFeature } from "@/lib/admin";
 import type { Announcement } from "@/lib/announcements";
 import { AnnouncementsAdmin } from "./AnnouncementsAdmin";
 
@@ -14,7 +14,7 @@ export default function AdminAnnouncementsPage() {
 }
 
 async function AdminAnnouncements() {
-  const { db } = await requireAdmin("announcements");
+  const { db } = await requireAdminFeature("announcements", "announcements");
   const [{ data }, { data: courses }] = await Promise.all([
     db
       .from("announcements")

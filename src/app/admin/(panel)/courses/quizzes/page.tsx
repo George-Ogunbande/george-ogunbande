@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ListChecks, PenLine, Trophy, Users } from "lucide-react";
 import { StatStrip } from "@/components/dash/ui";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdminFeature } from "@/lib/admin";
 
 export const metadata = { title: "Quizzes" };
 
@@ -17,7 +17,7 @@ export default function Quizzes() {
 }
 
 async function Content() {
-  const { db } = await requireAdmin("courses");
+  const { db } = await requireAdminFeature("courses", "course_quizzes");
   const [{ data: quizzes }, { data: questions }, { data: attempts }] = await Promise.all([
     db.from("course_quizzes").select("id, title, pass_mark, course_id, course:courses(title), module:course_modules(title)").order("created_at", { ascending: false }),
     db.from("quiz_questions").select("quiz_id"),

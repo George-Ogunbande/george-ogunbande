@@ -2,7 +2,7 @@
 import { refresh } from "next/cache";
 import { after } from "next/server";
 import { sendDueAnnouncements } from "@/lib/email/notify";
-import { audit, requireAdmin } from "@/lib/admin";
+import { audit, requireAdminFeature } from "@/lib/admin";
 import { deleteObject, keyFromUrl } from "@/lib/r2";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { stripHtml, type Announcement, type AnnouncementStatus } from "@/lib/announcements";
@@ -48,7 +48,7 @@ const clean = (input: AnnouncementInput) => ({
 });
 
 export async function createAnnouncement(input: AnnouncementInput): Promise<Result> {
-  const { admin, db } = await requireAdmin("announcements");
+  const { admin, db } = await requireAdminFeature("announcements", "announcements");
   const problem = validate(input);
   if (problem) return { error: problem };
   const { data, error } = await db
@@ -64,7 +64,7 @@ export async function createAnnouncement(input: AnnouncementInput): Promise<Resu
 }
 
 export async function updateAnnouncement(id: string, input: AnnouncementInput): Promise<Result> {
-  const { admin, db } = await requireAdmin("announcements");
+  const { admin, db } = await requireAdminFeature("announcements", "announcements");
   const problem = validate(input);
   if (problem) return { error: problem };
   const { data: before } = await db.from("announcements").select("cover_image_url").eq("id", id).maybeSingle();
@@ -78,7 +78,7 @@ export async function updateAnnouncement(id: string, input: AnnouncementInput): 
 }
 
 export async function deleteAnnouncement(id: string): Promise<{ error?: string }> {
-  const { admin, db } = await requireAdmin("announcements");
+  const { admin, db } = await requireAdminFeature("announcements", "announcements");
   const { data: before } = await db.from("announcements").select("title, cover_image_url").eq("id", id).maybeSingle();
   const { error } = await db.from("announcements").delete().eq("id", id);
   if (error) return { error: "Delete failed." };
