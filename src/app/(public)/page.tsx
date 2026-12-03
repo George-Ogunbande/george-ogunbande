@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Minus, Plus } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check, Compass, Layers, Minus, Plus, Users } from "lucide-react";
 import { FreeChapterForm } from "./FreeChapterForm";
 import { ScrollFillText } from "./ScrollFillText";
 import { CountUp, InView } from "./InView";
@@ -62,9 +62,24 @@ const TALKS = [
 ];
 
 const CONSULTING = [
-  ["Direction", "Business positioning and growth priorities. Get clear on the problem, your audience, and the next useful move."],
-  ["People", "People strategy and performance management. Connect expectations, conversations, and the work that matters."],
-  ["Systems", "HR systems and organizational effectiveness. Bring structure to how your team works and your business grows."],
+  {
+    tag: "Direction",
+    title: "Set a clear direction",
+    text: "Business positioning and growth priorities. Get clear on the problem, your audience, and the next useful move.",
+    points: ["Positioning and offer review", "Growth priorities for the next 90 days", "A clear decision on what to stop"],
+  },
+  {
+    tag: "People",
+    title: "Get the best from your team",
+    text: "People strategy and performance management. Connect expectations, conversations, and the work that matters.",
+    points: ["Role clarity and expectations", "Performance conversations that land", "Hiring for the stage you are in"],
+  },
+  {
+    tag: "Systems",
+    title: "Build structure that scales",
+    text: "HR systems and organizational effectiveness. Bring structure to how your team works and your business grows.",
+    points: ["HR policies and processes", "Onboarding and reviews that run themselves", "Simple tools your team will use"],
+  },
 ];
 
 const FAQ = [
@@ -239,14 +254,25 @@ export default function Home() {
             </Link>
           </div>
         </div>
-        <div className="gx-cols">
-          {CONSULTING.map(([t, d], i) => (
-            <div key={t}>
-              <small>0{i + 1} /</small>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
+        <div className="gx-cs">
+          {CONSULTING.map((c, i) => {
+            const Icon = [Compass, Users, Layers][i];
+            return (
+              <div key={c.tag} className="gx-cs-card">
+                <div className="gx-cs-top">
+                  <span className="gx-cs-icon" aria-hidden="true"><Icon size={20} /></span>
+                  <span className="gx-cs-tag">0{i + 1} / {c.tag}</span>
+                </div>
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+                <ul>
+                  {c.points.map((pt) => (
+                    <li key={pt}><Check size={15} aria-hidden="true" />{pt}</li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       </section>
 
