@@ -21,7 +21,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
 async function AdminShell({ children }: { children: React.ReactNode }) {
   const { admin, db } = await requireAdmin();
-  const { count: chats } = admin.isSuper
+  const { count: chats } = canAccess(admin.roles, "chats")
     ? await db.from("support_threads").select("id", { count: "exact", head: true }).eq("staff_unread", true).neq("status", "closed")
     : { count: 0 };
   const { count: reviews } = canAccess(admin.roles, "courses")

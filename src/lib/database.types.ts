@@ -2656,7 +2656,7 @@ export type Database = {
     Enums: {
       account_status: "active" | "suspended"
       announcement_status: "draft" | "scheduled" | "published" | "archived"
-      app_role: "super_admin" | "editor" | "accountant" | "tutor" | "student"
+      app_role: "super_admin" | "editor" | "accountant" | "tutor" | "support" | "student"
       course_level: "beginner" | "intermediate" | "advanced"
       course_status: "draft" | "pending" | "published" | "rejected" | "archived"
       document_visibility: "public" | "enrolled" | "private"
@@ -2792,7 +2792,7 @@ export const Constants = {
     Enums: {
       account_status: ["active", "suspended"],
       announcement_status: ["draft", "scheduled", "published", "archived"],
-      app_role: ["super_admin", "editor", "accountant", "tutor", "student"],
+      app_role: ["super_admin", "editor", "accountant", "tutor", "support", "student"],
       course_level: ["beginner", "intermediate", "advanced"],
       course_status: ["draft", "pending", "published", "rejected", "archived"],
       document_visibility: ["public", "enrolled", "private"],

@@ -35,7 +35,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const { admin, db } = await requireAdmin();
   const { denied } = await searchParams;
   // Editors and accounts staff start in their own area.
-  if (!admin.isSuper) redirect(admin.roles.includes("accountant") ? "/admin/financials" : "/admin/blog");
+  if (!admin.isSuper) redirect(admin.roles.includes("accountant") ? "/admin/financials" : admin.roles.includes("support") ? "/admin/bookings" : "/admin/blog");
   const count = { count: "exact", head: true } as const;
   const flags = await featuresFor(admin.roles);
   const chatsOn = flags.support_chats;

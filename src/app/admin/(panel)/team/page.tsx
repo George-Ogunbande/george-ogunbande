@@ -96,6 +96,8 @@ export default async function Team() {
               <dd>Financials, payments, and tutor payouts.</dd>
               <dt>{ROLE_LABELS.tutor}</dt>
               <dd>{ROLE_BLURBS.tutor}</dd>
+              <dt>{ROLE_LABELS.support}</dt>
+              <dd>{ROLE_BLURBS.support}</dd>
             </dl>
           </section>
         </div>
