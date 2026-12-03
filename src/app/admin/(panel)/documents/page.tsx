@@ -3,7 +3,7 @@ import { Download, Trash2 } from "lucide-react";
 import { PageHead } from "@/components/dash/ui";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { Uploader } from "@/components/dash/Uploader";
-import { requireAdminFeature } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin";
 import { formatBytes, formatDate } from "@/lib/format";
 import { addDocument, deleteDocument } from "./actions";
 import { VisibilitySelect } from "./VisibilitySelect";
@@ -12,7 +12,7 @@ import { Select } from "@/components/dash/Select";
 export const metadata = { title: "Documents" };
 
 export default async function AdminDocuments({ searchParams }: { searchParams: Promise<{ course?: string; q?: string }> }) {
-  const { db } = await requireAdminFeature("documents", "documents");
+  const { db } = await requireAdmin("documents");
   const sp = await searchParams;
   const q = sp.q?.trim() ?? "";
 
