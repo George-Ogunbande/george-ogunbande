@@ -12,8 +12,27 @@ type BookingEmails = { from: (t: string) => { select: (c: string) => { limit: (n
 
 // Up to this many accounts load at once, so search and role tabs filter in the browser as you type. Past it, the
 // list switches to searching on the server.
-const LOAD_ALL = 2000;
+const LOAD_ALL = 5000;
 const PAGE = 25;
+
+type PaidRow = { user_id: string | null; order_id: string | null; amount_minor: number; book_id: string | null; course_id: string | null; quantity: number | null; paid_at: string | null };
+
+// Every paid payment, read a thousand at a time so there is no ceiling on how many a shop can have.
+async function loadPaid(db: Awaited<ReturnType<typeof requireAdmin>>["db"]) {
+  const out: PaidRow[] = [];
+  for (let from = 0; from < 500_000; from += 1000) {
+    const { data } = await db
+      .from("payments")
+      .select("user_id, order_id, amount_minor, book_id, course_id, quantity, paid_at")
+      .eq("status", "success")
+      .order("id")
+      .range(from, from + 999);
+    if (!data?.length) break;
+    out.push(...(data as PaidRow[]));
+    if (data.length < 1000) break;
+  }
+  return { data: out };
+}
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; segment?: string; page?: string; deleted?: string }> }) {
   const { db, admin } = await requireAdmin("users");
@@ -29,7 +48,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   // What each person has bought: one pass over paid payments (and the consulting requests by email), added up here.
   const [{ data: paid }, { data: asked }] = await Promise.all([
-    db.from("payments").select("user_id, order_id, amount_minor, book_id, course_id, quantity, paid_at").eq("status", "success").limit(20000),
+    loadPaid(db),
     (db as unknown as BookingEmails).from("bookings").select("email").limit(20000),
   ]);
   type Spend = { spent: number; orders: Set<string>; books: number; courses: number; last: string | null };
