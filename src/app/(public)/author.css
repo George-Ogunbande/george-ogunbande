@@ -420,3 +420,17 @@
 /* First column matches the empty space beside the story text, so the Books card starts where the text starts */
 @media (min-width: 1001px) { .gx-story-cards { grid-template-columns: calc((100% - 48px) / 3 + 32px) minmax(0, 1.35fr) minmax(0, 1fr); } .gx-story-cards > :first-child { grid-column: 2; } }
 .gx-meet-btn { margin-top: 24px; }
+/* Consulting: three solid cards in one sand panel, each with an icon, a clear title and what the work covers */
+.gx-cs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px; border-radius: 22px; background: var(--gx-sand); }
+.gx-cs-card { display: flex; flex-direction: column; padding: 32px; border-radius: 14px; background: #ffffff; transition: transform 0.25s ease; }
+.gx-cs-card:hover { transform: translateY(-4px); }
+.gx-cs-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 48px; }
+.gx-cs-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--gx-navy); color: var(--gx-gold); }
+.gx-cs-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gx-gold-ink); }
+.gx-home .gx-cs-card h3 { margin: 0 0 14px; font-size: clamp(24px, 2vw, 30px); line-height: 1.15; color: var(--gx-ink); }
+.gx-cs-card p { margin: 0 0 28px; font-size: 15px; line-height: 1.6; color: var(--gx-muted); }
+.gx-cs-card ul { display: grid; gap: 12px; margin: auto 0 0; padding: 24px 0 0; list-style: none; border-top: 1px solid var(--gx-line); }
+.gx-cs-card li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: var(--gx-ink); }
+.gx-cs-card li svg { flex: none; width: 22px; height: 22px; padding: 4px; border-radius: 999px; background: var(--gx-gold); color: var(--gx-navy); }
+@media (max-width: 1000px) { .gx-cs { grid-template-columns: 1fr; } .gx-cs-top { margin-bottom: 28px; } }
+@media (prefers-reduced-motion: reduce) { .gx-cs-card { transition: none; } .gx-cs-card:hover { transform: none; } }
