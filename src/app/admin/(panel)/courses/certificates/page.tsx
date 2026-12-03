@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdminFeature } from "@/lib/admin";
 import { CertificatesClient } from "./CertificatesClient";
 
 export const metadata = { title: "Certificates" };
@@ -15,7 +15,7 @@ export default function Certificates() {
 }
 
 async function Content() {
-  const { db } = await requireAdmin("courses");
+  const { db } = await requireAdminFeature("courses", "course_certificates");
   const { data } = await db
     .from("certificates")
     .select("code, user_id, course_id, recipient_name, course_title, instructor_name, issued_at, revoked_at, revoked_reason")

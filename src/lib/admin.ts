@@ -7,6 +7,8 @@ import { getMyPrivateProfile } from "@/lib/my-profile";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sessionUser } from "@/lib/supabase/session";
 import type { Json } from "@/lib/database.types";
+import { featuresFor } from "@/lib/data/features";
+import type { FeatureKey } from "@/lib/features";
 import { canAccess, isStaff, type AdminArea, type AppRole } from "@/lib/roles";
 
 export type AdminUser = {
@@ -50,6 +52,14 @@ export async function requireAdmin(area: AdminArea | AdminArea[] = "dashboard") 
     redirect("/admin?denied=1");
   }
   return { admin, db: createAdminClient() };
+}
+
+// Like requireAdmin, but the area's page and actions also stop working while its feature switch is off, so hiding a
+// tab is enforced on the server and not only in the menu.
+export async function requireAdminFeature(area: AdminArea | AdminArea[], feature: FeatureKey) {
+  const result = await requireAdmin(area);
+  if (!(await featuresFor(result.admin.roles))[feature]) redirect("/admin");
+  return result;
 }
 
 export const requireSuperAdmin = () => requireAdmin("users");

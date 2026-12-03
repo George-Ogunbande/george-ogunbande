@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { PageHead } from "@/components/dash/ui";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdminFeature } from "@/lib/admin";
 import { ChatList, parseFilter, type ChatFilter } from "./ChatList";
 
 export const metadata = { title: "Chats" };
@@ -23,6 +23,6 @@ export default async function AdminChats({ searchParams }: { searchParams: Promi
 }
 
 async function List({ filter }: { filter: ChatFilter }) {
-  const { db } = await requireAdmin("chats");
+  const { db } = await requireAdminFeature("chats", "support_chats");
   return <ChatList db={db} filter={filter} />;
 }

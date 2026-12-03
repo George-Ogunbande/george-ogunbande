@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdminFeature } from "@/lib/admin";
 import { courseMetrics, getStudentProgress } from "@/lib/data/courses-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CourseMetricsView } from "./CourseMetricsView";
@@ -19,7 +19,7 @@ export default function CourseMetricsPage({ searchParams }: Props) {
 }
 
 async function Content({ searchParams }: Props) {
-  await requireAdmin("courses");
+  await requireAdminFeature("courses", "course_metrics");
   const { course } = await searchParams;
   const db = createAdminClient();
   const since = dayKey(29);

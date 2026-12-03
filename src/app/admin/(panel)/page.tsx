@@ -46,7 +46,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const weekAgo = new Date(now.getTime() - 7 * DAY).toISOString();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
-  const [users, newUsers, published, drafts, openChats, reviews, scheduled, revenue, daily, recent, feed, books, bookDrafts, bookSales, toSend, newBookings, confirmedBookings] =
+  const [users, newUsers, published, drafts, openChats, reviews, scheduled, revenue, daily, recent, feed, books, bookDrafts, bookSales, toSend, newBookings, confirmedBookings, stuckOrders] =
     await Promise.all([
       db.from("profiles").select("id", count),
       db.from("profiles").select("id", count).gte("created_at", weekAgo),
@@ -70,6 +70,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       db.from("orders").select("id", count).eq("status", "success").eq("fulfillment", "unfulfilled"),
       (db as unknown as Untyped).from("bookings").select("id", count).eq("status", "new"),
       (db as unknown as Untyped).from("bookings").select("id", count).eq("status", "confirmed"),
+      db.from("orders").select("id", count).eq("status", "success").like("note", "Paid, but%"),
     ]);
 
   const n = (r: { count: number | null }) => r.count ?? 0;
@@ -84,6 +85,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const today = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
 
   const attention: { icon: LucideIcon; label: string; count: number; href: string }[] = [
+    { icon: Wallet, label: "Paid orders that need finishing", count: n(stuckOrders), href: "/admin/financials" },
     { icon: CalendarCheck, label: "New consulting requests", count: n(newBookings), href: "/admin/bookings" },
     { icon: Truck, label: "Printed orders to send", count: n(toSend), href: "/admin/books/orders" },
     { icon: UserCheck, label: "Course reviews to approve", count: n(reviews), href: "/admin/courses/reviews" },

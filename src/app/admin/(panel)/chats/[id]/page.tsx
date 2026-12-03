@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { PageHead, Status } from "@/components/dash/ui";
 import { ChatThread } from "@/components/chat/ChatThread";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdminFeature } from "@/lib/admin";
 import { usersWithRoles } from "@/lib/data/admin";
 import { ROLE_LABELS, primaryRole } from "@/lib/roles";
 import { formatDate } from "@/lib/format";
@@ -38,12 +38,12 @@ export default async function AdminChat({ params, searchParams }: Props) {
 }
 
 async function List({ filter, id }: { filter: ChatFilter; id: string }) {
-  const { db } = await requireAdmin("chats");
+  const { db } = await requireAdminFeature("chats", "support_chats");
   return <ChatList db={db} filter={filter} activeId={id} />;
 }
 
 async function Pane({ id }: { id: string }) {
-  const { db } = await requireAdmin("chats");
+  const { db } = await requireAdminFeature("chats", "support_chats");
   // Thread, messages (with sender names) and the team list in one round trip.
   const [{ data: thread }, { data: messages }, staff] = await Promise.all([
     db

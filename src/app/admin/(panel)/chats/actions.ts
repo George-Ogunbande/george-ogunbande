@@ -2,13 +2,13 @@
 import { refresh } from "next/cache";
 import { after } from "next/server";
 import { emailSupportReply, emailSupportResolved } from "@/lib/email/notify";
-import { audit, requireAdmin } from "@/lib/admin";
+import { audit, requireAdminFeature } from "@/lib/admin";
 import type { SendResult } from "@/components/chat/ChatThread";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 
 export async function staffReply(fd: FormData): Promise<SendResult> {
-  const { admin, db } = await requireAdmin("chats");
+  const { admin, db } = await requireAdminFeature("chats", "support_chats");
   const threadId = str(fd, "thread_id");
   const body = str(fd, "body").slice(0, 5000);
   if (!body) return { error: "Write a message first." };
@@ -27,7 +27,7 @@ export async function staffReply(fd: FormData): Promise<SendResult> {
 
 // Closing tells the learner (bell and email) that it's resolved and they can start a new conversation.
 export async function setThreadStatus(fd: FormData) {
-  const { admin, db } = await requireAdmin("chats");
+  const { admin, db } = await requireAdminFeature("chats", "support_chats");
   const id = str(fd, "id");
   const status = str(fd, "status") === "closed" ? "closed" : "open";
   const { data: before } = await db.from("support_threads").select("status, user_id, subject").eq("id", id).maybeSingle();
@@ -48,7 +48,7 @@ export async function setThreadStatus(fd: FormData) {
 }
 
 export async function assignThread(fd: FormData) {
-  const { db } = await requireAdmin("chats");
+  const { db } = await requireAdminFeature("chats", "support_chats");
   await db.from("support_threads").update({ assigned_to: str(fd, "assignee") || null }).eq("id", str(fd, "id"));
   refresh();
 }

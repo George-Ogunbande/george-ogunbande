@@ -33,6 +33,18 @@ export async function sendBookingRequest(_prev: FormState, fd: FormData): Promis
 
   const to = (await getPlatformSettings()).supportEmail || process.env.CONTACT_INBOX;
 
+  // A bot can rotate email addresses, so also cap the whole form: a burst of requests in an hour, or the same message
+  // sent again within a day, is turned away. Skipped if the table isn't there yet.
+  const guard = createAdminClient() as unknown as SupabaseClient;
+  const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+  const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
+  const [{ count: lastHour }, { count: same }] = await Promise.all([
+    guard.from("bookings").select("id", { count: "exact", head: true }).gte("created_at", hourAgo),
+    guard.from("bookings").select("id", { count: "exact", head: true }).eq("email", email).eq("message", message).gte("created_at", dayAgo),
+  ]);
+  if ((lastHour ?? 0) >= 30) return { error: "We're getting a lot of requests right now. Please try again in a little while." };
+  if ((same ?? 0) > 0) return { ok: "Thank you. We already have this request and will reply within two working days." };
+
   // bookings isn't in the generated types yet (migration 0004), so this uses an untyped client. If the table isn't
   // there yet (migration not applied), the request still goes out by email.
   const db = createAdminClient() as unknown as SupabaseClient;

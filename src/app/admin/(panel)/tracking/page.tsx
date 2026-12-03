@@ -4,7 +4,7 @@ import { LearnerInsights } from "./LearnerInsights";
 import { Activity, BookCheck, Eye, GraduationCap, UserPlus } from "lucide-react";
 import { Kpi, change } from "@/components/dash/ui";
 import { BarChart } from "@/components/dash/BarChart";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdminFeature } from "@/lib/admin";
 import { dayLabel, getActivityFeed, profileNames } from "@/lib/data/admin";
 import { formatDateTime } from "@/lib/format";
 import { ActivityFeed } from "../ActivityFeed";
@@ -21,7 +21,7 @@ const SUBS: Record<Tab, string> = {
 };
 
 export default async function Tracking({ searchParams }: { searchParams: Promise<{ days?: string; from?: string; to?: string; tab?: string }> }) {
-  const { db } = await requireAdmin("tracking");
+  const { db } = await requireAdminFeature("tracking", "tracking");
   const params = await searchParams;
   const range = parseRange(params);
   const { days, end } = range;

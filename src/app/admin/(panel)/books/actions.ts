@@ -6,6 +6,7 @@ import { audit, requireAdmin } from "@/lib/admin";
 import { emailBookShipped } from "@/lib/email/notify";
 import { nairaToMinor, slugify } from "@/lib/format";
 import type { FormState } from "@/lib/form-state";
+import { MAX_PRICE_MINOR } from "@/lib/validate";
 import { deleteObject, keyFromUrl } from "@/lib/r2";
 
 const str = (fd: FormData, key: string, max = 200) => String(fd.get(key) ?? "").trim().slice(0, max);
@@ -123,7 +124,10 @@ export async function saveShippingRate(_prev: FormState, fd: FormData): Promise<
   const feeText = str(fd, "fee", 20);
   if (!country) return { error: "Choose a country." };
   if (feeText === "") return { error: "Enter the delivery fee in naira. Use 0 for free delivery." };
-  const { error } = await db.from("shipping_rates").upsert({ country, fee_minor: nairaToMinor(feeText) }, { onConflict: "country" });
+  // Free delivery is 0; anything else has to be a sensible amount (up to the same ceiling as prices).
+  const fee = nairaToMinor(feeText);
+  if (!Number.isFinite(fee) || fee < 0 || fee > MAX_PRICE_MINOR) return { error: "Enter a delivery fee of 0 or more, up to ₦5,000,000." };
+  const { error } = await db.from("shipping_rates").upsert({ country, fee_minor: fee }, { onConflict: "country" });
   if (error) return { error: "Couldn't save the fee." };
   await audit(admin.id, "shipping_rate.save", undefined, { country });
   refresh();
