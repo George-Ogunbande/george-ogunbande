@@ -103,7 +103,7 @@ export function PublicFrame({ children, footerLinks }: { children: React.ReactNo
             <Link href="/login" className="gx-login et-public-login">
               Log in
             </Link>
-            <Link href="/contact" className="gx-btn gx-btn-navy gx-book">
+            <Link href="/book" className="gx-btn gx-btn-navy gx-book">
               Book a session
             </Link>
             <button
@@ -145,7 +145,7 @@ export function PublicFrame({ children, footerLinks }: { children: React.ReactNo
                 ),
               )}
               <span className="et-public-menu-label">Account</span>
-              {[{ href: "/contact", label: "Book a session" }, { href: "/login", label: "Log in" }].map((l) => (
+              {[{ href: "/book", label: "Book a session" }, { href: "/login", label: "Log in" }].map((l) => (
                 <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
                   {l.label} <ArrowRight size={15} aria-hidden="true" />
                 </Link>

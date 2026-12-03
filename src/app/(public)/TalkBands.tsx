@@ -28,7 +28,7 @@ export function TalkBands({ talks }: { talks: string[][] }) {
                   <small>{who}</small>
                   <p>{text}</p>
                 </div>
-                <Link href="/contact" className="gx-tb-go" aria-label={`Book George for ${title}`} tabIndex={on ? 0 : -1}>
+                <Link href="/book" className="gx-tb-go" aria-label={`Book George for ${title}`} tabIndex={on ? 0 : -1}>
                   <ArrowRight size={64} strokeWidth={1.5} />
                 </Link>
               </div>
