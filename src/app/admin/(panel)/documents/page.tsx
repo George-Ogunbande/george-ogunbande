@@ -22,7 +22,7 @@ export default async function AdminDocuments({ searchParams }: { searchParams: P
     .select("id, title, description, file_url, file_name, file_size, visibility, created_at, course:courses(id, title)")
     .order("created_at", { ascending: false });
   if (sp.course && isUuid(sp.course)) query = query.eq("course_id", sp.course);
-  if (q) query = query.ilike("title", `%${q.replace(/[\%_]/g, (c) => "\\" + c)}%`);
+  if (q) query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => "\\" + c)}%`);
   const [{ data: docs }, { data: courses }] = await Promise.all([query.limit(200), db.from("courses").select("id, title").order("title")]);
 
   return (
