@@ -52,7 +52,7 @@ export default async function MyLibrary() {
 
       {nothing && (
         <section className="et-card">
-          <EmptyMini icon={BookText} title="Nothing here yet" action={{ href: "/books", label: "Browse books" }}>
+          <EmptyMini icon={BookText} title="Nothing here yet" action={{ href: "/library/browse", label: "Browse" }}>
             Books and courses you buy, and consulting you book, show up here.
           </EmptyMini>
         </section>

@@ -21,12 +21,12 @@ export function BookCover({ url, title }: { url: string | null; title: string })
 }
 
 // Book cards for the public site. Each opens the book's page, where the edition is chosen and bought.
-export function BookGrid({ books }: { books: BookCard[] }) {
+export function BookGrid({ books, basePath = "/books" }: { books: BookCard[]; basePath?: string }) {
   return (
     <div className="et-book-grid">
       {books.map((b) => (
         <article key={b.id} className="et-book-card">
-          <Link href={`/books/${b.slug}`} className="et-book-card-link" aria-label={`View ${b.title}`} />
+          <Link href={`${basePath}/${b.slug}`} className="et-book-card-link" aria-label={`View ${b.title}`} />
           <BookCover url={b.coverUrl} title={b.title} />
           <div className="et-book-card-body">
             <h3>{b.title}</h3>

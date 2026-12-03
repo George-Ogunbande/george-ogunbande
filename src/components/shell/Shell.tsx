@@ -152,7 +152,7 @@ const learnNav: Group[] = [
     items: [
       { label: "My books", href: "/library/books", icon: BookText },
       { label: "My courses", href: "/library/courses", icon: Library },
-      { label: "Browse courses", href: "/library/browse", icon: Compass, feature: "course_browse" },
+      { label: "Browse", href: "/library/browse", icon: Compass },
       { label: "Saved", href: "/library/saved", icon: Heart, feature: "course_browse" },
     ],
   },
