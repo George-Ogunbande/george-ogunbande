@@ -23,12 +23,16 @@ export default async function MyLibrary() {
   const user = await getCurrentUser();
   after(sendDueAnnouncements);
   const [mine, books, platform] = await Promise.all([getMyCourses(), getMyBooks(user.id), getPlatformSettings(), syncBadges(user.id), syncCertificates(user.id)]);
-  const { data: bookings } = await createAdminClient()
+  const admin = createAdminClient();
+  const { data: account } = await admin.auth.admin.getUserById(user.id);
+  const verified = Boolean(account.user?.email_confirmed_at);
+  const { data: found } = await admin
     .from("bookings")
     .select("id, engagement, format, event_date, status")
     .eq("email", user.email.toLowerCase())
     .order("created_at", { ascending: false })
     .limit(5);
+  const bookings = verified ? found : [];
 
   const first = (user.name || "there").split(" ")[0];
   const active = mine.filter((c) => !c.completed);
