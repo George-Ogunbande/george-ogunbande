@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, Mic, Minus, Plus } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Minus, Plus } from "lucide-react";
 import { FreeChapterForm } from "./FreeChapterForm";
+import { ScrollFillText } from "./ScrollFillText";
+import { CountUp, InView } from "./InView";
+import { FrameworkCards } from "./FrameworkCards";
+import { TalkBands } from "./TalkBands";
+import { BookTabs } from "./BookTabs";
 
 // George's home page, built from the approved design. Copy lives here; the bookshop itself is /books (Admin > Books).
 
@@ -17,12 +22,36 @@ const TALES_PREORDER = "https://buy.stripe.com/5kQbJ00TT2U7bneabja7C00";
 const mail = (subject: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`;
 
 const FRAMEWORKS = [
-  ["Think. Solve. Act.", "Turn a problem into a decision and a practical next step."],
-  ["DIG", "Understand the customer and the problem before you build."],
-  ["W.I.R.E.", "Choose systems, automation, and where human judgment belongs."],
-  ["F.L.O.O.R.", "Clarify roles and how the team works together."],
-  ["S.H.O.W.", "Make your brand’s presence clear and consistent."],
-  ["K.E.E.P.", "Build habits for retention, standards, and lasting value."],
+  {
+    name: "Think. Solve. Act.",
+    title: "Turn a problem into a clear decision",
+    text: "Most problems stall because they never become a decision. Name the real problem, weigh your options and commit to one practical next step you can take this week.",
+  },
+  {
+    name: "DIG",
+    title: "Know your customer before you build",
+    text: "Before you spend money on a product, understand who it is for and the problem they actually have. Listen first, then build what they will pay for.",
+  },
+  {
+    name: "W.I.R.E.",
+    title: "Set up systems that do the heavy lifting",
+    text: "Decide which work your tools and automation should carry and where human judgment still matters, so the business runs without you doing everything.",
+  },
+  {
+    name: "F.L.O.O.R.",
+    title: "Build a team that knows its role",
+    text: "Make roles, ownership and ways of working clear, so people know what is theirs, who to go to and how the team moves together.",
+  },
+  {
+    name: "S.H.O.W.",
+    title: "Make your brand impossible to miss",
+    text: "Show up with a clear, consistent presence, so customers recognise you, remember you and know what you stand for, even on a small budget.",
+  },
+  {
+    name: "K.E.E.P.",
+    title: "Keep what you have worked to earn",
+    text: "Turn good work into habits: keep customers coming back, hold your standards as you grow and build value that lasts.",
+  },
 ];
 
 const TALKS = [
@@ -58,196 +87,135 @@ export default function Home() {
     <div className="gx-home">
       {/* Hero */}
       <section className="gx-hero" id="home">
-        <div className="gx-hero-text">
-          <Eyebrow>George Ogunbande / Author · Founder · Speaker</Eyebrow>
-          <h1>
-            Big ambition.
-            <br />
-            <em>Practical moves.</em>
-          </h1>
-          <p className="gx-lead">Build a stronger brand, a better business, and a team that moves with you.</p>
-          <div className="gx-row">
-            <a href="#books" className="gx-btn gx-btn-navy">
-              Explore my books
-            </a>
-            <a href="#speaking" className="gx-link">
-              Invite George to speak <ArrowUpRight size={14} />
-            </a>
-          </div>
-          <p className="gx-tags">
-            Business strategy <span>/</span> People &amp; culture <span>/</span> Execution
-          </p>
-        </div>
-        <div className="gx-hero-photo">
+        <div className="gx-hero-card">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/author/george-portrait.jpg" alt="George Ogunbande" />
-          <p>
-            A founder’s mindset.
-            <br />
-            <em>A people-first lens.</em>
-          </p>
+          <img className="gx-hero-bg" src="/author/george-office.webp" alt="George Ogunbande at his desk" fetchPriority="high" />
+          <div className="gx-hero-body">
+            <div className="gx-hero-main">
+              <h1>
+                Big ambition.
+                <br />
+                <em>Practical moves.</em>
+              </h1>
+            </div>
+            <div className="gx-hero-side">
+              <p className="gx-lead">
+                Build a stronger brand, a better business, and a team that moves with you. Through books, talks and hands-on consulting, I help founders and small business owners turn big ideas into clear decisions and practical next steps.
+              </p>
+              <div className="gx-row">
+                <a href="#books" className="gx-btn gx-btn-gold">
+                  Explore my books
+                </a>
+              </div>
+            </div>
+          </div>
+          <div className="gx-hero-foot">
+            <a href="#work" aria-label="Scroll to explore">
+              <ArrowDown size={18} aria-hidden="true" />
+            </a>
+            <span>Scroll to explore</span>
+          </div>
         </div>
       </section>
-      <div className="gx-work">
-        <span className="gx-eyebrow is-light">The work</span>
-        <a href="#books">Ideas on the page</a>
-        <a href="#speaking">Perspective in the room</a>
-        <a href="#consulting">Clarity for your business</a>
-      </div>
-
-      {/* Intro */}
-      <section className="gx-sec gx-intro">
-        <Eyebrow>Business experience. A people perspective.</Eyebrow>
-        <div>
-          <p>I’m George Ogunbande, author, HR professional, and Founder &amp; CEO of FlatPurse. I write and speak about the decisions behind a business: what to build, how to work, and who to bring along.</p>
-          <a href="#about" className="gx-link">
-            More about George <ArrowRight size={14} />
-          </a>
+      {/* My story */}
+      <section className="gx-story" id="work">
+        <div className="gx-story-top">
+          <h2>My Story</h2>
+          <div className="gx-story-right">
+            <ScrollFillText
+              paragraphs={[
+                "I’m George Ogunbande, author, HR professional, and Founder & CEO of FlatPurse. I write and speak about the decisions behind a business: what to build, how to work, and who to bring along.",
+                "Building a business asks you to wear many hats. I start with the real problem, bring people along, and make the next step practical.",
+              ]}
+            />
+          </div>
         </div>
+        <InView className="gx-story-cards">
+          <div className="gx-story-card is-dark">
+            <span>Books</span>
+            <CountUp to={2} />
+            <p>
+              <em>Small Money Big Brand</em> and <em>Tales Told by an Idiot</em>
+            </p>
+          </div>
+          <div className="gx-story-card">
+            <span>Frameworks</span>
+            <CountUp to={6} />
+            <p>Practical tools inside Small Money Big Brand, from first idea to a team that lasts</p>
+          </div>
+        </InView>
       </section>
 
       {/* Books */}
       <section className="gx-sec" id="books">
-        <div className="gx-head">
-          <div>
-            <Eyebrow>The books</Eyebrow>
-            <h2>
-              Start small.
-              <br />
-              <em>Build something that lasts.</em>
-            </h2>
-          </div>
-          <p className="gx-aside">The book for turning ambition into a brand, without a big-brand budget.</p>
-        </div>
+        <BookTabs
+          books={[
+            {
+              tab: "Small Money Big Brand",
+              eyebrow: "The books",
+              title: "Small Money Big Brand",
+              lead: "Build a powerful brand, win loyal customers, and create lasting impact, even on a tight budget.",
+              body: "For aspiring founders and small business owners. Six chapters connect how you think, understand customers, build systems, organize a team, show up, and keep the customers you earn.",
+              cover: "/author/smbb-hand.webp",
+              coverAlt: "A hand holding a copy of Small Money Big Brand",
+              photo: true,
+              primary: { label: "Buy the book", href: "/books" },
+              links: [
+                { label: "Buy on Amazon.ca", href: AMAZON, external: true },
+                { label: "Read the free chapter", href: "#free-chapter" },
+              ],
+            },
+            {
+              tab: "Tales Told by an Idiot",
+              eyebrow: "Stories · Mistakes · Lessons",
+              title: "Tales Told by an Idiot",
+              lead: "Sixteen business mistakes and the lessons they leave behind.",
+              body: "Paperback preorders are available through Stripe. For a direct order, send George a note.",
+              cover: "/author/tales-hand.webp",
+              coverAlt: "A hand pulling Tales Told by an Idiot from a bookshelf",
+              photo: true,
+              primary: { label: "View preorder options", href: TALES_PREORDER, external: true },
+              links: [{ label: "Enquire about a direct order", href: mail("Direct order: Tales Told by an Idiot") }],
+            },
+          ]}
+        />
 
-        <div className="gx-feature">
-          <div className="gx-feature-art">
-            <small>The business builder’s bookshelf</small>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/author/cover-smbb.jpg" alt="Small Money Big Brand book cover" />
-          </div>
-          <div className="gx-feature-text">
-            <Eyebrow>The featured book / By George Ogunbande</Eyebrow>
-            <h3>
-              Small Money
-              <br />
-              Big Brand
-            </h3>
-            <p className="gx-lead">Build a powerful brand, win loyal customers, and create lasting impact, even on a tight budget.</p>
-            <p>
-              <b>For aspiring founders and small business owners.</b> Six chapters connect how you think, understand customers, build systems, organize a team, show up, and keep the customers you earn.
-            </p>
-            <div className="gx-stack">
-              <Link href="/books" className="gx-btn gx-btn-navy">
-                Buy the book <ArrowRight size={15} />
-              </Link>
-              <a href={AMAZON} target="_blank" rel="noopener noreferrer" className="gx-link is-quiet">
-                Buy on Amazon.ca <ArrowUpRight size={14} />
-              </a>
-              <a href="#free-chapter" className="gx-link is-quiet">
-                Read the free chapter <ArrowRight size={14} />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div className="gx-frameworks">
-          <div>
+        <div className="gx-fw">
+          <div className="gx-fw-head">
             <Eyebrow>Inside Small Money Big Brand</Eyebrow>
-            <h3>
+            <h2>
               Six frameworks.
               <br />
-              <em>One business to build.</em>
-            </h3>
+              One business to build.
+            </h2>
+            <p>From the first idea to a team that lasts, each framework turns a big question into a practical next step.</p>
           </div>
-          <dl>
-            {FRAMEWORKS.map(([t, d]) => (
-              <div key={t}>
-                <dt>{t}</dt>
-                <dd>{d}</dd>
-              </div>
-            ))}
-          </dl>
+          <FrameworkCards items={FRAMEWORKS} />
         </div>
 
-        <div className="gx-tales">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/author/cover-tales.jpg" alt="Tales Told by an Idiot book cover" />
-          <div>
-            <Eyebrow>Stories · Mistakes · Lessons</Eyebrow>
-            <h3>Tales Told by an Idiot</h3>
-          </div>
-          <div>
-            <p>Sixteen business mistakes and the lessons they leave behind. Paperback preorders are available through Stripe.</p>
-            <div className="gx-row">
-              <a href={TALES_PREORDER} target="_blank" rel="noopener noreferrer" className="gx-link is-gold">
-                View preorder options <ArrowUpRight size={14} />
-              </a>
-              <a href={mail("Direct order: Tales Told by an Idiot")} className="gx-link is-quiet">
-                Enquire about a direct order <ArrowRight size={14} />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div className="gx-bulk">
-          <BookOpen size={18} />
-          <p>
-            <b>Good ideas are better shared.</b> Books for your team, event, or organization.
-          </p>
-          <a href={mail("Bulk book order")} className="gx-link is-gold">
-            Ask about bulk orders <ArrowUpRight size={14} />
-          </a>
-        </div>
       </section>
 
-      {/* Speaking */}
-      <section className="gx-band is-navy" id="speaking">
-        <div className="gx-sec">
-          <div className="gx-head">
-            <div>
-              <Eyebrow light>01 / Speaking &amp; workshops</Eyebrow>
-              <h2>
-                Give the room
-                <br />
-                <em>something to act on.</em>
-              </h2>
-            </div>
-            <p className="gx-aside">For founders, teams, and organizations ready to turn a conversation into a practical next step.</p>
+      {/* About */}
+      <section className="gx-sec gx-meet" id="about">
+        <div className="gx-meet-grid">
+          <div className="gx-meet-photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/author/george-portrait.jpg" alt="George Ogunbande seated in an armchair" loading="lazy" />
           </div>
-          <div className="gx-split">
-            <div className="gx-speak-intro">
-              <Mic size={26} strokeWidth={1.4} className="gx-gold" />
-              <h3>
-                A fresh perspective.
-                <br />A practical next step.
-              </h3>
-              <p>Thought-provoking talks that connect business growth, leadership, and the future of work to the decisions your audience faces.</p>
-              <Link href="/contact" className="gx-btn gx-btn-gold">
-                Invite George to speak <ArrowUpRight size={15} />
-              </Link>
-              <small>Keynotes · Panels · Team sessions</small>
-            </div>
-            <ol className="gx-talks">
-              {TALKS.map(([t, who, d], i) => (
-                <li key={t}>
-                  <span>0{i + 1}</span>
-                  <div>
-                    <h4>{t}</h4>
-                    <small>{who}</small>
-                    <p>{d}</p>
-                  </div>
-                </li>
-              ))}
-              <li className="gx-talks-more">
-                <div>
-                  <p>Prefer a working session?</p>
-                  <Link href="/contact" className="gx-link is-gold">
-                    Explore a tailored workshop <ArrowUpRight size={14} />
-                  </Link>
-                </div>
-              </li>
-            </ol>
+          <div className="gx-meet-copy">
+            <h2>
+              <span>Author &amp; founder</span>
+              <b>George</b>
+              <b>Ogunbande</b>
+            </h2>
+            <p>I’m an author, founder, and HR professional. My work sits where people, strategy, and business growth meet.</p>
+            <p>Building a business asks you to wear many hats. My experience in human resources, entrepreneurship, and board governance shapes how I think about the work: start with the real problem, bring people along, and make the next step practical.</p>
+            <p>
+              I’m the Founder &amp; CEO of FlatPurse, and the author of <em>Small Money Big Brand</em> and <em>Tales Told by an Idiot</em>. Through my books, speaking, and consulting, I explore what it takes to turn ambition into something that works.
+            </p>
+            <Link href="/about" className="gx-btn gx-btn-navy gx-meet-btn">
+              Read more <ArrowUpRight size={18} />
+            </Link>
           </div>
         </div>
       </section>
@@ -256,7 +224,7 @@ export default function Home() {
       <section className="gx-sec" id="consulting">
         <div className="gx-head">
           <div>
-            <Eyebrow>02 / Business &amp; HR consulting</Eyebrow>
+            <Eyebrow>01 / Business &amp; HR consulting</Eyebrow>
             <h2>
               Better business.
               <br />
@@ -282,38 +250,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* About */}
-      <section className="gx-band is-sand" id="about">
-        <div className="gx-sec gx-about">
-          <div className="gx-about-photo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/author/george-office.webp" alt="George Ogunbande at work" loading="lazy" />
-            <span>Edmonton, Alberta</span>
+      {/* Speaking */}
+      <section className="gx-band is-navy" id="speaking">
+        <div className="gx-sec">
+          <div className="gx-head">
+            <div>
+              <Eyebrow light>02 / Speaking &amp; workshops</Eyebrow>
+              <h2>
+                Give the room
+                <br />
+                <em>something to act on.</em>
+              </h2>
+            </div>
+            <p className="gx-aside">For founders, teams, and organizations ready to turn a conversation into a practical next step.</p>
           </div>
-          <div>
-            <Eyebrow>Meet George</Eyebrow>
-            <h2>
-              A founder’s mindset.
-              <br />A people-first lens.
-              <br />
-              <em>A bias for action.</em>
-            </h2>
-            <p className="gx-lead">I’m George Ogunbande: author, founder, and HR professional. My work sits where people, strategy, and business growth meet.</p>
-            <p>Building a business asks you to wear many hats. My experience in human resources, entrepreneurship, and board governance shapes how I think about the work: start with the real problem, bring people along, and make the next step practical.</p>
-            <p>
-              I’m the Founder &amp; CEO of FlatPurse, and the author of <em>Small Money Big Brand</em> and <em>Tales Told by an Idiot</em>. Through my books, speaking, and consulting, I explore what it takes to turn ambition into something that works.
-            </p>
-            <dl className="gx-creds">
-              <div>
-                <dt>University of Windsor</dt>
-                <dd>Labour Studies &amp; HR Management</dd>
-              </div>
-              <div>
-                <dt>Founder &amp; CEO</dt>
-                <dd>FlatPurse Inc.</dd>
-              </div>
-            </dl>
-          </div>
+          <TalkBands talks={TALKS} />
         </div>
       </section>
 
