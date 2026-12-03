@@ -2,14 +2,12 @@
 import { redirect } from "next/navigation";
 import { renewAccess } from "@/lib/data/access";
 import { refresh } from "next/cache";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { audit, requireAdmin } from "@/lib/admin";
 import { ROLE_LABELS, type AppRole } from "@/lib/roles";
-import type { Database } from "@/lib/database.types";
 import type { FormState } from "@/lib/form-state";
+import { purgeAccount } from "@/lib/data/account-purge";
 
 const ALL_ROLES = Object.keys(ROLE_LABELS) as AppRole[];
-const PURGE_AFTER_DAYS = 30;
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 
 // Loads the target. Nobody edits their own account from here.
@@ -152,25 +150,10 @@ export async function restoreUser(fd: FormData) {
   refresh();
 }
 
-// Permanent erase. Payments keep their amounts; the buyer link becomes empty.
-async function purge(db: SupabaseClient<Database>, id: string) {
-  const { count } = await db.from("courses").select("id", { count: "exact", head: true }).eq("instructor_id", id);
-  if (count) return false;
-  const { error } = await db.auth.admin.deleteUser(id);
-  return !error;
-}
-
 export async function purgeUser(fd: FormData) {
   const { admin, db, target } = await guardTarget(str(fd, "id"));
   if (!target.deleted_at) return;
-  if (!(await purge(db, target.id))) throw new Error("This tutor still owns courses. Reassign them to someone else first.");
+  if (!(await purgeAccount(db, target.id))) throw new Error("This tutor still owns courses. Reassign them to someone else first.");
   await audit(admin.id, "user.purge", { type: "user", id: target.id }, { name: target.full_name ?? "" });
   redirect("/admin/users?deleted=1");
-}
-
-// Called when the users list loads, so expired deletions don't need a scheduler.
-export async function purgeExpiredUsers(db: SupabaseClient<Database>) {
-  const cutoff = new Date(Date.now() - PURGE_AFTER_DAYS * 86_400_000).toISOString();
-  const { data } = await db.from("profiles").select("id").not("deleted_at", "is", null).lt("deleted_at", cutoff).limit(20);
-  for (const p of data ?? []) await purge(db, p.id);
 }

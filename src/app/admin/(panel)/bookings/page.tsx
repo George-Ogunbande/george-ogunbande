@@ -10,7 +10,9 @@ import { updateBooking } from "./actions";
 
 export const metadata = { title: "Bookings" };
 
-type Props = { searchParams: Promise<{ show?: string }> };
+type Props = { searchParams: Promise<{ show?: string; page?: string }> };
+
+const PAGE = 20;
 
 export default function BookingsPage({ searchParams }: Props) {
   return (
@@ -29,15 +31,28 @@ export default function BookingsPage({ searchParams }: Props) {
 }
 
 async function Bookings({ searchParams }: Props) {
-  const { show = "all" } = await searchParams;
+  const sp = await searchParams;
   const { db } = await requireAdmin("bookings");
-  const { data, error } = await db
+  // An unknown filter means "all". Pages count from 1.
+  const status = BOOKING_STATUSES.find((s) => s === sp.show);
+  const show = status ?? "all";
+  const page = Math.min(1000, Math.max(1, Math.floor(Number(sp.page)) || 1));
+
+  // The tab counts are read as counts, and only one page of requests is loaded at a time.
+  const countOf = (s?: BookingStatus) => {
+    const q = db.from("bookings").select("id", { count: "exact", head: true });
+    return s ? q.eq("status", s) : q;
+  };
+  const base = db
     .from("bookings")
-    .select("id, name, email, organisation, engagement, format, event_date, location, audience, message, status, notes, created_at")
-    .order("created_at", { ascending: false });
-  const rows = (data ?? []) as BookingRow[];
-  const counts = (s: BookingStatus) => rows.filter((r) => r.status === s).length;
-  const shown = show === "all" ? rows : rows.filter((r) => r.status === show);
+    .select("id, name, email, organisation, engagement, format, event_date, location, audience, message, status, notes, created_at", { count: "exact" });
+  const list = (status ? base.eq("status", status) : base).order("created_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
+  const [{ data, error, count: matching }, total, ...perStatus] = await Promise.all([list, countOf(), ...BOOKING_STATUSES.map((s) => countOf(s))]);
+  const shown = (data ?? []) as BookingRow[];
+  const counts = (s: BookingStatus) => perStatus[BOOKING_STATUSES.indexOf(s)]?.count ?? 0;
+  const everything = total.count ?? 0;
+  const pages = Math.max(1, Math.ceil((matching ?? 0) / PAGE));
+  const href = (v: string, n = 1) => `/admin/bookings?show=${v}${n > 1 ? `&page=${n}` : ""}`;
 
   if (error) {
     return (
@@ -52,8 +67,8 @@ async function Bookings({ searchParams }: Props) {
     <section className="et-card">
       <div className="et-filters">
         <nav className="et-seg" aria-label="Filter bookings">
-          {[["all", `All (${rows.length})`], ...BOOKING_STATUSES.map((s) => [s, `${s} (${counts(s)})`])].map(([v, label]) => (
-            <Link key={v} href={`/admin/bookings?show=${v}`} className={show === v ? "is-on" : ""} style={{ textTransform: "capitalize" }}>
+          {[["all", `All (${everything})`], ...BOOKING_STATUSES.map((s) => [s, `${s} (${counts(s)})`])].map(([v, label]) => (
+            <Link key={v} href={href(v)} className={show === v ? "is-on" : ""} style={{ textTransform: "capitalize" }}>
               {label}
             </Link>
           ))}
@@ -118,14 +133,33 @@ async function Bookings({ searchParams }: Props) {
               </ActionForm>
             </details>
           ))}
+          {pages > 1 && (
+            <div className="et-pager">
+              <span>
+                Page {Math.min(page, pages)} of {pages}
+              </span>
+              <div>
+                {page > 1 && (
+                  <Link href={href(show, page - 1)} className="et-btn et-btn-ghost et-btn-sm">
+                    Prev
+                  </Link>
+                )}
+                {page < pages && (
+                  <Link href={href(show, page + 1)} className="et-btn et-btn-ghost et-btn-sm">
+                    Next
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div className="et-cp-empty">
           <span>
             <CalendarCheck size={20} />
           </span>
-          <b>{rows.length ? "Nothing with that status" : "No bookings yet"}</b>
-          <p>{rows.length ? "Try another filter." : "Requests from the booking page will show up here."}</p>
+          <b>{everything ? "Nothing with that status" : "No bookings yet"}</b>
+          <p>{everything ? "Try another filter." : "Requests from the booking page will show up here."}</p>
         </div>
       )}
     </section>

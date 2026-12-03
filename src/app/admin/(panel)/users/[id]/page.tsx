@@ -9,6 +9,7 @@ import { Progress, StatStrip, Status } from "@/components/dash/ui";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { requireAdmin } from "@/lib/admin";
 import { compactMoney, formatDate, formatDateTime, formatMoney, percent } from "@/lib/format";
+import { PURGE_AFTER_DAYS } from "@/lib/data/account-purge";
 import { ROLE_BLURBS, ROLE_LABELS, STAFF_ROLES } from "@/lib/roles";
 import { deleteUser, grantCourseAccess, purgeUser, restoreUser, revokeCourseAccess, sendPasswordReset, setUserRoles, setUserStatus } from "../actions";
 import { Avatar } from "@/components/dash/Avatar";
@@ -17,7 +18,6 @@ import { Select } from "@/components/dash/Select";
 export const metadata = { title: "Customer" };
 
 
-const PURGE_AFTER_DAYS = 30;
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 

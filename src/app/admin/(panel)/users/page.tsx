@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PageHead } from "@/components/dash/ui";
 import { requireAdmin } from "@/lib/admin";
-import { purgeExpiredUsers } from "./actions";
 import { UsersTable, type UserRow } from "./UsersTable";
 import { SEGMENT_TABS } from "./tabs";
 
@@ -20,7 +19,6 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   const deleted = sp.deleted === "1";
   const cursor = CURSOR.exec(sp.after ?? "");
 
-  await purgeExpiredUsers(db);
   const { data, error } = await db.rpc("admin_list_customers", {
     p_search: q || undefined,
     p_segment: segment,

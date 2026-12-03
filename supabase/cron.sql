@@ -23,3 +23,15 @@ select cron.schedule(
   );
   $$
 );
+
+-- Accounts deleted more than 30 days ago are erased for good, once a day.
+select cron.schedule(
+  'purge-deleted-users',
+  '15 3 * * *',
+  $$
+  select net.http_get(
+    url := 'https://YOUR-DOMAIN/api/cron/purge-users',
+    headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret'))
+  );
+  $$
+);

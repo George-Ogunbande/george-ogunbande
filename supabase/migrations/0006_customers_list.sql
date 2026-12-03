@@ -47,8 +47,9 @@ as $$
     where (p_deleted and p.deleted_at is not null or not p_deleted and p.deleted_at is null)
       and (
         p_search is null or p_search = ''
-        or u.email ilike '%' || p_search || '%'
-        or p.full_name ilike '%' || p_search || '%'
+        -- % and _ typed in the search box are matched as themselves, not as wildcards.
+        or u.email ilike '%' || replace(replace(replace(p_search, '\', '\\'), '%', '\%'), '_', '\_') || '%'
+        or p.full_name ilike '%' || replace(replace(replace(p_search, '\', '\\'), '%', '\%'), '_', '\_') || '%'
       )
   ),
   filtered as (
