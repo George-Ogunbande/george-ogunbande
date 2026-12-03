@@ -272,7 +272,6 @@ export default function Shell({
 
   const tabs = mobileTabs({ features });
   const display = user.name || user.email;
-  const first = display.split(/[\s@]/)[0];
   const initial = display.charAt(0).toUpperCase();
 
   return (
