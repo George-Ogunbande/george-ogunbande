@@ -61,7 +61,7 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
               { label: "All courses", href: "/admin/courses" },
               { label: "New course", href: "/admin/courses/new" },
               { label: "Categories", href: "/admin/courses/categories", feature: "course_categories" },
-              { label: "Buyers", href: "/admin/courses/students" },
+              { label: "Students", href: "/admin/courses/students" },
               { label: "Course metrics", href: "/admin/courses/metrics", feature: "course_metrics" },
               { label: "Quizzes", href: "/admin/courses/quizzes", feature: "course_quizzes" },
               { label: "Reviews", href: "/admin/courses/reviews", badge: badges.reviews },
@@ -86,7 +86,7 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
       {
         label: "Audience",
         items: [
-          { label: "Customers", href: "/admin/users", icon: Users, area: "users" },
+          { label: "Users", href: "/admin/users", icon: Users, area: "users" },
           { label: "Chats", href: "/admin/chats", icon: MessagesSquare, area: "chats", badge: badges.chats, feature: "support_chats" },
           {
             label: "Emails",
@@ -143,17 +143,17 @@ const learnNav: Group[] = [
   {
     label: "Overview",
     items: [
-      { label: "My library", href: "/learn", icon: LayoutDashboard, exact: true },
-      { label: "Announcements", href: "/learn/announcements", icon: Megaphone, feature: "announcements" },
+      { label: "My library", href: "/library", icon: LayoutDashboard, exact: true },
+      { label: "Announcements", href: "/library/announcements", icon: Megaphone, feature: "announcements" },
     ],
   },
   {
     label: "My purchases",
     items: [
-      { label: "My books", href: "/learn/books", icon: BookText },
-      { label: "My courses", href: "/learn/courses", icon: Library },
-      { label: "Browse courses", href: "/learn/browse", icon: Compass, feature: "course_browse" },
-      { label: "Saved", href: "/learn/saved", icon: Heart, feature: "course_browse" },
+      { label: "My books", href: "/library/books", icon: BookText },
+      { label: "My courses", href: "/library/courses", icon: Library },
+      { label: "Browse courses", href: "/library/browse", icon: Compass, feature: "course_browse" },
+      { label: "Saved", href: "/library/saved", icon: Heart, feature: "course_browse" },
     ],
   },
   account,
@@ -285,7 +285,7 @@ export default function Shell({
         }}
       >
         <div className="et-sidebar-top">
-          <Link href={admin ? "/admin" : "/learn"} className="et-brand" title="Home">
+          <Link href={admin ? "/admin" : "/library"} className="et-brand" title="Home">
             <BrandMark className="et-brand-mark" />
             <span className="et-brand-text">
               <BrandLogo className="et-brand-logo" />
@@ -505,7 +505,7 @@ function MenuBody({ user, initial, admin, close }: { user: ShellUser; initial: s
         Settings
       </Link>
       {admin ? (
-        <Link href="/learn" onClick={close} className="et-menu-item">
+        <Link href="/library" onClick={close} className="et-menu-item">
           <GraduationCap size={16} />
           Open learner app
         </Link>

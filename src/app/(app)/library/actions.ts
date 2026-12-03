@@ -31,7 +31,7 @@ export async function enrollFree(formData: FormData) {
     if (course && course.price_minor === 0) await renewAccess(userId, [courseId]);
   }
   if (!error) after(() => emailEnrolled(userId, courseId));
-  redirect(`/learn/course/${courseId}`);
+  redirect(`/library/course/${courseId}`);
 }
 
 export async function setLessonDone(formData: FormData) {
@@ -49,7 +49,7 @@ export async function setLessonDone(formData: FormData) {
     await supabase.from("lesson_progress").delete().eq("user_id", userId).eq("lesson_id", lessonId);
   }
   const next = String(formData.get("next") ?? "");
-  if (done && next.startsWith("/learn/")) redirect(next);
+  if (done && next.startsWith("/library/")) redirect(next);
   refresh();
 }
 

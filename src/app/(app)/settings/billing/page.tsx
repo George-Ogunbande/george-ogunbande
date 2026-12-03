@@ -199,7 +199,7 @@ export default async function BillingSettings() {
                   <small>Free courses don&apos;t appear here.</small>
                 </span>
               </span>
-              <Link href="/learn/browse" className="et-btn et-btn-ghost et-btn-sm">
+              <Link href="/library/browse" className="et-btn et-btn-ghost et-btn-sm">
                 Browse courses
               </Link>
             </div>

@@ -20,26 +20,26 @@ type Section = { title: string; match: (p: string) => boolean; segments?: Segmen
 const starts = (p: string, ...prefixes: string[]) => prefixes.some((x) => p === x || p.startsWith(`${x}/`));
 
 const learnTabs: Tab[] = [
-  { label: "Home", href: "/learn", icon: House, match: (p) => p === "/learn" },
-  { label: "Learn", href: "/learn/courses", icon: BookOpen, match: (p) => starts(p, "/learn/courses", "/learn/saved") },
-  { label: "Browse", href: "/learn/browse", icon: Compass, match: (p) => starts(p, "/learn/browse") },
-  { label: "News", href: "/learn/announcements", icon: Inbox, match: (p) => starts(p, "/learn/announcements") },
+  { label: "Home", href: "/library", icon: House, match: (p) => p === "/library" },
+  { label: "Learn", href: "/library/courses", icon: BookOpen, match: (p) => starts(p, "/library/courses", "/library/saved") },
+  { label: "Browse", href: "/library/browse", icon: Compass, match: (p) => starts(p, "/library/browse") },
+  { label: "News", href: "/library/announcements", icon: Inbox, match: (p) => starts(p, "/library/announcements") },
   { label: "Me", href: "/me", icon: UserRound, match: (p) => starts(p, "/me", "/profile", "/settings", "/support") },
 ];
 
 const sections: Section[] = [
   {
     title: "Learn",
-    match: (p) => ["/learn/courses", "/learn/saved"].includes(p),
+    match: (p) => ["/library/courses", "/library/saved"].includes(p),
     segments: [
-      { label: "My courses", href: "/learn/courses", match: (p) => p === "/learn/courses" },
-      { label: "Saved", href: "/learn/saved", match: (p) => p === "/learn/saved" },
+      { label: "My courses", href: "/library/courses", match: (p) => p === "/library/courses" },
+      { label: "Saved", href: "/library/saved", match: (p) => p === "/library/saved" },
     ],
   },
 ];
 
 // Screens a tab opens (no back arrow). Everything else is a pushed screen with a back arrow.
-const rootPaths = ["/learn", "/me", "/learn/courses", "/learn/browse", "/learn/saved", "/learn/announcements"];
+const rootPaths = ["/library", "/me", "/library/courses", "/library/browse", "/library/saved", "/library/announcements"];
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function mobileTabs(_: { features: Partial<FeatureMap> }) {
@@ -118,7 +118,7 @@ export function MobileTopBar({
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [title, setTitle] = useState("");
-  const home = pathname === "/learn";
+  const home = pathname === "/library";
   const root = rootPaths.includes(pathname);
   const section = sections.find((s) => s.match(pathname));
 
@@ -168,7 +168,7 @@ export function MobileTopBar({
       <div className="et-mtop-side is-right">
         {home && (
           <>
-            <Link href={tabs.find((t) => t.label === "Inbox")?.href ?? "/learn/announcements"} className="et-mtop-icon" aria-label="Inbox">
+            <Link href={tabs.find((t) => t.label === "Inbox")?.href ?? "/library/announcements"} className="et-mtop-icon" aria-label="Inbox">
               <Bell size={21} />
             </Link>
             <Link href="/me" className="et-mtop-me" aria-label="Me">

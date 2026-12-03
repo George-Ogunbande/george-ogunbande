@@ -40,6 +40,14 @@ export async function POST(req: Request) {
     if ((count ?? 0) >= 5) return NextResponse.json({ error: "You've commented a lot just now. Try again in a few minutes." }, { status: 429 });
   }
 
+  // Whatever the email, a post only takes so many new comments at once, so a flood of anonymous ones can't bury it.
+  const { count: recent } = await db
+    .from("blog_comments")
+    .select("id", { count: "exact", head: true })
+    .eq("post_id", postId)
+    .gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString());
+  if ((recent ?? 0) >= 30) return NextResponse.json({ error: "This post is getting a lot of comments right now. Try again in a few minutes." }, { status: 429 });
+
   const check = await moderate("blog_comment", user?.id ?? null, [name, content], "/admin/blog/comments");
   if (check.error) return NextResponse.json({ error: check.error }, { status: 422 });
   const { data, error } = await db.from("blog_comments").insert({ post_id: postId, user_id: user?.id ?? null, author_name: name, author_email: email || null, content }).select("id").single();

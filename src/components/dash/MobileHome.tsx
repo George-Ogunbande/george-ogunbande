@@ -31,10 +31,10 @@ export function MobileHome({
             <Bell size={22} />
           </Link>
         </div>
-        <form action="/learn/browse" className="et-mhome-search" role="search">
+        <form action="/library/browse" className="et-mhome-search" role="search">
           <Search size={19} />
           <input type="search" name="q" placeholder="Search courses" aria-label="Search courses" />
-          <Link href="/learn/browse" aria-label="Filters">
+          <Link href="/library/browse" aria-label="Filters">
             <SlidersHorizontal size={19} />
           </Link>
         </form>
@@ -43,12 +43,12 @@ export function MobileHome({
       <section className="et-mhome-sheet">
         <div className="et-mhome-head">
           <h2>Ongoing lessons</h2>
-          <Link href="/learn/courses">View all</Link>
+          <Link href="/library/courses">View all</Link>
         </div>
         <div className="et-mhome-rail">
           {courses.length ? (
             courses.map((c) => (
-              <Link key={c.id} href={`/learn/course/${c.id}`} className="et-mhome-card">
+              <Link key={c.id} href={`/library/course/${c.id}`} className="et-mhome-card">
                 <span className="et-mhome-thumb">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {c.coverUrl ? <img src={c.coverUrl} alt="" /> : <BookOpen size={24} />}
@@ -65,7 +65,7 @@ export function MobileHome({
               </Link>
             ))
           ) : (
-            <Link href="/learn/browse" className="et-mhome-card">
+            <Link href="/library/browse" className="et-mhome-card">
               <span className="et-mhome-thumb">
                 <BookOpen size={24} />
               </span>

@@ -12,7 +12,7 @@ export default function Offline() {
       <h1 style={{ margin: "6px 0 0", fontSize: 22 }}>You&apos;re offline</h1>
       <p style={{ margin: 0, maxWidth: 300, color: "#8a94a8", fontSize: 15, lineHeight: 1.5 }}>The app needs a connection to load your courses. Check your Wi-Fi or mobile data and try again.</p>
       {/* A plain link reload, since this page has no JavaScript of its own. */}
-      <a href="/learn" style={{ marginTop: 8, padding: "13px 26px", borderRadius: 999, background: "#2563eb", color: "#fff", fontWeight: 700, textDecoration: "none" }}>
+      <a href="/library" style={{ marginTop: 8, padding: "13px 26px", borderRadius: 999, background: "#2563eb", color: "#fff", fontWeight: 700, textDecoration: "none" }}>
         Try again
       </a>
     </main>

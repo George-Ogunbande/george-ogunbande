@@ -4,7 +4,7 @@ import { Cover } from "@/components/dash/ui";
 import { Avatar } from "@/components/dash/Avatar";
 import { ShareButton } from "@/components/dash/ShareButton";
 import { Suspense } from "react";
-import { enrollFree, toggleSaved } from "@/app/(app)/learn/actions";
+import { enrollFree, toggleSaved } from "@/app/(app)/library/actions";
 import { AddToCart } from "./AddToCart";
 import { PaymentNotice } from "./PaymentNotice";
 import type { getCourseDetails } from "@/lib/data/learn";
@@ -46,7 +46,7 @@ export function CourseView({ data }: { data: CourseData }) {
 
   const cartItem = { type: "course" as const, id: course.id, slug: course.slug, title: course.title, kind: "course", priceMinor: course.priceMinor, currency: course.currency, coverUrl: course.coverUrl };
   const cta = enrolled ? (
-    <Link href={`/learn/course/${course.id}`} className="et-btn et-btn-primary et-ud-cta">
+    <Link href={`/library/course/${course.id}`} className="et-btn et-btn-primary et-ud-cta">
       Go to course
     </Link>
   ) : !free ? (

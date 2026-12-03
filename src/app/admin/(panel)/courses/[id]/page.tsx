@@ -90,7 +90,7 @@ async function CourseEditor({ params, searchParams }: Props) {
           </p>
         </div>
         <div className="et-inline">
-          <Link href={`/learn/course/${course.id}`} className="et-btn et-btn-ghost" target="_blank">
+          <Link href={`/library/course/${course.id}`} className="et-btn et-btn-ghost" target="_blank">
             <Eye size={15} />
             Preview
           </Link>

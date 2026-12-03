@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronRight, Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
 import type { VideoSource } from "@/lib/video";
-import type { WatchState } from "@/app/(app)/learn/course-actions";
+import type { WatchState } from "@/app/(app)/library/course-actions";
 
 // Lesson video for learners. YouTube lessons play through YouTube's iframe API with YouTube's own controls turned
 // off: the iframe is cropped so its edge overlays (title, logo, "Watch on YouTube", share) sit outside the frame, a

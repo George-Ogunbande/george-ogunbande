@@ -10,7 +10,7 @@ import { formatBytes, formatDateTime, formatDuration } from "@/lib/format";
 import { toHtml } from "@/lib/blog";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { createClient } from "@/lib/supabase/server";
-import { reportLessonDuration, reportLessonWatch, type WatchState } from "@/app/(app)/learn/course-actions";
+import { reportLessonDuration, reportLessonWatch, type WatchState } from "@/app/(app)/library/course-actions";
 import { LessonCompleteButton } from "@/components/learn/LessonCompleteButton";
 import { LessonNotes } from "./LessonNotes";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
@@ -33,7 +33,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
   const [{ id }, { lesson: lessonParam }] = await Promise.all([params, searchParams]);
   const data = await getCoursePlayer(id);
   // Access period over: send them to the course page, which offers to buy (or enrol) again.
-  if (!data) redirect(`/learn/browse/${id}`);
+  if (!data) redirect(`/library/browse/${id}`);
 
   const { course, modules, lessons, doneCount, progress, quizzes, passedCount, review } = data;
   // RLS limits this to documents the viewer may open (enrolled, owner, or public).
@@ -76,7 +76,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
   const open = lessons.filter((l) => !lockedIds.has(l.id));
   const current = lessons.find((l) => l.id === lessonParam) ?? open.find((l) => !l.done) ?? open[0] ?? lessons[0];
   const idx = current ? lessons.indexOf(current) : -1;
-  const base = `/learn/course/${id}`;
+  const base = `/library/course/${id}`;
   const currentModule = modules.find((m) => m.lessons.some((l) => l.id === current?.id));
   const isLocked = !!current && lockedIds.has(current.id);
   // After a module's last lesson, its quiz comes next (if not passed yet).
@@ -151,7 +151,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
                   <b>{f.title}</b>
                   <small>{f.file_size ? formatBytes(f.file_size) : f.file_name}</small>
                 </span>
-                <a href={f.file_url} target="_blank" rel="noreferrer" className="et-btn et-btn-ghost et-btn-sm">
+                <a href={`/api/documents/${f.id}/download`} className="et-btn et-btn-ghost et-btn-sm">
                   <Download size={14} /> Download
                 </a>
               </li>
@@ -172,7 +172,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
                   <b>{d.title}</b>
                   <small>{d.file_size ? formatBytes(d.file_size) : d.file_name}</small>
                 </span>
-                <a href={d.file_url} target="_blank" rel="noreferrer" className="et-btn et-btn-ghost et-btn-sm">
+                <a href={`/api/documents/${d.id}/download`} className="et-btn et-btn-ghost et-btn-sm">
                   <Download size={14} /> Download
                 </a>
               </li>
@@ -285,7 +285,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
     <ul className="et-pl-news">
       {news.map((a) => (
         <li key={a.id}>
-          <Link href={`/learn/announcements/${a.id}`} className="et-card et-card-pad">
+          <Link href={`/library/announcements/${a.id}`} className="et-card et-card-pad">
             <small>
               {a.pinned && <Pin size={12} />} {formatAnnouncementDate(liveDate(a))}
               {a.course_id && <span className="et-pl-news-tag">This course</span>}

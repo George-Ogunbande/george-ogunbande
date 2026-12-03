@@ -18,6 +18,7 @@ const when = (v: string) => (v ? new Date(`${v}:00+01:00`).toISOString() : null)
 export async function saveCoupon(_prev: FormState, fd: FormData): Promise<FormState> {
   const { admin, db } = await requireAdmin("coupons");
   const id = str(fd, "id", 40);
+  if (id && !UUID.test(id)) return { error: "That coupon could not be found." };
   const code = normalizeCode(str(fd, "code", 40));
   const kind = fd.get("kind") === "fixed" ? "fixed" : "percent";
   const appliesTo = (["all", "courses", "products", "selected"] as const).find((v) => v === fd.get("applies_to")) ?? "all";
@@ -34,7 +35,7 @@ export async function saveCoupon(_prev: FormState, fd: FormData): Promise<FormSt
 
   if (!/^[A-Z0-9_-]{3,32}$/.test(code)) return { error: "Codes are 3 to 32 letters, numbers, dashes or underscores." };
   if (kind === "percent" && !(Number.isInteger(value) && value >= 1 && value <= 100)) return { error: "A percent discount is a whole number from 1 to 100." };
-  if (kind === "fixed" && !(value > 0)) return { error: "Enter the amount to take off, in naira." };
+  if (kind === "fixed" && !(value > 0 && value <= 500_000_000)) return { error: "Enter the amount to take off, in naira." };
   if (appliesTo === "selected" && !courseIds.length && !productIds.length) return { error: "Pick at least one course, or choose another option under Applies to." };
   if (forSome && !emails.length) return { error: "Add the email of at least one person, or set it to Anyone." };
   const bad = emails.find((e) => !EMAIL.test(e));
@@ -70,6 +71,7 @@ export async function saveCoupon(_prev: FormState, fd: FormData): Promise<FormSt
 
 export async function setCouponActive(id: string, active: boolean) {
   const { admin, db } = await requireAdmin("coupons");
+  if (!UUID.test(id)) return;
   await db.from("coupons").update({ active, updated_at: new Date().toISOString() }).eq("id", id);
   await audit(admin.id, active ? "coupon.on" : "coupon.off", { type: "coupon", id });
   refresh();
@@ -78,6 +80,7 @@ export async function setCouponActive(id: string, active: boolean) {
 // Coupons nobody has used can be deleted. Used ones stay (orders point at them) and are switched off instead.
 export async function deleteCoupon(id: string): Promise<{ error?: string }> {
   const { admin, db } = await requireAdmin("coupons");
+  if (!UUID.test(id)) return { error: "Couldn't delete the coupon." };
   const { count } = await db.from("coupon_redemptions").select("id", { count: "exact", head: true }).eq("coupon_id", id);
   if (count) return { error: "This coupon has been used, so it stays for your records. Switch it off instead." };
   const { error } = await db.from("coupons").delete().eq("id", id);

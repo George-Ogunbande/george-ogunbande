@@ -34,7 +34,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   const supabase = await createClient();
   const user = await sessionUser(supabase);
   if (!user) redirect("/login");
-  await requireFullSession(supabase, "/learn");
+  await requireFullSession(supabase, "/library");
 
   const [{ data: profile }, priv, { data: roles }] = await Promise.all([
     supabase.from("profiles").select("full_name, avatar_url, bio, username").eq("id", user.id).single(),

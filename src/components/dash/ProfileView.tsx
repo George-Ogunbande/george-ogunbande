@@ -261,7 +261,7 @@ function ContinueLearning({ data, courseHref }: { data: LearnerProfile; courseHr
         <EmptyMini
           icon={data.courses.length ? PartyPopper : Compass}
           title={data.courses.length ? "You're all caught up" : "Start your first course"}
-          action={{ href: "/learn/browse", label: "Browse courses" }}
+          action={{ href: "/library/browse", label: "Browse courses" }}
         >
           {data.courses.length ? "Every course you're enrolled in is complete. Pick your next one." : "Pick a course and your progress shows up here."}
         </EmptyMini>
@@ -292,7 +292,7 @@ export function ProfileCourses({ data, courseHref }: { data: LearnerProfile; cou
   const active = data.courses.filter((c) => !c.completed);
   const done = data.courses.filter((c) => c.completed);
   const browse = (
-    <EmptyMini icon={Compass} title="Nothing in progress" action={{ href: "/learn/browse", label: "Browse courses" }}>
+    <EmptyMini icon={Compass} title="Nothing in progress" action={{ href: "/library/browse", label: "Browse courses" }}>
       Courses you start show up here.
     </EmptyMini>
   );

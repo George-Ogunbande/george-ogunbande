@@ -3,27 +3,28 @@ import { refresh } from "next/cache";
 import { renewAccess } from "@/lib/data/access";
 import { audit, requireAdmin } from "@/lib/admin";
 import { nairaToMinor } from "@/lib/format";
+import { isUuid, MAX_PRICE_MINOR } from "@/lib/validate";
 import type { FormState } from "@/lib/form-state";
 
-const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
+const str = (fd: FormData, key: string, max = 200) => String(fd.get(key) ?? "").trim().slice(0, max);
 
 // Manual / offline payment (bank transfer etc.): records the sale and enrolls the buyer.
 export async function recordPayment(_prev: FormState, fd: FormData): Promise<FormState> {
   const { admin, db } = await requireAdmin("financials");
-  const email = str(fd, "email").toLowerCase();
-  const courseId = str(fd, "course_id");
-  if (!email || !courseId) return { error: "Enter the buyer's email and pick a course." };
+  const email = str(fd, "email", 200).toLowerCase();
+  const courseId = str(fd, "course_id", 40);
+  if (!email || !isUuid(courseId)) return { error: "Enter the buyer's email and pick a course." };
 
   const { data: matches } = await db.rpc("admin_list_users", { p_search: email, p_limit: 5 });
   const buyer = (matches ?? []).find((u) => u.email.toLowerCase() === email);
   if (!buyer) return { error: "No account uses that email." };
 
-  const { data: course } = await db.from("courses").select("id, title, instructor_id, price_minor, currency").eq("id", courseId).single();
+  const { data: course } = await db.from("courses").select("id, title, instructor_id, price_minor, currency").eq("id", courseId).maybeSingle();
   if (!course) return { error: "Course not found." };
   const amount = str(fd, "amount") ? nairaToMinor(str(fd, "amount")) : course.price_minor;
-  if (amount <= 0) return { error: "Enter an amount above zero." };
+  if (!(amount > 0) || amount > MAX_PRICE_MINOR) return { error: "Enter an amount above zero, up to ₦5,000,000." };
 
-  const reference = str(fd, "reference") || `MAN-${Date.now().toString(36).toUpperCase()}`;
+  const reference = str(fd, "reference", 60).replace(/[^A-Za-z0-9_-]/g, "") || `MAN-${Date.now().toString(36).toUpperCase()}`;
   const { error } = await db.from("payments").insert({
     user_id: buyer.id,
     course_id: course.id,
@@ -33,7 +34,7 @@ export async function recordPayment(_prev: FormState, fd: FormData): Promise<For
     provider: "manual",
     reference,
     status: "success",
-    note: str(fd, "note") || null,
+    note: str(fd, "note", 500) || null,
     paid_at: new Date().toISOString(),
   });
   if (error) return { error: error.code === "23505" ? "That reference is already used." : "Could not record the payment." };
@@ -46,8 +47,9 @@ export async function recordPayment(_prev: FormState, fd: FormData): Promise<For
 
 export async function refundPayment(fd: FormData) {
   const { admin, db } = await requireAdmin("financials");
-  const id = str(fd, "id");
-  const { data: p } = await db.from("payments").select("user_id, course_id, status").eq("id", id).single();
+  const id = str(fd, "id", 40);
+  if (!isUuid(id)) return;
+  const { data: p } = await db.from("payments").select("user_id, course_id, status").eq("id", id).maybeSingle();
   if (!p || p.status !== "success") return;
   await db.from("payments").update({ status: "refunded" }).eq("id", id);
   if (fd.get("revoke") === "on" && p.user_id && p.course_id) {

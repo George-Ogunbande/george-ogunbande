@@ -13,7 +13,7 @@ export default async function MyCourses() {
     summary: c.summary,
     coverUrl: c.coverUrl,
     // Expired access goes to the course page, where they can buy (or enrol) again.
-    href: c.expired ? `/learn/browse/${c.id}` : `/learn/course/${c.id}`,
+    href: c.expired ? `/library/browse/${c.id}` : `/library/course/${c.id}`,
     tags: [c.expired ? "expired" : c.completed ? "completed" : c.progress > 0 ? "in-progress" : "not-started"],
     tagline: c.category,
     progress: progressOf(c),
@@ -32,7 +32,7 @@ export default async function MyCourses() {
         ]}
         empty={
           <section className="et-card">
-            <Empty title="Your library is empty" action={{ href: "/learn/browse", label: "Browse courses" }}>
+            <Empty title="Your library is empty" action={{ href: "/library/browse", label: "Browse courses" }}>
               Courses you enroll in will appear here.
             </Empty>
           </section>

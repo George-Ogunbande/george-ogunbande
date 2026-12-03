@@ -7,7 +7,6 @@ import { Avatar } from "@/components/dash/Avatar";
 import { Status } from "@/components/dash/ui";
 import { compactMoney, formatDate } from "@/lib/format";
 import { ROLE_LABELS, STAFF_ROLES, type AppRole } from "@/lib/roles";
-import { RoleSwitcher } from "./RoleSwitcher";
 import { SEGMENT_TABS, type Segment } from "./tabs";
 
 export type UserRow = {
@@ -37,12 +36,11 @@ type Props = {
   first: boolean;
   initial: { q: string; segment?: Segment };
   deleted: boolean;
-  adminId: string;
   // The segment tabs need the database function from migration 0006.
   tabs: boolean;
 };
 
-export function UsersTable({ rows: shown, total, next, first, initial, deleted, adminId, tabs }: Props) {
+export function UsersTable({ rows: shown, total, next, first, initial, deleted, tabs }: Props) {
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
@@ -50,7 +48,8 @@ export function UsersTable({ rows: shown, total, next, first, initial, deleted, 
   const [pending, start] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const segment = initial.segment;
-  const showTeam = segment === "team";
+  // Roles are only listed here for deleted accounts; staff roles are changed on the Team page.
+  const showRole = deleted;
 
   // Every filter and page lives in the URL, so a view can be shared or reloaded. Changing the search or tab starts
   // again from the first page.
@@ -86,7 +85,7 @@ export function UsersTable({ rows: shown, total, next, first, initial, deleted, 
         )}
         <form role="search" className="et-user-search" onSubmit={(e) => e.preventDefault()}>
           {pending ? <Loader2 size={15} className="et-spin" /> : <Search size={15} />}
-          <input value={q} onChange={(e) => typing(e.target.value)} className="et-input" placeholder="Search name or email" aria-label="Search customers" autoComplete="off" />
+          <input value={q} onChange={(e) => typing(e.target.value)} className="et-input" placeholder="Search name or email" aria-label="Search users" autoComplete="off" />
           {q && (
             <button type="button" aria-label="Clear search" onClick={() => {
                 setQ("");
@@ -109,8 +108,8 @@ export function UsersTable({ rows: shown, total, next, first, initial, deleted, 
             <thead>
               <tr>
                 <th>Customer</th>
-                {showTeam || deleted ? <th>Role</th> : <th className="et-th-right">Spent</th>}
-                {!showTeam && !deleted && (
+                {showRole ? <th>Role</th> : <th className="et-th-right">Spent</th>}
+                {!showRole && (
                   <>
                     <th className="et-th-right">Orders</th>
                     <th className="et-th-right">Books</th>
@@ -134,23 +133,20 @@ export function UsersTable({ rows: shown, total, next, first, initial, deleted, 
                         <small>
                           {u.email}
                           {!u.confirmed && " · unconfirmed"}
+                          {u.roles.some((r) => STAFF_ROLES.includes(r)) && ` · ${u.roles.filter((r) => STAFF_ROLES.includes(r)).map((r) => ROLE_LABELS[r]).join(", ")}`}
                         </small>
                       </span>
                     </Link>
                   </td>
-                  {showTeam || deleted ? (
+                  {showRole ? (
                     <td data-label="Role">
-                      {deleted ? (
-                        <span className="et-inline" style={{ gap: 4 }}>
-                          {(u.roles.length > 1 ? u.roles.filter((r) => r !== "student") : u.roles).map((r) => (
-                            <span key={r} className="et-tag">
-                              {ROLE_LABELS[r]}
-                            </span>
-                          ))}
-                        </span>
-                      ) : (
-                        <RoleSwitcher user={{ id: u.id, name: u.name, email: u.email, avatar: u.avatar, roles: u.roles }} self={u.id === adminId} />
-                      )}
+                      <span className="et-inline" style={{ gap: 4 }}>
+                        {(u.roles.length > 1 ? u.roles.filter((r) => r !== "student") : u.roles).map((r) => (
+                          <span key={r} className="et-tag">
+                            {ROLE_LABELS[r]}
+                          </span>
+                        ))}
+                      </span>
                     </td>
                   ) : (
                     <>
@@ -174,7 +170,7 @@ export function UsersTable({ rows: shown, total, next, first, initial, deleted, 
           </table>
         </div>
       ) : (
-        <p className="et-empty">{q || segment ? "No customers match." : "No customers yet."}</p>
+        <p className="et-empty">{q || segment ? "No users match." : "No users yet."}</p>
       )}
       {(first || next) && (
         <div className="et-pager">

@@ -15,5 +15,5 @@ export default function SetPasswordPage({ searchParams }: Props) {
 
 async function Form({ searchParams }: Props) {
   const { next } = await searchParams;
-  return <SetPasswordForm next={next && next.startsWith("/") && !next.startsWith("//") ? next : "/learn"} />;
+  return <SetPasswordForm next={next && next.startsWith("/") && !next.startsWith("//") ? next : "/library"} />;
 }

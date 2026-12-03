@@ -28,8 +28,8 @@ const TONES = ["var(--brand)", "#16a34a", "#7c3aed", "#ea580c", "#e11d48", "#089
 
 const SHORTCUTS = [
   { href: "/profile/certificates", label: "Certificates", hint: "Download and share", icon: ScrollText },
-  { href: "/learn/announcements", label: "Announcements", hint: "News from the school", icon: Megaphone },
-  { href: "/learn/saved", label: "Saved courses", hint: "For later", icon: Bookmark },
+  { href: "/library/announcements", label: "Announcements", hint: "News from the school", icon: Megaphone },
+  { href: "/library/saved", label: "Saved courses", hint: "For later", icon: Bookmark },
   { href: "/support", label: "Support", hint: "Ask us anything", icon: LifeBuoy },
 ];
 
@@ -142,7 +142,7 @@ export function LearnBoard(p: Props) {
             </li>
           ))}
         </ul>
-        <Link href="/learn/browse" className="et-lb-campus-btn">
+        <Link href="/library/browse" className="et-lb-campus-btn">
           <BookOpen size={16} /> Browse courses <ArrowRight size={15} />
         </Link>
       </section>
@@ -153,7 +153,7 @@ export function LearnBoard(p: Props) {
           <h3>Continue learning</h3>
         </div>
         {p.current ? (
-          <Link href={`/learn/course/${p.current.id}`} className="et-lb-course">
+          <Link href={`/library/course/${p.current.id}`} className="et-lb-course">
             <span className="et-lb-course-main">
               <span className="et-lb-icon is-lg">
                 <BookOpen size={20} />
@@ -181,7 +181,7 @@ export function LearnBoard(p: Props) {
             </span>
           </Link>
         ) : (
-          <Link href="/learn/browse" className="et-lb-course is-empty">
+          <Link href="/library/browse" className="et-lb-course is-empty">
             <BookOpen size={22} />
             <b>Start your first course</b>
             <small>Browse courses from creators across Africa.</small>
@@ -217,7 +217,7 @@ export function LearnBoard(p: Props) {
               {p.quizzes.length ? (
                 p.quizzes.slice(0, 2).map((q, i) => (
                   <li key={q.id}>
-                    <Link href={`/learn/course/${q.courseId}/quiz/${q.id}`} className={i === 0 ? "is-next" : ""}>
+                    <Link href={`/library/course/${q.courseId}/quiz/${q.id}`} className={i === 0 ? "is-next" : ""}>
                       <span className="et-lb-icon" style={{ background: TONES[i % TONES.length] }}>
                         <CircleHelp size={16} />
                       </span>
@@ -255,12 +255,12 @@ export function LearnBoard(p: Props) {
       <section className="et-card et-lb-card et-lb-avail">
         <div className="et-lb-head is-plain">
           <h3>Available courses</h3>
-          <Link href="/learn/browse">Browse all</Link>
+          <Link href="/library/browse">Browse all</Link>
         </div>
         {p.available.length ? (
           <div className="et-lb-avail-row">
             {p.available.map((c) => (
-              <Link key={c.id} href={`/learn/browse/${c.id}`} className="et-lb-avail-item">
+              <Link key={c.id} href={`/library/browse/${c.id}`} className="et-lb-avail-item">
                 <span className="et-lb-avail-cover">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {c.coverUrl ? <img src={c.coverUrl} alt="" /> : <BookOpen size={24} />}

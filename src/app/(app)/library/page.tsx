@@ -43,7 +43,7 @@ export default async function MyLibrary() {
           <p className="et-muted">Your books, courses and bookings in one place.</p>
         </div>
         {active[0] && (
-          <Link href={`/learn/course/${active[0].id}`} className="et-btn et-btn-primary">
+          <Link href={`/library/course/${active[0].id}`} className="et-btn et-btn-primary">
             Continue {active[0].title}
           </Link>
         )}
@@ -61,7 +61,7 @@ export default async function MyLibrary() {
         <section className="et-card">
           <div className="et-card-head">
             <h2>My books</h2>
-            <Link href="/learn/books">All books and orders</Link>
+            <Link href="/library/books">All books and orders</Link>
           </div>
           <ul className="et-mybooks">
             {books.ebooks.slice(0, 4).map((b) => (
@@ -86,12 +86,12 @@ export default async function MyLibrary() {
         <section className="et-card">
           <div className="et-card-head">
             <h2>My courses</h2>
-            <Link href="/learn/courses">All courses</Link>
+            <Link href="/library/courses">All courses</Link>
           </div>
           <ul className="et-people">
             {mine.slice(0, 5).map((c) => (
               <li key={c.id}>
-                <Link href={`/learn/course/${c.id}`}>
+                <Link href={`/library/course/${c.id}`}>
                   <span className="et-set-icon">
                     <BookOpen size={16} />
                   </span>

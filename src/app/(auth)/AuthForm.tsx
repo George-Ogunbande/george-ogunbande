@@ -15,8 +15,8 @@ const copy: Record<Mode, { title: string; sub: string; submit: string }> = {
 };
 
 function nextPath() {
-  const next = new URLSearchParams(window.location.search).get("next") ?? "/learn";
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/learn";
+  const next = new URLSearchParams(window.location.search).get("next") ?? "/library";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "/library";
 }
 
 // Referral code from /signup?ref=CODE, or the cookie set by a /r/CODE link. Checked against real codes on sign-up.
@@ -120,7 +120,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
             : error.message,
         );
       }
-      router.replace("/learn");
+      router.replace("/library");
       router.refresh();
       return;
     }
@@ -130,12 +130,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
       password,
       options: {
         data: { full_name: String(fd.get("name") ?? "").trim(), ref: referralCode() },
-        emailRedirectTo: callbackUrl("/learn"),
+        emailRedirectTo: callbackUrl("/library"),
       },
     });
     if (error) return fail(error.message);
     if (data.session) {
-      router.replace("/learn");
+      router.replace("/library");
       router.refresh();
       return;
     }

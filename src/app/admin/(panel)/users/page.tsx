@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/admin";
 import { UsersTable, type UserRow } from "./UsersTable";
 import { SEGMENT_TABS } from "./tabs";
 
-export const metadata = { title: "Customers" };
+export const metadata = { title: "Users" };
 
 const PAGE = 25;
 
@@ -12,7 +12,7 @@ const PAGE = 25;
 const CURSOR = /^(\d{1,18})\.([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; segment?: string; after?: string; deleted?: string }> }) {
-  const { db, admin } = await requireAdmin("users");
+  const { db } = await requireAdmin("users");
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 100);
   const segment = SEGMENT_TABS.find((t) => t.value === sp.segment)?.value;
@@ -80,15 +80,15 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="et-page">
-      <PageHead title={deleted ? "Deleted customers" : "Customers"} sub={deleted ? "Restorable for 30 days, then erased automatically." : `${total} ${total === 1 ? "account" : "accounts"}`}>
+      <PageHead title={deleted ? "Deleted users" : "Users"} sub={deleted ? "Restorable for 30 days, then erased automatically." : `${total} ${total === 1 ? "account" : "accounts"}`}>
         <div className="et-inline">
           <Link href={deleted ? "/admin/users" : "/admin/users?deleted=1"} className="et-btn et-btn-ghost">
-            {deleted ? "Active customers" : "Deleted customers"}
+            {deleted ? "Active users" : "Deleted users"}
           </Link>
         </div>
       </PageHead>
       {fallback && <p className="et-flash et-flash-err">Purchase totals and tabs need database migration 0006. Until it is run, this is the plain account list.</p>}
-      <UsersTable key={`${q}|${segment}|${sp.after ?? ""}|${deleted}`} rows={rows} total={total} next={next} first={!!cursor} initial={{ q, segment }} deleted={deleted} adminId={admin.id} tabs={!fallback} />
+      <UsersTable key={`${q}|${segment}|${sp.after ?? ""}|${deleted}`} rows={rows} total={total} next={next} first={!!cursor} initial={{ q, segment }} deleted={deleted} tabs={!fallback} />
     </div>
   );
 }

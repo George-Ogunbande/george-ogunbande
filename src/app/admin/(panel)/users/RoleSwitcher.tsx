@@ -16,6 +16,7 @@ const ROLE_PERKS: Record<AppRole, string[]> = {
   editor: ["Blog posts", "Dashboard announcements", "Admin overview and settings"],
   accountant: ["Payments and refunds", "Coupons", "Admin overview and settings"],
   tutor: ["Creates, edits and publishes courses", "Can be picked as a course's instructor", "Admin overview"],
+  support: ["Customer chats", "Consulting requests", "Admin overview and own settings"],
   student: [],
 };
 

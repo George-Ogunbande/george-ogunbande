@@ -19,7 +19,7 @@ export function welcomeEmail({ name }: { name: string }) {
       { p: "Your account is ready. {{brand}} is where you learn practical skills from instructors across Africa, at your own pace. Here's how to get going:" },
       { list: ["Browse courses and enroll in one that fits your goal", "Learn a little each week and keep your streak going", "Finish a course to earn a certificate anyone can verify"] },
     ],
-    cta: { label: "Browse courses", url: `${siteUrl()}/learn/browse` },
+    cta: { label: "Browse courses", url: `${siteUrl()}/library/browse` },
     reason: "You're getting this because you created an {{brand}} account. Need a hand? Just reply to this email.",
   });
 }
@@ -33,7 +33,7 @@ export function enrolledEmail({ name, course, instructor, courseId, access }: { 
     greeting: name,
     blocks: [{ p: "Great choice. You now have full access to your new course. Work through the lessons in order and mark each one complete, and you'll earn a certificate when you finish." }],
     info: { title: course, rows: [...(instructor ? ([["Instructor", instructor]] as [string, string][]) : []), ["Access", access], ["Certificate", "On completion"]] },
-    cta: { label: "Start learning", url: `${siteUrl()}/learn/course/${courseId}` },
+    cta: { label: "Start learning", url: `${siteUrl()}/library/course/${courseId}` },
     reason: "You're getting this because you enrolled in a course on {{brand}}.",
   });
 }
@@ -88,7 +88,7 @@ export function reviewReplyEmail({ name, course, courseId, reply, url, cta }: { 
     heading: "We replied to your review",
     greeting: name,
     blocks: [{ p: `Thank you for reviewing ${course}. Feedback like yours helps us make {{brand}} better. Here's our reply:` }, { quote: reply }],
-    cta: { label: cta ?? "Back to the course", url: url ?? `${siteUrl()}/learn/course/${courseId}` },
+    cta: { label: cta ?? "Back to the course", url: url ?? `${siteUrl()}/library/course/${courseId}` },
     reason: "You're getting this because you have course updates turned on.",
     manageLink: true,
   });
@@ -103,7 +103,7 @@ export function announcementEmail({ name, title: heading, summary }: { name: str
     heading,
     greeting: name,
     blocks: [{ p: excerpt(summary, 600) }],
-    cta: { label: "Read the announcement", url: `${siteUrl()}/learn/announcements` },
+    cta: { label: "Read the announcement", url: `${siteUrl()}/library/announcements` },
     reason: "You're getting this because you have course updates turned on.",
     manageLink: true,
   });

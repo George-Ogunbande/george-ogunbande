@@ -6,7 +6,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, FileText, ListChecks, Lock, Pan
 import { useTheme } from "@/lib/theme";
 import "@/components/shell/dashboard-theme.css";
 import { ShareButton } from "@/components/dash/ShareButton";
-import { setLessonDone } from "@/app/(app)/learn/actions";
+import { setLessonDone } from "@/app/(app)/library/actions";
 import { formatDuration } from "@/lib/format";
 
 export type OutlineItem = { id: string; title: string; href: string; kind: "video" | "reading" | "quiz"; done: boolean; locked: boolean; seconds?: number | null; note?: string };
@@ -57,11 +57,11 @@ export function PlayerFrame({
   return (
     <div className={`et-app is-dash et-pl${light ? " is-light" : ""}${collapsed ? " is-collapsed" : ""}`}>
       <header className="et-pl-top">
-        <Link href="/learn" className="et-pl-logo" aria-label="Back to your dashboard">
+        <Link href="/library" className="et-pl-logo" aria-label="Back to your dashboard">
           <BrandLogo />
         </Link>
         <span className="et-pl-divider" />
-        <Link href={`/learn/browse/${course.id}`} className="et-pl-course">
+        <Link href={`/library/browse/${course.id}`} className="et-pl-course">
           {course.title}
         </Link>
         <div className="et-pl-actions">

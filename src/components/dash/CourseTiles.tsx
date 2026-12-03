@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Clock, Heart, Layers, Sparkles, Star } from "lucide-react";
-import { toggleSaved } from "@/app/(app)/learn/actions";
+import { toggleSaved } from "@/app/(app)/library/actions";
 
 export type Tile = {
   id: string;

@@ -65,7 +65,7 @@ async function Notes() {
           <ul className="et-note-list">
             {g.notes.map((n) => (
               <li key={n.lesson_id}>
-                <Link href={`/learn/course/${courseId}?lesson=${n.lesson_id}`}>
+                <Link href={`/library/course/${courseId}?lesson=${n.lesson_id}`}>
                   <span className="et-note-title">
                     {n.bookmarked && <Bookmark size={13} fill="currentColor" aria-label="Bookmarked" />}
                     <b>{n.lesson!.title}</b>

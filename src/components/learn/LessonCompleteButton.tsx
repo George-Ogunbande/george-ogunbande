@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Check, Lock } from "lucide-react";
-import { setLessonDone } from "@/app/(app)/learn/actions";
+import { setLessonDone } from "@/app/(app)/library/actions";
 import { LESSON_WATCH } from "@/components/learn/LessonVideo";
-import type { WatchState } from "@/app/(app)/learn/course-actions";
+import type { WatchState } from "@/app/(app)/library/course-actions";
 
 // Marks the lesson complete. On video lessons it stays locked until enough of the video has been played; the
 // player reports progress as it goes, so it unlocks without a reload.

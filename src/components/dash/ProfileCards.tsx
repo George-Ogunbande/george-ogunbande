@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Check, Circle, Sparkles, Target } from "lucide-react";
 import { EmptyMini, Ring } from "@/components/dash/ui";
 import type { LearnerProfile } from "@/lib/data/profile";
-import { setWeeklyGoal } from "@/app/(app)/learn/actions";
+import { setWeeklyGoal } from "@/app/(app)/library/actions";
 
 const GOALS = [3, 5, 7];
 
@@ -65,7 +65,7 @@ export function profileSteps(data: LearnerProfile) {
     { label: "Claim your username", done: Boolean(p.username), href: "/settings" },
     { label: "Add a short bio", done: Boolean(p.bio), href: "/settings" },
     { label: "Add your location", done: Boolean(p.location), href: "/settings" },
-    { label: "Start your first course", done: data.courses.length > 0, href: "/learn/browse" },
+    { label: "Start your first course", done: data.courses.length > 0, href: "/library/browse" },
   ];
 }
 

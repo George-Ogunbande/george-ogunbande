@@ -24,6 +24,6 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: brand.accent,
     categories: ["education"],
     icons,
-    shortcuts: [{ name: "My courses", url: "/learn/courses" }],
+    shortcuts: [{ name: "My courses", url: "/library/courses" }],
   };
 }
