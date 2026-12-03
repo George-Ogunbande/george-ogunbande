@@ -7,8 +7,6 @@ import { AnnouncementBar } from "@/components/dash/AnnouncementBar";
 import { getCurrentUser } from "@/lib/auth";
 import { getMyCourses } from "@/lib/data/learn";
 import { getMyBooks } from "@/lib/data/books";
-import { syncBadges } from "@/lib/data/badges";
-import { syncCertificates } from "@/lib/data/certificates";
 import { sendDueAnnouncements } from "@/lib/email/notify";
 import { getPlatformSettings } from "@/lib/platform";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -22,16 +20,15 @@ const STATUS: Record<string, string> = { new: "Received", contacted: "In touch",
 export default async function MyLibrary() {
   const user = await getCurrentUser();
   after(sendDueAnnouncements);
-  const [mine, books, platform] = await Promise.all([getMyCourses(), getMyBooks(user.id), getPlatformSettings(), syncBadges(user.id), syncCertificates(user.id)]);
   const admin = createAdminClient();
-  const { data: account } = await admin.auth.admin.getUserById(user.id);
-  const verified = Boolean(account.user?.email_confirmed_at);
-  const { data: found } = await admin
-    .from("bookings")
-    .select("id, engagement, format, event_date, status")
-    .eq("email", user.email.toLowerCase())
-    .order("created_at", { ascending: false })
-    .limit(5);
+  const [mine, books, platform, account, { data: found }] = await Promise.all([
+    getMyCourses(),
+    getMyBooks(user.id),
+    getPlatformSettings(),
+    admin.auth.admin.getUserById(user.id),
+    admin.from("bookings").select("id, engagement, format, event_date, status").eq("email", user.email.toLowerCase()).order("created_at", { ascending: false }).limit(5),
+  ]);
+  const verified = Boolean(account.data.user?.email_confirmed_at);
   const bookings = verified ? found : [];
 
   const first = (user.name || "there").split(" ")[0];
