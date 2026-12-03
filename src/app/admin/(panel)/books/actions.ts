@@ -6,7 +6,7 @@ import { audit, requireAdmin } from "@/lib/admin";
 import { emailBookShipped } from "@/lib/email/notify";
 import { nairaToMinor, slugify } from "@/lib/format";
 import type { FormState } from "@/lib/form-state";
-import { deleteObject } from "@/lib/r2";
+import { deleteObject, keyFromUrl } from "@/lib/r2";
 
 const str = (fd: FormData, key: string, max = 200) => String(fd.get(key) ?? "").trim().slice(0, max);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -38,6 +38,11 @@ export async function saveBook(_prev: FormState, fd: FormData): Promise<FormStat
   if (id && !existing) return { error: "That book no longer exists." };
   const newKey = str(fd, "file_key", 300);
   if (newKey && !/^books\/[a-z0-9][a-z0-9.-]*$/i.test(newKey)) return { error: "That file didn't upload properly. Try again." };
+  // The cover is a link sent by the browser, so it must point at an image in our own covers folder. A cover that is
+  // already saved is accepted as it is, so books keep saving even if it was set another way.
+  const cover = str(fd, "cover", 600);
+  const savedCover = cover && id ? (await db.from("books").select("cover_url").eq("id", id).maybeSingle()).data?.cover_url : null;
+  if (cover && cover !== savedCover && !keyFromUrl(cover)?.startsWith("covers/")) return { error: "That cover didn't upload properly. Upload it again." };
   const kept = !newKey && str(fd, "file", 600) ? existing : null;
   const file = newKey ? { file_key: newKey, file_name: str(fd, "file_name", 200) || null, file_size: Number(str(fd, "file_size", 20)) || null } : (kept ?? { file_key: null, file_name: null, file_size: null });
 
@@ -51,7 +56,7 @@ export async function saveBook(_prev: FormState, fd: FormData): Promise<FormStat
     subtitle: str(fd, "subtitle", 200) || null,
     author: str(fd, "author", 120) || null,
     description: str(fd, "description", 3000) || null,
-    cover_url: str(fd, "cover", 600) || null,
+    cover_url: cover || null,
     status: fd.get("published") === "on" ? "published" : "draft",
     featured: fd.get("featured") === "on",
     digital_enabled: digital,
