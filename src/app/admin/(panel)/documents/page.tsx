@@ -76,7 +76,7 @@ export default async function AdminDocuments({ searchParams }: { searchParams: P
                       <td>{formatDate(d.created_at)}</td>
                       <td>
                         <div className="et-row-actions">
-                          <a href={d.file_url} target="_blank" rel="noreferrer" aria-label="Open file" data-tip="Open file">
+                          <a href={`/api/documents/${d.id}/download`} aria-label="Open file" data-tip="Open file">
                             <Download size={14} />
                           </a>
                           <form action={deleteDocument}>

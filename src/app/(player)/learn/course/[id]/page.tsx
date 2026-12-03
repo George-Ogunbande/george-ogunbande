@@ -151,7 +151,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
                   <b>{f.title}</b>
                   <small>{f.file_size ? formatBytes(f.file_size) : f.file_name}</small>
                 </span>
-                <a href={f.file_url} target="_blank" rel="noreferrer" className="et-btn et-btn-ghost et-btn-sm">
+                <a href={`/api/documents/${f.id}/download`} className="et-btn et-btn-ghost et-btn-sm">
                   <Download size={14} /> Download
                 </a>
               </li>
@@ -172,7 +172,7 @@ export default async function CoursePlayer({ params, searchParams }: { params: P
                   <b>{d.title}</b>
                   <small>{d.file_size ? formatBytes(d.file_size) : d.file_name}</small>
                 </span>
-                <a href={d.file_url} target="_blank" rel="noreferrer" className="et-btn et-btn-ghost et-btn-sm">
+                <a href={`/api/documents/${d.id}/download`} className="et-btn et-btn-ghost et-btn-sm">
                   <Download size={14} /> Download
                 </a>
               </li>
