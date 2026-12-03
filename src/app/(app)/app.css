@@ -48,6 +48,14 @@
 .et-user{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:10px;background:none;border:0;text-align:left}
 .et-user:hover{background:var(--a-hover)}
 .et-app.is-collapsed .et-user{justify-content:center}
+.et-callcard{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;background:var(--a-panel-2);border:1px solid var(--a-border);color:var(--a-fg)}
+.et-callcard:hover{border-color:var(--a-muted)}
+.et-callcard>svg{flex-shrink:0;color:var(--accent)}
+.et-callcard-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.et-callcard-text strong{font-size:12.5px;font-weight:600}
+.et-callcard-text small{font-size:11px;line-height:1.35;color:var(--a-faint)}
+.et-app.is-collapsed .et-callcard{justify-content:center;padding:10px 0}
+.et-app.is-collapsed .et-callcard-text{display:none}
 .et-user-text{flex:1;min-width:0;display:flex;flex-direction:column}
 .et-user-text strong,.et-user-text small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .et-user-text strong{font-size:12.5px;font-weight:600}

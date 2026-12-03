@@ -221,9 +221,7 @@ export default function Shell({
   }, []);
   const [search, setSearch] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
-  const [userOpen, setUserOpen] = useState(false);
   const profileRef = useOutside<HTMLDivElement>(profileOpen, () => setProfileOpen(false));
-  const userRef = useOutside<HTMLDivElement>(userOpen, () => setUserOpen(false));
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -318,19 +316,22 @@ export default function Shell({
               ))}
         </nav>
 
-        <div className="et-sidebar-foot" ref={userRef}>
-          <button className="et-user" onClick={() => setUserOpen((v) => !v)}>
-            <Avatar user={user} initial={initial} />
-            <span className="et-user-text">
-              <strong>{user.name || "Your account"}</strong>
-              <small>{user.email}</small>
-            </span>
-            <ChevronDown size={13} className={`et-chev${userOpen ? " is-open" : ""}`} />
-          </button>
-          {userOpen && (
-            <div className="et-menu et-menu-up">
-              <MenuBody user={user} initial={initial} admin={admin} close={() => setUserOpen(false)} />
-            </div>
+        <div className="et-sidebar-foot">
+          {admin ? (
+            <form action={adminSignOut}>
+              <button type="submit" className="et-nav-item">
+                <LogOut size={16} />
+                <span className="et-nav-text">Sign out</span>
+              </button>
+            </form>
+          ) : (
+            <Link href="/book" className="et-callcard" data-tip="Book a call" data-tour="book-call">
+              <CalendarCheck size={18} />
+              <span className="et-callcard-text">
+                <strong>Book a call</strong>
+                <small>Need guidance? Book a one-to-one session.</small>
+              </span>
+            </Link>
           )}
         </div>
       </aside>
