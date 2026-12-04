@@ -434,3 +434,11 @@
 .gx-cs-card li svg { flex: none; width: 22px; height: 22px; padding: 4px; border-radius: 999px; background: var(--gx-gold); color: var(--gx-navy); }
 @media (max-width: 1000px) { .gx-cs { grid-template-columns: 1fr; } .gx-cs-top { margin-bottom: 28px; } }
 @media (prefers-reduced-motion: reduce) { .gx-cs-card { transition: none; } .gx-cs-card:hover { transform: none; } }
+
+/* Home page: booking a call */
+.gx-bc{margin-top:56px;padding-top:40px;border-top:1px solid rgba(15,27,61,.12)}
+.gx-bc-head{max-width:640px;margin:0 auto 24px;text-align:center}
+.gx-bc-head h3{font-size:clamp(24px,3.4vw,34px);line-height:1.15;letter-spacing:-.02em;margin:6px 0 10px}
+.gx-bc-head p:last-child{color:rgba(15,27,61,.7);line-height:1.6}
+.gx-bc-skel{height:420px;margin-top:56px;border-radius:16px}
+@media(max-width:640px){.gx-bc{margin-top:40px;padding-top:28px}}

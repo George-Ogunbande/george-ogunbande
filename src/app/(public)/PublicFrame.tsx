@@ -103,8 +103,8 @@ export function PublicFrame({ children, footerLinks }: { children: React.ReactNo
             <Link href="/login" className="gx-login et-public-login">
               Log in
             </Link>
-            <Link href="/book" className="gx-btn gx-btn-navy gx-book">
-              Book a session
+            <Link href="/consult" className="gx-btn gx-btn-navy gx-book">
+              Book a call
             </Link>
             <button
               type="button"

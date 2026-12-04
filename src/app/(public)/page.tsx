@@ -7,6 +7,7 @@ import { CountUp, InView } from "./InView";
 import { FrameworkCards } from "./FrameworkCards";
 import { TalkBands } from "./TalkBands";
 import { BookTabs } from "./BookTabs";
+import { HomeBooking } from "./HomeBooking";
 
 // George's home page, built from the approved design. Copy lives here; the bookshop itself is /books (Admin > Books).
 
@@ -274,6 +275,7 @@ export default function Home() {
             );
           })}
         </div>
+        <HomeBooking />
       </section>
 
       {/* Speaking */}
