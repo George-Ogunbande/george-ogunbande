@@ -3808,3 +3808,13 @@ button.et-pl-box:hover{border-color:var(--accent)}
 .et-week-times{display:flex;align-items:center;gap:8px}
 .et-week-times input{width:auto}
 @media (max-width:520px){.et-week li{flex-direction:column;align-items:flex-start}}
+
+.et-more>summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:6px 0;color:var(--muted,#667085)}
+.et-more[open]>summary{margin-bottom:8px}
+.et-consult-setup{margin-bottom:16px}
+.et-consult-url{padding:8px 12px;border-radius:10px;background:var(--soft,#f3f5f9);font-size:13.5px}
+.et-checklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.et-checklist li{display:flex;align-items:center;gap:10px}
+.et-checklist li span{flex:1}
+.et-checklist li.is-done{color:var(--muted,#667085)}
+.et-checklist li.is-done svg{color:#16a34a}

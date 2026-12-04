@@ -43,6 +43,15 @@ export async function saveSessionType(_prev: FormState, fd: FormData): Promise<F
   return { ok: id ? "Saved." : "Session added." };
 }
 
+// One click: a ready-made 30-minute call to start from.
+export async function quickAddSession(): Promise<void> {
+  const { admin, db } = await requireAdmin("scheduling");
+  const { error } = await db.from("session_types").insert({ title: "30-minute call", description: null, duration_minutes: 30, buffer_minutes: 0, position: 0, active: true });
+  if (error) return;
+  await audit(admin.id, "session_type.create", undefined, { title: "30-minute call" });
+  refresh();
+}
+
 // A session type nobody has booked can be deleted. Booked ones are switched off instead.
 export async function deleteSessionType(fd: FormData): Promise<void> {
   const { admin, db } = await requireAdmin("scheduling");

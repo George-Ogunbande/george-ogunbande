@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { CalendarCheck, Video } from "lucide-react";
+import { CalendarCheck, CheckCircle2, Circle, ExternalLink, Video } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { Select } from "@/components/dash/Select";
 import { EmptyMini, PageHead } from "@/components/dash/ui";
@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/admin";
 import { APPOINTMENT_COLUMNS, type AppointmentRow } from "@/lib/data/appointments";
 import { getSchedulingSettings } from "@/lib/data/scheduling";
 import { formatWhen, minutesLabel } from "@/lib/scheduling";
+import { CopyLink } from "@/components/dash/CopyLink";
 import { cancelAppointment, updateAppointment } from "./actions";
 
 export const metadata = { title: "Calls" };
@@ -47,6 +48,7 @@ async function Calls({ searchParams }: Props) {
 
   return (
     <>
+      <Setup />
       <nav className="et-seg" aria-label="Filter calls" style={{ marginBottom: 16 }}>
         {TABS.map(([k, label]) => (
           <Link key={k} href={`/admin/consulting?show=${k}`} className={show === k ? "is-on" : undefined} aria-current={show === k ? "page" : undefined}>
@@ -89,6 +91,8 @@ async function Calls({ searchParams }: Props) {
                   </p>
                 )}
                 {a.status !== "cancelled" && (
+                  <details className="et-more">
+                    <summary>Mark as held or add a note</summary>
                   <ActionForm action={updateAppointment} className="et-form et-consult-edit">
                     <input type="hidden" name="id" value={a.id} />
                     <div className="et-field">
@@ -107,6 +111,7 @@ async function Calls({ searchParams }: Props) {
                       Save
                     </SubmitButton>
                   </ActionForm>
+                  </details>
                 )}
                 {open && Date.parse(a.ends_at) > Date.now() && (
                   <form action={cancelAppointment} style={{ marginTop: 8 }}>
@@ -122,5 +127,54 @@ async function Calls({ searchParams }: Props) {
         </div>
       )}
     </>
+  );
+}
+
+// The booking link to share, and what is still missing before people can book.
+async function Setup() {
+  const { db } = await requireAdmin("bookings");
+  const [{ count: rules }, { count: types }] = await Promise.all([
+    db.from("availability_rules").select("id", { count: "exact", head: true }),
+    db.from("session_types").select("id", { count: "exact", head: true }).eq("active", true),
+  ]);
+  const steps = [
+    { done: (types ?? 0) > 0, label: "Add a call people can book", href: "/admin/consulting/types", cta: "Add a call" },
+    { done: (rules ?? 0) > 0, label: "Set the days and hours you take calls", href: "/admin/consulting/availability", cta: "Set hours" },
+  ];
+  const ready = steps.every((s) => s.done);
+  return (
+    <section className="et-card et-card-pad et-consult-setup">
+      {ready ? (
+        <>
+          <h2 style={{ margin: "0 0 4px" }}>You&apos;re taking bookings</h2>
+          <p className="et-muted" style={{ margin: "0 0 12px" }}>Share this link anywhere, such as your bio, emails or social posts.</p>
+          <div className="et-inline" style={{ gap: 10, flexWrap: "wrap" }}>
+            <code className="et-consult-url">/consult</code>
+            <CopyLink path="/consult" label="Copy booking link" />
+            <Link href="/consult" target="_blank" className="et-btn et-btn-ghost">
+              <ExternalLink size={15} /> Open
+            </Link>
+          </div>
+        </>
+      ) : (
+        <>
+          <h2 style={{ margin: "0 0 4px" }}>Get ready for bookings</h2>
+          <p className="et-muted" style={{ margin: "0 0 12px" }}>Two quick steps and people can book a call with you.</p>
+          <ul className="et-checklist">
+            {steps.map((s) => (
+              <li key={s.label} className={s.done ? "is-done" : undefined}>
+                {s.done ? <CheckCircle2 size={18} /> : <Circle size={18} />}
+                <span>{s.label}</span>
+                {!s.done && (
+                  <Link href={s.href} className="et-btn et-btn-primary et-btn-sm">
+                    {s.cta}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
