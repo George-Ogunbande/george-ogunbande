@@ -51,7 +51,9 @@ export async function refundPayment(fd: FormData) {
   if (!isUuid(id)) return;
   const { data: p } = await db.from("payments").select("user_id, course_id, status").eq("id", id).maybeSingle();
   if (!p || p.status !== "success") return;
-  await db.from("payments").update({ status: "refunded" }).eq("id", id);
+  // Only a successful payment can be refunded, so two clicks at once change it once.
+  const { data: changed } = await db.from("payments").update({ status: "refunded" }).eq("id", id).eq("status", "success").select("id");
+  if (!changed?.length) return;
   if (fd.get("revoke") === "on" && p.user_id && p.course_id) {
     await db.from("enrollments").delete().eq("user_id", p.user_id).eq("course_id", p.course_id);
   }

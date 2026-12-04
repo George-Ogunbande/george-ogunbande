@@ -10,9 +10,22 @@ export const metadata = { title: "Financials" };
 
 export default async function Financials() {
   const { db } = await requireAdmin("financials");
-  const [{ data: monthly }, { data: totals }, { data: recent }] = await Promise.all([
+  // The database returns at most 1,000 rows a request, so read the payments in pages to keep the totals exact.
+  const readTotals = async () => {
+    const rows: { amount_minor: number; discount_minor: number; status: string; course_id: string | null; book_id: string | null; course: { title: string } | null; book: { title: string } | null }[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data } = await db
+        .from("payments")
+        .select("amount_minor, discount_minor, status, course_id, book_id, course:courses(title), book:books(title)")
+        .order("created_at")
+        .range(from, from + 999);
+      rows.push(...(data ?? []));
+      if ((data?.length ?? 0) < 1000) return rows;
+    }
+  };
+  const [{ data: monthly }, totals, { data: recent }] = await Promise.all([
     db.rpc("admin_monthly_revenue", { p_months: 12 }),
-    db.from("payments").select("amount_minor, discount_minor, status, course_id, book_id, course:courses(title), book:books(title)"),
+    readTotals(),
     db
       .from("payments")
       .select("id, amount_minor, currency, status, provider, reference, paid_at, created_at, buyer:profiles!payments_user_id_fkey(full_name), course:courses(title), book:books(title)")
@@ -20,27 +33,28 @@ export default async function Financials() {
       .limit(8),
   ]);
 
-  const ok = (totals ?? []).filter((p) => p.status === "success");
+  const ok = totals.filter((p) => p.status === "success");
   const gross = ok.reduce((n, p) => n + p.amount_minor, 0);
   const discounts = ok.reduce((n, p) => n + p.discount_minor, 0);
-  const refunded = (totals ?? []).filter((p) => p.status === "refunded").reduce((n, p) => n + p.amount_minor, 0);
+  const refunded = totals.filter((p) => p.status === "refunded").reduce((n, p) => n + p.amount_minor, 0);
   const months = monthly ?? [];
   const thisMonth = months.at(-1)?.gross_minor ?? 0;
 
-  // Best-selling courses by revenue.
-  const byCourse = new Map<string, { title: string; sales: number; revenue: number }>();
+  // Best sellers by revenue, courses and books together.
+  const byCourse = new Map<string, { title: string; sales: number; revenue: number; href: string }>();
   for (const p of ok) {
-    if (!p.course_id) continue;
-    const row = byCourse.get(p.course_id) ?? { title: p.course?.title ?? "Course", sales: 0, revenue: 0 };
+    const id = p.course_id ?? p.book_id;
+    if (!id) continue;
+    const row = byCourse.get(id) ?? { title: p.course?.title ?? p.book?.title ?? "Item", sales: 0, revenue: 0, href: p.course_id ? `/admin/courses/${id}` : `/admin/books/${id}` };
     row.sales += 1;
     row.revenue += p.amount_minor;
-    byCourse.set(p.course_id, row);
+    byCourse.set(id, row);
   }
   const top = [...byCourse.entries()].sort((a, b) => b[1].revenue - a[1].revenue).slice(0, 8);
 
   return (
     <div className="et-page">
-      <PageHead title="Financials" sub="Course sales, coupons and refunds.">
+      <PageHead title="Financials" sub="Course and book sales, coupons and refunds.">
         <Link href="/admin/financials/payments" className="et-btn et-btn-ghost">
           All payments
         </Link>
@@ -98,7 +112,7 @@ export default async function Financials() {
         </section>
         <section className="et-card">
           <div className="et-card-head">
-            <h2>Top courses</h2>
+            <h2>Best sellers</h2>
           </div>
           {top.length ? (
             <table className="et-table">
@@ -106,7 +120,7 @@ export default async function Financials() {
                 {top.map(([id, c]) => (
                   <tr key={id}>
                     <td>
-                      <Link href={`/admin/courses/${id}`}>
+                      <Link href={c.href}>
                         <b>{c.title}</b>
                       </Link>
                       <small>
@@ -119,7 +133,7 @@ export default async function Financials() {
               </tbody>
             </table>
           ) : (
-            <p className="et-empty">No course sales yet.</p>
+            <p className="et-empty">No sales yet.</p>
           )}
         </section>
       </div>
