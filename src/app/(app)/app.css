@@ -3818,3 +3818,6 @@ button.et-pl-box:hover{border-color:var(--accent)}
 .et-checklist li span{flex:1}
 .et-checklist li.is-done{color:var(--muted,#667085)}
 .et-checklist li.is-done svg{color:#16a34a}
+
+.et-grid-main.et-grid-wide{grid-template-columns:minmax(0,1fr) 380px}
+@media(max-width:1100px){.et-grid-main.et-grid-wide{grid-template-columns:1fr}}

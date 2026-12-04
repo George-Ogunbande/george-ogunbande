@@ -43,6 +43,7 @@ export async function emailAppointmentBooked(a: AppointmentMail) {
     greeting: firstName(a),
     blocks: [
       { p: `You are booked in with ${who}. The details are below, and the button lets you add it to your calendar, see the joining link or cancel.` },
+      ...(a.meetingLink ? [] : [{ p: `The joining details will be sent to you before the call.` }]),
       { p: "If you need to change the time, cancel from that page and pick a new slot." },
     ],
     info: { title: a.title, rows: details(a) },

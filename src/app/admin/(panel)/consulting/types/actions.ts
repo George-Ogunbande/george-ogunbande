@@ -12,7 +12,7 @@ export async function saveSessionType(_prev: FormState, fd: FormData): Promise<F
   const title = text(fd.get("title"), 80);
   const description = text(fd.get("description"), 600);
   const note = text(fd.get("location_note"), 200);
-  const link = text(fd.get("meeting_link"), 500);
+  let link = text(fd.get("meeting_link"), 500);
   const minutes = wholeNumber(fd.get("duration_minutes"), 10, 240);
   const buffer = wholeNumber(fd.get("buffer_minutes") || "0", 0, 120);
   const position = wholeNumber(fd.get("position") || "0", 0, 999);
@@ -23,7 +23,9 @@ export async function saveSessionType(_prev: FormState, fd: FormData): Promise<F
   if (position === null) return { error: "Order is a whole number from 0 to 999." };
   if (link) {
     try {
-      if (new URL(link).protocol !== "https:") throw new Error("not https");
+      const url = new URL(link);
+      if (url.protocol !== "https:") throw new Error("not https");
+      link = url.href; // normalised: no stray line breaks or spaces
     } catch {
       return { error: "The meeting link has to be a full https:// link, such as a Google Meet or Zoom address." };
     }

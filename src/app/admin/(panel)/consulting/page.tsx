@@ -133,11 +133,13 @@ async function Calls({ searchParams }: Props) {
 // The booking link to share, and what is still missing before people can book.
 async function Setup() {
   const { db } = await requireAdmin("bookings");
-  const [{ count: rules }, { count: types }] = await Promise.all([
+  const [{ count: rules }, { count: types }, { count: noLink }] = await Promise.all([
     db.from("availability_rules").select("id", { count: "exact", head: true }),
     db.from("session_types").select("id", { count: "exact", head: true }).eq("active", true),
+    db.from("session_types").select("id", { count: "exact", head: true }).eq("active", true).is("meeting_link", null),
   ]);
   const steps = [
+    ...((types ?? 0) > 0 ? [{ done: (noLink ?? 0) === 0, label: "Add your Meet or Zoom link, so people get it in their confirmation", href: "/admin/consulting/types", cta: "Add link" }] : []),
     { done: (types ?? 0) > 0, label: "Add a call people can book", href: "/admin/consulting/types", cta: "Add a call" },
     { done: (rules ?? 0) > 0, label: "Set the days and hours you take calls", href: "/admin/consulting/availability", cta: "Set hours" },
   ];
