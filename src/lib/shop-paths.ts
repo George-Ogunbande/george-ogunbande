@@ -1,10 +1,14 @@
 "use client";
-import { usePathname } from "next/navigation";
+import { createContext, useContext } from "react";
 
-// Cart, checkout and product links stay inside the signed-in area when the buyer is already there,
-// and use the public pages otherwise.
-export function useShop(force = false) {
-  const inApp = force || (usePathname() ?? "").startsWith("/library");
+// Cart, checkout and product links stay inside the signed-in area when the buyer is already there, and use the
+// public pages otherwise. The signed-in shell turns `inApp` on for everything it renders. This is a context, not
+// a look at the address, so public pages stay fully prerenderable.
+const ShopContext = createContext(false);
+export const ShopProvider = ShopContext.Provider;
+
+export function useShop() {
+  const inApp = useContext(ShopContext);
   return {
     inApp,
     cart: inApp ? "/library/cart" : "/cart",

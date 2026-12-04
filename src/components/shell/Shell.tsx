@@ -21,6 +21,7 @@ import { loadOnboarding, type OnboardingAnswers } from "@/app/(app)/actions";
 import { ROLE_LABELS, canAccess, isStaff, primaryRole, type AdminArea, type AppRole } from "@/lib/roles";
 import { Avatar as PhotoAvatar } from "@/components/dash/Avatar";
 import { CartButton } from "@/components/market/CartButton";
+import { ShopProvider } from "@/lib/shop-paths";
 import { MobileSection, MobileFab, MobileTabBar, MobileTopBar, mobileTabs } from "./MobileChrome";
 
 export type ShellUser = { id: string; name: string; email: string; roles: AppRole[]; avatarUrl: string | null };
@@ -287,6 +288,7 @@ export default function Shell({
   const initial = display.charAt(0).toUpperCase();
 
   return (
+    <ShopProvider value>
     <div className={`et-app${light ? " is-light" : ""}${collapsed ? " is-collapsed" : ""} is-dash${admin ? "" : " is-phone-app"}`}>
       {mobileOpen && <button className="et-scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
       <aside
@@ -378,7 +380,7 @@ export default function Shell({
             </div>
           </div>
           <div className="et-header-right">
-            {!admin && <CartButton inApp />}
+            {!admin && <CartButton />}
             {!admin && features.ai_assistant !== false && <AiButton />}
             <HeaderInbox userId={user.id} staff={admin} />
             <button
@@ -419,6 +421,7 @@ export default function Shell({
         {!admin && !guideOpen && <GuideTour autoStart={!guideState.tour} features={features} />}
       </div>
     </div>
+    </ShopProvider>
   );
 }
 
