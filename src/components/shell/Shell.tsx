@@ -145,12 +145,12 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
           { label: "Tracking", href: "/admin/tracking", icon: BarChart3, area: "tracking", feature: "tracking" },
         ],
       },
-    ] satisfies Group[]
+    ] as Group[]
   )
     .map((g) => ({
       ...g,
       items: g.items
-        .filter((i) => canAccess(roles, i.area))
+        .filter((i) => !i.area || canAccess(roles, i.area))
         .map((i) => (i.children ? { ...i, children: i.children.filter((c) => !c.area || canAccess(roles, c.area)) } : i)),
     }))
     .filter((g) => g.items.length);
