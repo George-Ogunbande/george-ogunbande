@@ -22,7 +22,7 @@ export default async function Browse() {
       {books.length > 0 && (
         <section>
           <h2 style={{ fontSize: 16, fontWeight: 600, margin: "0 0 12px" }}>Books</h2>
-          <BookGrid books={books} basePath="/library/browse/books" />
+          <BookGrid books={books} basePath="/library/browse/books" list />
         </section>
       )}
       {catalog.length > 0 && <h2 style={{ fontSize: 16, fontWeight: 600, margin: "0 0 12px" }}>Courses</h2>}

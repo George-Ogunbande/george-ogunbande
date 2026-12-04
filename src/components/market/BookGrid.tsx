@@ -15,17 +15,18 @@ export function BookCover({ url, title }: { url: string | null; title: string })
   return (
     <span className="et-book-cover">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {url ? <img src={url} alt={`Cover of ${title}`} loading="lazy" /> : <BookText size={32} strokeWidth={1.5} />}
+      {url ? <img src={url} alt={`Cover of ${title}`} loading="lazy" /> : <><BookText size={26} strokeWidth={1.5} /><small>{title}</small></>}
     </span>
   );
 }
 
 // Book cards for the public site. Each opens the book's page, where the edition is chosen and bought.
-export function BookGrid({ books, basePath = "/books" }: { books: BookCard[]; basePath?: string }) {
+// `list` shows compact rows (cover on the left), which suits the signed-in Browse page.
+export function BookGrid({ books, basePath = "/books", list = false }: { books: BookCard[]; basePath?: string; list?: boolean }) {
   return (
-    <div className="et-book-grid">
+    <div className={list ? "et-book-list" : "et-book-grid"}>
       {books.map((b) => (
-        <article key={b.id} className="et-book-card">
+        <article key={b.id} className={`et-book-card${list ? " is-row" : ""}`}>
           <Link href={`${basePath}/${b.slug}`} className="et-book-card-link" aria-label={`View ${b.title}`} />
           <BookCover url={b.coverUrl} title={b.title} />
           <div className="et-book-card-body">
