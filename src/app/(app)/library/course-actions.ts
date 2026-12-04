@@ -27,6 +27,7 @@ async function userId() {
 export async function submitQuiz(courseId: string, quizId: string, answers: number[]): Promise<QuizResult> {
   const uid = await userId();
   if (!uid) return { error: "Sign in again to submit." };
+  if (!Array.isArray(answers) || answers.length > 200) return { error: "Answer every question before submitting." };
   const player = await getCoursePlayer(courseId);
   const mod = player?.modules.find((m) => m.quiz?.id === quizId);
   if (!player || !mod?.quiz) return { error: "This quiz isn't available." };

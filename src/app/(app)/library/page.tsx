@@ -11,6 +11,8 @@ import { sendDueAnnouncements } from "@/lib/email/notify";
 import { getPlatformSettings } from "@/lib/platform";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatBytes } from "@/lib/format";
+import { getSchedulingSettings } from "@/lib/data/scheduling";
+import { formatWhen } from "@/lib/scheduling";
 
 export const metadata = { title: "My library" };
 
@@ -21,19 +23,24 @@ export default async function MyLibrary() {
   const user = await getCurrentUser();
   after(sendDueAnnouncements);
   const admin = createAdminClient();
-  const [mine, books, platform, account, { data: found }] = await Promise.all([
+  const [mine, books, platform, account, { data: found }, { data: foundCalls }, { data: callTypes }, scheduling] = await Promise.all([
     getMyCourses(),
     getMyBooks(user.id),
     getPlatformSettings(),
     admin.auth.admin.getUserById(user.id),
     admin.from("bookings").select("id, engagement, format, event_date, status").eq("email", user.email.toLowerCase()).order("created_at", { ascending: false }).limit(5),
+    admin.from("appointments").select("id, session_type_id, starts_at, manage_token").eq("email", user.email.toLowerCase()).eq("status", "confirmed").gt("ends_at", new Date().toISOString()).order("starts_at").limit(5),
+    admin.from("session_types").select("id, title"),
+    getSchedulingSettings(),
   ]);
   const verified = Boolean(account.data.user?.email_confirmed_at);
   const bookings = verified ? found : [];
+  const calls = verified ? (foundCalls ?? []) : [];
+  const callTitle = new Map((callTypes ?? []).map((t) => [t.id, t.title]));
 
   const first = (user.name || "there").split(" ")[0];
   const active = mine.filter((c) => !c.completed);
-  const nothing = !mine.length && !books.ebooks.length && !books.orders.length && !bookings?.length;
+  const nothing = !mine.length && !books.ebooks.length && !books.orders.length && !bookings?.length && !calls.length;
 
   return (
     <div className="et-page">
@@ -101,6 +108,31 @@ export default async function MyLibrary() {
                     <small>{c.completed ? "Completed" : `${c.progress}% done`}</small>
                   </span>
                   <span className="et-tag">{c.completed ? "Review" : c.done ? "Continue" : "Start"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {calls.length > 0 && (
+        <section className="et-card">
+          <div className="et-card-head">
+            <h2>My calls</h2>
+            <Link href="/consult">Book a call</Link>
+          </div>
+          <ul className="et-people">
+            {calls.map((c) => (
+              <li key={c.id}>
+                <Link href={`/consult/manage/${c.manage_token}`}>
+                  <span className="et-set-icon">
+                    <CalendarCheck size={16} />
+                  </span>
+                  <span className="et-people-main">
+                    <b>{callTitle.get(c.session_type_id) ?? "Call"}</b>
+                    <small>{formatWhen(c.starts_at, scheduling.timezone, { withZone: true })}</small>
+                  </span>
+                  <span className="et-tag">View</span>
                 </Link>
               </li>
             ))}

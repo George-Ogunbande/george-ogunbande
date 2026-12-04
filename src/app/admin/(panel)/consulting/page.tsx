@@ -1,0 +1,126 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { CalendarCheck, Video } from "lucide-react";
+import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
+import { Select } from "@/components/dash/Select";
+import { EmptyMini, PageHead } from "@/components/dash/ui";
+import { requireAdmin } from "@/lib/admin";
+import { APPOINTMENT_COLUMNS, type AppointmentRow } from "@/lib/data/appointments";
+import { getSchedulingSettings } from "@/lib/data/scheduling";
+import { formatWhen, minutesLabel } from "@/lib/scheduling";
+import { cancelAppointment, updateAppointment } from "./actions";
+
+export const metadata = { title: "Calls" };
+
+type Props = { searchParams: Promise<{ show?: string }> };
+
+const TABS = [
+  ["upcoming", "Upcoming"],
+  ["past", "Past"],
+  ["cancelled", "Cancelled"],
+] as const;
+
+export default function CallsPage({ searchParams }: Props) {
+  return (
+    <div className="et-page">
+      <PageHead title="Calls" sub="Calls people have booked from the booking page. Set your hours under Availability." />
+      <Suspense fallback={<div className="et-skel" style={{ height: 420 }} />}>
+        <Calls searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Calls({ searchParams }: Props) {
+  const sp = await searchParams;
+  const { db } = await requireAdmin("bookings");
+  const show = TABS.find(([k]) => k === sp.show)?.[0] ?? "upcoming";
+  const now = new Date().toISOString();
+
+  let query = db.from("appointments").select(APPOINTMENT_COLUMNS);
+  if (show === "upcoming") query = query.eq("status", "confirmed").gt("ends_at", now).order("starts_at");
+  else if (show === "cancelled") query = query.eq("status", "cancelled").order("starts_at", { ascending: false });
+  else query = query.neq("status", "cancelled").or(`status.neq.confirmed,ends_at.lte.${now}`).order("starts_at", { ascending: false });
+  const [{ data }, settings, { data: types }] = await Promise.all([query.limit(100), getSchedulingSettings(), db.from("session_types").select("id, title")]);
+  const rows: AppointmentRow[] = data ?? [];
+  const titles = new Map((types ?? []).map((t) => [t.id, t.title]));
+
+  return (
+    <>
+      <nav className="et-seg" aria-label="Filter calls" style={{ marginBottom: 16 }}>
+        {TABS.map(([k, label]) => (
+          <Link key={k} href={`/admin/consulting?show=${k}`} className={show === k ? "is-on" : undefined} aria-current={show === k ? "page" : undefined}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {!rows.length ? (
+        <section className="et-card">
+          <EmptyMini icon={CalendarCheck} title={show === "upcoming" ? "No upcoming calls" : "Nothing here"}>
+            {show === "upcoming" ? "Once someone books a time, it shows here. Make sure your hours are set under Availability." : "Calls will appear here as they happen."}
+          </EmptyMini>
+        </section>
+      ) : (
+        <div className="et-consult-list">
+          {rows.map((a) => {
+            const minutes = Math.round((Date.parse(a.ends_at) - Date.parse(a.starts_at)) / 60_000);
+            const open = a.status === "confirmed";
+            return (
+              <section key={a.id} className="et-card et-card-pad et-consult-row">
+                <div className="et-consult-row-head">
+                  <div>
+                    <b>{formatWhen(a.starts_at, settings.timezone)}</b>
+                    <small className="et-muted">
+                      {titles.get(a.session_type_id) ?? "Call"} · {minutesLabel(minutes)}
+                    </small>
+                  </div>
+                  <span className={`et-status et-status-${a.status === "confirmed" ? "blue" : a.status === "completed" ? "green" : a.status === "no_show" ? "amber" : "grey"}`}>{a.status.replace("_", " ")}</span>
+                </div>
+                <p style={{ margin: "8px 0 0" }}>
+                  <b>{a.name}</b> · <a href={`mailto:${a.email}`}>{a.email}</a>
+                  {a.phone ? ` · ${a.phone}` : ""}
+                </p>
+                {a.notes && <p className="et-consult-note">{a.notes}</p>}
+                {a.meeting_link && open && (
+                  <p style={{ margin: "8px 0 0" }}>
+                    <a href={a.meeting_link} target="_blank" rel="noreferrer">
+                      <Video size={13} /> Meeting link
+                    </a>
+                  </p>
+                )}
+                {a.status !== "cancelled" && (
+                  <ActionForm action={updateAppointment} className="et-form et-consult-edit">
+                    <input type="hidden" name="id" value={a.id} />
+                    <div className="et-field">
+                      <label htmlFor={`s-${a.id}`}>Status</label>
+                      <Select id={`s-${a.id}`} name="status" defaultValue={a.status}>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="completed">Held</option>
+                        <option value="no_show">No show</option>
+                      </Select>
+                    </div>
+                    <div className="et-field" style={{ flex: 1 }}>
+                      <label htmlFor={`n-${a.id}`}>Private notes</label>
+                      <input id={`n-${a.id}`} name="staff_notes" maxLength={2000} defaultValue={a.staff_notes ?? ""} placeholder="Only you can see these" />
+                    </div>
+                    <SubmitButton pendingLabel="Saving…" className="et-btn et-btn-sm">
+                      Save
+                    </SubmitButton>
+                  </ActionForm>
+                )}
+                {open && Date.parse(a.ends_at) > Date.now() && (
+                  <form action={cancelAppointment} style={{ marginTop: 8 }}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <button type="submit" className="et-btn et-btn-ghost et-btn-sm">
+                      Cancel and email {a.name.split(" ")[0]}
+                    </button>
+                  </form>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}

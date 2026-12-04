@@ -55,6 +55,6 @@ export async function markNotesRead(ids?: string[]) {
   } = await supabase.auth.getUser();
   if (!user) return;
   let q = supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", user.id).is("read_at", null);
-  if (ids?.length) q = q.in("id", ids);
+  if (ids?.length) q = q.in("id", ids.slice(0, 50));
   await q;
 }
