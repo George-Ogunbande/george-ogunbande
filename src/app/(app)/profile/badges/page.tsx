@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getLearnerProfile } from "@/lib/data/profile";
 import { allBadges, nextBadge } from "@/lib/badges";
 import { percent } from "@/lib/format";
+import { featureOn } from "@/lib/data/features";
 
 export const metadata = { title: "Badges" };
 
@@ -24,6 +25,7 @@ export default function BadgesPage() {
 }
 
 async function BadgesContent() {
+  if (!(await featureOn("badges"))) notFound();
   const user = await getCurrentUser();
   const data = await getLearnerProfile(user.id);
   if (!data) notFound();

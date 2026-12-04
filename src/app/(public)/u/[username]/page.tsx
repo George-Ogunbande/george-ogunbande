@@ -11,6 +11,7 @@ import { getPublicProfile, type PublicCourse, type PublicProfile } from "@/lib/d
 import Link from "next/link";
 import { formatDate, formatDuration } from "@/lib/format";
 import { normalizeUsername } from "@/lib/username";
+import { featureOnForVisitor } from "@/lib/data/features";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -36,11 +37,12 @@ async function PublicProfileContent({ params }: Props) {
   const username = normalizeUsername(decodeURIComponent((await params).username));
   const data = await getPublicProfile(username);
   if (!data) notFound();
+  const showBadges = await featureOnForVisitor("badges");
   const { profile, completed, teaching, stats, heatmap } = data;
 
   return (
     <>
-      <ProfileHero profile={profile} badges={publicBadge(data)} skills={data.skills} />
+      <ProfileHero profile={profile} badges={showBadges ? publicBadge(data) : undefined} skills={data.skills} />
 
       <StatStrip
         items={[

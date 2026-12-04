@@ -47,7 +47,7 @@ async function AuthedShell({ children }: { children: React.ReactNode }) {
       // Nobody is asked for a username on this site: it's a personal website, not a community.
       needsUsername={false}
       features={features}
-      unseenBadges={(unseen ?? []).map((b) => b.badge_id).join(",")}
+      unseenBadges={!features.badges ? "" : (unseen ?? []).map((b) => b.badge_id).join(",")}
       guide={guide}
     >
       {children}

@@ -12,9 +12,10 @@ const TABS = [
   { href: "/profile/notes", label: "Notes" },
 ];
 
-export function ProfileTabs() {
+export function ProfileTabs({ badges = true }: { badges?: boolean }) {
   const pathname = usePathname();
-  const current = TABS.find((t) => t.href === pathname) ?? TABS[0];
+  const tabs = badges ? TABS : TABS.filter((t) => t.href !== "/profile/badges");
+  const current = tabs.find((t) => t.href === pathname) ?? tabs[0];
   return (
     <>
       <div>
@@ -25,7 +26,7 @@ export function ProfileTabs() {
         <h1>Profile</h1>
       </div>
       <nav className="et-seg" aria-label="Profile sections">
-        {TABS.map(({ href, label }) => (
+        {tabs.map(({ href, label }) => (
           <Link key={href} href={href} className={pathname === href ? "is-on" : ""} aria-current={pathname === href ? "page" : undefined}>
             {label}
           </Link>
