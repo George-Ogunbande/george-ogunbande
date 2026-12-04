@@ -10,6 +10,7 @@ export const FEATURES = {
   support_chats: { label: "Support chats", description: "The in-site chat inbox. Staff are emailed when a customer writes. Off hides it from customers.", initial: "on" },
   announcements: { label: "Announcements", description: "Announcements to customers, in the admin and the customer menu. Newsletters are better sent from an email tool.", initial: "off" },
   badges: { label: "Badges", description: "Achievement badges for customers: awarding them, the notification and pop-up, and the Badges tab on profiles.", initial: "off" },
+  referrals: { label: "Refer a friend", description: "Referral links and rewards for customers: the Refer a friend tab, welcome and reward coupons.", initial: "off" },
   tracking: { label: "Tracking", description: "The activity tracking page in the admin.", initial: "off" },
   course_browse: { label: "Browse and save courses", description: "The Browse courses and Saved links in the customer menu.", initial: "off" },
   // Course admin tabs a solo seller rarely needs. Turning one off only hides its tab; nothing is deleted.

@@ -1,10 +1,12 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { featureStatuses } from "@/lib/data/features";
 
 // Referrals: sign-up linking and the friend's welcome coupon happen in the database (handle_new_user). This pays
 // the referrer once the friend's first paid order completes: a one-time coupon locked to the referrer's email.
 export async function rewardReferrer(userId: string, paidMinor: number) {
   if (paidMinor <= 0) return;
+  if ((await featureStatuses()).referrals === "off") return;
   const db = createAdminClient();
   const [{ data: ref }, { data: s }] = await Promise.all([
     db.from("referrals").select("id, referrer_id").eq("referred_id", userId).eq("status", "joined").maybeSingle(),

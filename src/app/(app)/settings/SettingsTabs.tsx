@@ -36,9 +36,10 @@ export function SettingsHeader({ profileHref }: { profileHref: string }) {
   );
 }
 
-export function SettingsTabs() {
+export function SettingsTabs({ referrals = true }: { referrals?: boolean }) {
   const pathname = usePathname();
-  const current = TABS.find((t) => t.href === pathname) ?? TABS[0];
+  const tabs = referrals ? TABS : TABS.filter((t) => t.href !== "/settings/referrals");
+  const current = tabs.find((t) => t.href === pathname) ?? tabs[0];
   return (
     <>
       <div>
@@ -49,7 +50,7 @@ export function SettingsTabs() {
         <h1>Settings</h1>
       </div>
       <nav className="et-seg" aria-label="Settings sections">
-        {TABS.map(({ href, label }) => (
+        {tabs.map(({ href, label }) => (
           <Link key={href} href={href} className={pathname === href ? "is-on" : ""} aria-current={pathname === href ? "page" : undefined}>
             {label}
           </Link>

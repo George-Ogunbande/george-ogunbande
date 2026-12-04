@@ -78,7 +78,7 @@ export async function saveAnnouncement(_prev: FormState, fd: FormData): Promise<
   if (error) return { error: "Could not save the announcement." };
   await audit(admin.id, "settings.announcement", undefined, { active, text });
   refresh();
-  return { ok: active ? "Announcement is live on learners' dashboards." : "Announcement saved (hidden)." };
+  return { ok: active ? "Announcement is live." : "Announcement saved (hidden)." };
 }
 
 export type BrandingInput = { name: string; tagline: string; emailFromName: string; accent: string; accentFg: string; surface: string; accent2: string; themeDefault: "light" | "dark"; font: string };
@@ -87,7 +87,7 @@ export type BrandingInput = { name: string; tagline: string; emailFromName: stri
 export async function saveBranding(input: BrandingInput): Promise<FormState> {
   const { admin, db } = await requireAdmin("platform");
   const name = input.name.trim().slice(0, 60);
-  if (name.length < 2) return { error: "Give the school a name." };
+  if (name.length < 2) return { error: "Give the site a name." };
   if (![input.accent, input.accentFg, input.surface, input.accent2].every(isHex)) return { error: "Colors must be hex codes like #2563eb." };
   if (!(input.font in FONTS)) return { error: "Pick one of the listed fonts." };
   const { error } = await db

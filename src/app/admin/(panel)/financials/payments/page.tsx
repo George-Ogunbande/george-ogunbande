@@ -37,9 +37,9 @@ export default async function Payments({ searchParams }: { searchParams: Promise
         <ArrowLeft size={14} />
         Financials
       </Link>
-      <PageHead title="Payments" sub="Every course and book purchase. Paystack payments land here automatically." />
+      <PageHead title="Payments" sub="Every course and book purchase. Paystack payments land here automatically. Marking a payment refunded only updates these records: send the money back from your Paystack dashboard." />
 
-      <div className="et-grid-main" style={{ gridTemplateColumns: "minmax(0,1fr) 360px" }}>
+      <div className="et-grid-main et-grid-360">
         <section className="et-card">
           <div className="et-filters">
             <div className="et-tabs">
@@ -100,7 +100,7 @@ export default async function Payments({ searchParams }: { searchParams: Promise
                               Revoke
                             </label>
                             <button type="submit" className="et-btn et-btn-sm et-btn-danger-text">
-                              Refund
+                              Mark refunded
                             </button>
                           </form>
                         )}

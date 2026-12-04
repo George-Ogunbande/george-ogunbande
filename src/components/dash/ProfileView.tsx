@@ -3,7 +3,6 @@ import { Activity, BookCheck, CalendarDays, CheckCircle2, Clock, Compass, Globe,
 import { Cover, EmptyMini, Progress, StatStrip, Status } from "@/components/dash/ui";
 import type { LearnerProfile, ProfileActivity, ProfileCourse, ProfileDetails } from "@/lib/data/profile";
 import { ActivityHeatmap } from "@/components/dash/ActivityHeatmap";
-import { ProfileCompleteness, SkillsCard, WeeklyGoal, profileSteps } from "@/components/dash/ProfileCards";
 import { Badges } from "@/components/dash/Badges";
 import { allBadges, nextBadge } from "@/lib/badges";
 import { formatDate, formatDateTime, formatDuration } from "@/lib/format";
@@ -44,10 +43,7 @@ export function ProfileHero({ profile: p, actions, badges, skills = [] }: { prof
 
   return (
     <section className="et-card et-pf-hero">
-      <div className={`et-pf-cover${p.coverUrl ? " has-img" : ""}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {p.coverUrl && <img src={p.coverUrl} alt="" />}
-      </div>
+      <div className="et-pf-cover" aria-hidden />
       <div className="et-pf-main">
                 <Avatar src={p.avatarUrl} initial={initial} seed={p.name} className="et-avatar et-pf-avatar" />
         <div className="et-pf-id">
@@ -272,14 +268,9 @@ function ContinueLearning({ data, courseHref }: { data: LearnerProfile; courseHr
 
 // Profile tabs: Overview, Courses, Activity. Badges has its own page.
 export function ProfileOverview({ data, courseHref }: { data: LearnerProfile; courseHref: CourseHref }) {
-  const setupLeft = profileSteps(data).some((s) => !s.done);
   return (
     <>
       <ProfileStats data={data} />
-      <div className="et-grid-2 is-stretch">
-        <WeeklyGoal data={data} />
-        {setupLeft ? <ProfileCompleteness data={data} /> : <SkillsCard skills={data.skills} />}
-      </div>
       <div className="et-grid-main is-stretch">
         <ContinueLearning data={data} courseHref={courseHref} />
         <ActivityFeed items={data.recent} title="Recent activity" limit={5} moreHref="/profile/activity" />

@@ -3821,3 +3821,6 @@ button.et-pl-box:hover{border-color:var(--accent)}
 
 .et-grid-main.et-grid-wide{grid-template-columns:minmax(0,1fr) 380px}
 @media(max-width:1100px){.et-grid-main.et-grid-wide{grid-template-columns:1fr}}
+
+.et-grid-main.et-grid-360{grid-template-columns:minmax(0,1fr) 360px}
+@media(max-width:1100px){.et-grid-main.et-grid-360{grid-template-columns:1fr}}

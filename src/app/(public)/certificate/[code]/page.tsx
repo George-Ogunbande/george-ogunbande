@@ -99,11 +99,6 @@ async function CertificateContent({ params }: Props) {
         <CertificateArt cert={cert} site={SITE} signer={(await getPlatformSettings()).certificateSigner} />
       </article>
 
-      {cert.username && (
-        <p className="et-cert-owner">
-          <Link href={`/@${cert.username}`}>See {cert.recipientName.split(" ")[0]}&apos;s profile</Link>
-        </p>
-      )}
     </>
   );
 }

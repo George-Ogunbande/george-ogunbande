@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { AvatarEditor } from "@/components/dash/AvatarEditor";
-import { CoverEditor } from "@/components/dash/CoverEditor";
+import { featureOn } from "@/lib/data/features";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfileDetails } from "@/lib/data/profile";
 import { primaryRole, ROLE_LABELS } from "@/lib/roles";
@@ -8,13 +8,13 @@ import { SettingsHeader, SettingsTabs } from "./SettingsTabs";
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
-  const details = await getProfileDetails(user.id);
+  const [details, referrals] = await Promise.all([getProfileDetails(user.id), featureOn("referrals")]);
   const initial = (user.name || user.email).charAt(0).toUpperCase();
 
   return (
     <div className="et-page">
       <section className="et-card et-set">
-        <CoverEditor url={details?.coverUrl ?? null} />
+        <div className="et-set-cover" aria-hidden />
         <div className="et-set-id">
           <AvatarEditor variant="banner" url={user.avatarUrl} initial={initial} seed={user.name || user.email} />
           <div className="et-set-name">
@@ -24,11 +24,11 @@ export default async function SettingsLayout({ children }: { children: React.Rea
             </h2>
             <p>{user.email}</p>
           </div>
-          <SettingsHeader profileHref={details?.username && details.profilePublic ? `/@${details.username}` : "/profile"} />
+          <SettingsHeader profileHref="/profile" />
         </div>
 
         <div className="et-set-head">
-          <SettingsTabs />
+          <SettingsTabs referrals={referrals} />
         </div>
 
         <div className="et-set-body">

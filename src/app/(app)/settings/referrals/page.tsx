@@ -1,6 +1,8 @@
 import { Gift, Users } from "lucide-react";
 import { CopyLink } from "@/components/dash/CopyLink";
+import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { featureOn } from "@/lib/data/features";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDate } from "@/lib/format";
@@ -9,6 +11,7 @@ import { SetRow } from "../SetRow";
 export const metadata = { title: "Refer a friend" };
 
 export default async function ReferralSettings() {
+  if (!(await featureOn("referrals"))) notFound();
   const user = await getCurrentUser();
   const supabase = await createClient();
   const [{ data: me }, { data: s }, { data: refs }] = await Promise.all([
