@@ -125,10 +125,9 @@ async function Availability() {
         </section>
 
         <section className="et-card">
-          <div className="et-card-head">
-            <h2>Booking rules</h2>
-          </div>
-          <ActionForm action={saveSchedulingSettings} className="et-form et-card-pad">
+          <details className="et-more et-card-pad">
+          <summary>Booking rules (time zone, notice and more)</summary>
+          <ActionForm action={saveSchedulingSettings} className="et-form">
             <div className="et-field">
               <label htmlFor="r-tz">Your time zone</label>
               <input id="r-tz" name="timezone" required maxLength={64} defaultValue={settings.timezone} list="r-tz-list" />
@@ -166,6 +165,7 @@ async function Availability() {
               <SubmitButton pendingLabel="Saving…">Save rules</SubmitButton>
             </div>
           </ActionForm>
+          </details>
         </section>
       </div>
     </div>

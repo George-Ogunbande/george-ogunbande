@@ -33,8 +33,14 @@ export async function GET(request: NextRequest) {
         const { data: type } = await db.from("session_types").select("title").eq("id", claimed.session_type_id).maybeSingle();
         types.set(claimed.session_type_id, type?.title ?? "Call");
       }
-      await emailAppointmentReminder(await mailFor(claimed, types.get(claimed.session_type_id) ?? "Call"), kind);
-      sent[kind]++;
+      const result = await emailAppointmentReminder(await mailFor(claimed, types.get(claimed.session_type_id) ?? "Call"), kind);
+      if (result.ok) {
+        sent[kind]++;
+        continue;
+      }
+      // The email didn't go out. Hand the reminder back so the next run tries again, but give up after three failures.
+      const { count: failures } = await db.from("email_log").select("id", { count: "exact", head: true }).eq("kind", `appointment_reminder_${kind}`).eq("ref", id).eq("status", "failed");
+      if ((failures ?? 0) < 3) await db.from("appointments").update(kind === "day" ? { reminder_day_sent_at: null } : { reminder_hour_sent_at: null }).eq("id", id);
     }
   }
   return NextResponse.json(sent);

@@ -111,5 +111,5 @@ export async function emailAppointmentReminder(a: AppointmentMail, kind: "day" |
     cta: { label: "View your booking", url: manageUrl(a) },
     reason: "You are receiving this because you booked a call on our website.",
   });
-  await sendEmail({ to: a.email, kind: `appointment_reminder_${kind}`, ref: a.id, subject: kind === "hour" ? `Starting soon: ${a.title}` : `Tomorrow: ${a.title}, ${whenFor(a)}`, ...mail });
+  return sendEmail({ to: a.email, kind: `appointment_reminder_${kind}`, ref: a.id, subject: kind === "hour" ? `Starting soon: ${a.title}` : `Tomorrow: ${a.title}, ${whenFor(a)}`, ...mail });
 }

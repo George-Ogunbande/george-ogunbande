@@ -4,7 +4,7 @@ import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { PageHead } from "@/components/dash/ui";
 import { requireAdmin } from "@/lib/admin";
 import { getSessionTypes, type SessionType } from "@/lib/data/scheduling";
-import { deleteSessionType, saveSessionType } from "./actions";
+import { deleteSessionType, quickAddSession, saveSessionType } from "./actions";
 
 export const metadata = { title: "Session types" };
 
@@ -34,6 +34,14 @@ function Fields({ t }: { t?: SessionType }) {
           <input id={`t-min-${k}`} name="duration_minutes" type="number" min={10} max={240} required defaultValue={t?.duration_minutes ?? 30} />
         </div>
         <div className="et-field">
+          <label htmlFor={`t-link-${k}`}>Meeting link</label>
+          <input id={`t-link-${k}`} name="meeting_link" type="url" maxLength={500} defaultValue={t?.meeting_link ?? ""} placeholder="https://meet.google.com/..." />
+        </div>
+      </div>
+      <details className="et-more">
+        <summary>More options</summary>
+        <div className="et-form-grid">
+        <div className="et-field">
           <label htmlFor={`t-buf-${k}`}>Gap after each call (minutes)</label>
           <input id={`t-buf-${k}`} name="buffer_minutes" type="number" min={0} max={120} defaultValue={t?.buffer_minutes ?? 0} />
         </div>
@@ -46,14 +54,11 @@ function Fields({ t }: { t?: SessionType }) {
           <textarea id={`t-desc-${k}`} name="description" rows={2} maxLength={600} defaultValue={t?.description ?? ""} />
         </div>
         <div className="et-field">
-          <label htmlFor={`t-link-${k}`}>Meeting link (optional)</label>
-          <input id={`t-link-${k}`} name="meeting_link" type="url" maxLength={500} defaultValue={t?.meeting_link ?? ""} placeholder="https://meet.google.com/..." />
-        </div>
-        <div className="et-field">
           <label htmlFor={`t-note-${k}`}>Short note (optional)</label>
           <input id={`t-note-${k}`} name="location_note" maxLength={200} defaultValue={t?.location_note ?? ""} placeholder="Video call" />
         </div>
-      </div>
+        </div>
+      </details>
       <label className="et-check">
         <input type="checkbox" name="active" defaultChecked={t?.active ?? true} />
         Available to book
@@ -67,6 +72,17 @@ async function Types() {
   const types = await getSessionTypes(false);
   return (
     <div className="et-consult-list">
+      {!types.length && (
+        <section className="et-card et-card-pad">
+          <h2 style={{ margin: "0 0 4px" }}>Start with one click</h2>
+          <p className="et-muted" style={{ margin: "0 0 12px" }}>Add a 30-minute call now. You can rename it and add your meeting link afterwards.</p>
+          <form action={quickAddSession}>
+            <button type="submit" className="et-btn et-btn-primary">
+              Add a 30-minute call
+            </button>
+          </form>
+        </section>
+      )}
       {types.map((t) => (
         <section key={t.id} className="et-card">
           <div className="et-card-head">
