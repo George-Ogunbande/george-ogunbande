@@ -16,7 +16,6 @@ import { BadgeCelebration } from "@/components/dash/BadgeCelebration";
 import { Onboarding } from "@/components/dash/Onboarding";
 import { GuideTour } from "@/components/dash/GuideTour";
 import { HeaderInbox, INBOX_COUNTS } from "./HeaderInbox";
-import { PageTip } from "@/components/dash/PageTip";
 import { OPEN_LEARNING_PREFS, type GuideState } from "@/lib/guide";
 import { loadOnboarding, type OnboardingAnswers } from "@/app/(app)/actions";
 import { ROLE_LABELS, canAccess, isStaff, primaryRole, type AdminArea, type AppRole } from "@/lib/roles";
@@ -406,7 +405,6 @@ export default function Shell({
         </header>
         <main className={`et-main${admin ? "" : " has-bottom-nav"}`}>
           {!admin && <MobileSection pathname={pathname} features={features} />}
-          {!admin && !guideOpen && guideState.tour && <PageTip key={pathname} pathname={pathname} dismissed={guideState.tips ?? []} />}
           {children}
         </main>
         {!admin && <MobileTabBar pathname={pathname} tabs={tabs} />}
