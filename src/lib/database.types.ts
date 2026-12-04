@@ -533,6 +533,12 @@ export type Database = {
       }
       appointments: {
         Row: {
+          amount_minor: number
+          currency: string
+          hold_until: string | null
+          paid_at: string | null
+          payment_reference: string | null
+          refunded_at: string | null
           cancelled_at: string | null
           cancelled_by: string | null
           created_at: string
@@ -555,6 +561,12 @@ export type Database = {
           visitor_timezone: string | null
         }
         Insert: {
+          amount_minor?: number
+          currency?: string
+          hold_until?: string | null
+          paid_at?: string | null
+          payment_reference?: string | null
+          refunded_at?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null
           created_at?: string
@@ -577,6 +589,12 @@ export type Database = {
           visitor_timezone?: string | null
         }
         Update: {
+          amount_minor?: number
+          currency?: string
+          hold_until?: string | null
+          paid_at?: string | null
+          payment_reference?: string | null
+          refunded_at?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null
           created_at?: string

@@ -34,6 +34,10 @@ function Fields({ t }: { t?: SessionType }) {
           <input id={`t-min-${k}`} name="duration_minutes" type="number" min={10} max={240} required defaultValue={t?.duration_minutes ?? 30} />
         </div>
         <div className="et-field">
+          <label htmlFor={`t-price-${k}`}>Price (₦, 0 for free)</label>
+          <input id={`t-price-${k}`} name="price" inputMode="decimal" defaultValue={t && t.price_minor > 0 ? String(t.price_minor / 100) : "0"} placeholder="0" />
+        </div>
+        <div className="et-field">
           <label htmlFor={`t-link-${k}`}>Meeting link</label>
           <input id={`t-link-${k}`} name="meeting_link" type="url" maxLength={500} defaultValue={t?.meeting_link ?? ""} placeholder="https://meet.google.com/..." />
         </div>

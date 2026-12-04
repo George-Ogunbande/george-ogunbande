@@ -58,7 +58,8 @@ export async function slotsFor(type: SessionType, fromDay: string, days: number)
   const [{ data: rules }, { data: timeOff }, { data: booked }] = await Promise.all([
     db.from("availability_rules").select("weekday, start_minute, end_minute"),
     db.from("availability_exceptions").select("starts_at, ends_at").lt("starts_at", windowEnd).gt("ends_at", windowStart),
-    db.from("appointments").select("starts_at, ends_at").eq("status", "confirmed").lt("starts_at", windowEnd).gt("ends_at", windowStart),
+    // Confirmed calls, and paid bookings still inside their hold, take the time.
+    db.from("appointments").select("starts_at, ends_at").or(`status.eq.confirmed,and(status.eq.pending_payment,hold_until.gt.${new Date().toISOString()})`).lt("starts_at", windowEnd).gt("ends_at", windowStart),
   ]);
 
   return {

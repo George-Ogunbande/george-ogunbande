@@ -5,7 +5,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { sessionUser } from "@/lib/supabase/session";
 import { emailAppointmentBooked, emailAppointmentCancelled } from "@/lib/email/appointments";
-import { APPOINTMENT_COLUMNS, TOKEN, cancelConfirmed, getAppointmentByToken, mailFor } from "@/lib/data/appointments";
+import { APPOINTMENT_COLUMNS, HOLD_MINUTES, TOKEN, cancelConfirmed, getAppointmentByToken, mailFor, releaseExpiredHolds } from "@/lib/data/appointments";
+import { paymentUrlFor } from "@/lib/data/appointment-payments";
+import { paystackReady } from "@/lib/paystack";
 import { getSchedulingSettings, getSessionType, slotsFor } from "@/lib/data/scheduling";
 import { dateKey, isTimeZone, localDate } from "@/lib/scheduling";
 import { isUuid, text } from "@/lib/validate";
@@ -45,16 +47,21 @@ export async function bookAppointment(_prev: FormState, fd: FormData): Promise<F
 
   const type = await getSessionType(typeId);
   if (!type?.active) return { error: "That session isn't available any more." };
-  if (type.price_minor > 0) return { error: "This session can't be booked online yet." };
+  const paid = type.price_minor > 0;
+  if (paid && !paystackReady()) return { error: "Online payment isn't available right now. Please try again later." };
 
   const db = createAdminClient();
-  const [{ count: recent }, { count: lastHour }, { count: upcoming }] = await Promise.all([
+  // Holds that ran out stop blocking their time, here and in the database.
+  await releaseExpiredHolds();
+  const [{ count: recent }, { count: lastHour }, { count: upcoming }, { count: holds }] = await Promise.all([
     db.from("appointments").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", new Date(Date.now() - 2 * 60_000).toISOString()),
     db.from("appointments").select("id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - HOUR).toISOString()),
     db.from("appointments").select("id", { count: "exact", head: true }).eq("email", email).eq("status", "confirmed").gt("starts_at", new Date().toISOString()),
+    db.from("appointments").select("id", { count: "exact", head: true }).eq("email", email).eq("status", "pending_payment").gt("hold_until", new Date().toISOString()),
   ]);
   if ((recent ?? 0) > 0) return { error: "You just booked a call. Please wait a couple of minutes before booking another." };
   if ((lastHour ?? 0) >= 40) return { error: "We're getting a lot of bookings right now. Please try again in a little while." };
+  if ((holds ?? 0) >= 2) return { error: `You have bookings waiting for payment. Finish paying for them, or wait ${HOLD_MINUTES} minutes before booking another.` };
   if ((upcoming ?? 0) >= 3) return { error: "You already have three upcoming calls booked. Please cancel one before booking another." };
 
   // The time must still be one of the open slots for that day. This is the same check that listed it.
@@ -78,9 +85,14 @@ export async function bookAppointment(_prev: FormState, fd: FormData): Promise<F
       ends_at: new Date(startMs + type.duration_minutes * 60_000).toISOString(),
       meeting_link: type.meeting_link,
       visitor_timezone: visitorTz,
+      // A paid call holds its time until it is paid for; a free one is confirmed straight away.
+      status: paid ? "pending_payment" : "confirmed",
+      amount_minor: paid ? type.price_minor : 0,
+      currency: type.currency,
+      hold_until: paid ? new Date(now + HOLD_MINUTES * 60_000).toISOString() : null,
       // A call booked at short notice skips the reminders that would arrive straight after the confirmation.
-      reminder_day_sent_at: startMs - now < 26 * HOUR ? new Date(now).toISOString() : null,
-      reminder_hour_sent_at: startMs - now < 70 * 60_000 ? new Date(now).toISOString() : null,
+      reminder_day_sent_at: !paid && startMs - now < 26 * HOUR ? new Date(now).toISOString() : null,
+      reminder_hour_sent_at: !paid && startMs - now < 70 * 60_000 ? new Date(now).toISOString() : null,
     })
     .select(APPOINTMENT_COLUMNS)
     .single();
@@ -88,8 +100,30 @@ export async function bookAppointment(_prev: FormState, fd: FormData): Promise<F
   if (error?.code === "23P01") return { error: "That time was just taken. Please pick another." };
   if (error || !data) return { error: "We couldn't book that right now. Please try again." };
 
+  if (paid) {
+    const url = await paymentUrlFor(data, type.title);
+    if (!url) {
+      await db.from("appointments").update({ status: "expired" }).eq("id", data.id).eq("status", "pending_payment");
+      return { error: "We couldn't open the payment page. Please try again." };
+    }
+    redirect(url);
+  }
+
   after(async () => emailAppointmentBooked(await mailFor(data, type.title)));
   redirect(`/consult/manage/${data.manage_token}?new=1`);
+}
+
+// Back to Paystack for a booking that is still waiting for payment, from its private link.
+export async function payForBooking(_prev: FormState, fd: FormData): Promise<FormState> {
+  const token = text(fd.get("token"), 128);
+  if (!TOKEN.test(token)) return { error: "That booking could not be found." };
+  await releaseExpiredHolds();
+  const a = await getAppointmentByToken(token);
+  if (!a) return { error: "That booking could not be found." };
+  if (a.status !== "pending_payment") return { error: "This booking is no longer waiting for payment." };
+  const url = await paymentUrlFor(a, a.title);
+  if (!url) return { error: "We couldn't open the payment page. Please try again." };
+  redirect(url);
 }
 
 // Cancel from the private link in the email. Allowed until the cancellation window before the call.
@@ -98,6 +132,11 @@ export async function cancelByToken(_prev: FormState, fd: FormData): Promise<For
   if (!TOKEN.test(token)) return { error: "That booking could not be found." };
   const appointment = await getAppointmentByToken(token);
   if (!appointment) return { error: "That booking could not be found." };
+  // A booking still waiting for payment can simply be dropped, which frees its time.
+  if (appointment.status === "pending_payment") {
+    await createAdminClient().from("appointments").update({ status: "cancelled", cancelled_at: new Date().toISOString(), cancelled_by: "visitor" }).eq("id", appointment.id).eq("status", "pending_payment");
+    redirect(`/consult/manage/${token}?cancelled=1`);
+  }
   if (appointment.status !== "confirmed") return { error: "This booking is already cancelled or finished." };
 
   const settings = await getSchedulingSettings();

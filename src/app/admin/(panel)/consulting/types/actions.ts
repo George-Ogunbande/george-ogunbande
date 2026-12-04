@@ -1,7 +1,9 @@
 "use server";
 import { refresh } from "next/cache";
 import { audit, requireAdmin } from "@/lib/admin";
-import { isUuid, text, wholeNumber } from "@/lib/validate";
+import { MAX_PRICE_MINOR, isUuid, text, wholeNumber } from "@/lib/validate";
+import { nairaToMinor } from "@/lib/format";
+import { paystackReady } from "@/lib/paystack";
 import type { FormState } from "@/lib/form-state";
 
 // Create (no id) or update a session type.
@@ -16,11 +18,17 @@ export async function saveSessionType(_prev: FormState, fd: FormData): Promise<F
   const minutes = wholeNumber(fd.get("duration_minutes"), 10, 240);
   const buffer = wholeNumber(fd.get("buffer_minutes") || "0", 0, 120);
   const position = wholeNumber(fd.get("position") || "0", 0, 999);
+  const priceText = text(fd.get("price"), 12);
+  const price = priceText && !/^\d+(\.\d{1,2})?$/.test(priceText.replace(/,/g, "")) ? null : nairaToMinor(priceText || "0");
 
   if (title.length < 2) return { error: "Give the session a name." };
   if (minutes === null) return { error: "Length is a whole number of minutes, from 10 to 240." };
   if (buffer === null) return { error: "The gap after a call is a whole number of minutes, up to 120." };
   if (position === null) return { error: "Order is a whole number from 0 to 999." };
+  if (price === null) return { error: "Enter the price in naira, such as 20000, or 0 for a free call." };
+  if (price > 0 && price < 50_000) return { error: "A paid call must cost at least ₦500. Use 0 for a free call." };
+  if (price > MAX_PRICE_MINOR) return { error: "The price can be at most ₦5,000,000." };
+  if (price > 0 && !paystackReady()) return { error: "Paid calls need Paystack. Add PAYSTACK_SECRET_KEY first." };
   if (link) {
     try {
       const url = new URL(link);
@@ -31,7 +39,7 @@ export async function saveSessionType(_prev: FormState, fd: FormData): Promise<F
     }
   }
 
-  const row = { title, description: description || null, duration_minutes: minutes, buffer_minutes: buffer, meeting_link: link || null, location_note: note || null, position, active: fd.get("active") === "on" };
+  const row = { title, description: description || null, price_minor: price, currency: "NGN", duration_minutes: minutes, buffer_minutes: buffer, meeting_link: link || null, location_note: note || null, position, active: fd.get("active") === "on" };
   if (id) {
     const { data, error } = await db.from("session_types").update(row).eq("id", id).select("id");
     if (error) return { error: "Couldn't save the session." };

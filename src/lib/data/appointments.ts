@@ -23,10 +23,16 @@ export type AppointmentRow = {
   cancelled_by: string | null;
   staff_notes: string | null;
   created_at: string;
+  payment_reference: string | null;
+  amount_minor: number;
+  currency: string;
+  paid_at: string | null;
+  hold_until: string | null;
+  refunded_at: string | null;
 };
 
 export const APPOINTMENT_COLUMNS =
-  "id, session_type_id, user_id, name, email, phone, notes, starts_at, ends_at, status, meeting_link, visitor_timezone, manage_token, reminder_day_sent_at, reminder_hour_sent_at, cancelled_at, cancelled_by, staff_notes, created_at";
+  "id, session_type_id, user_id, name, email, phone, notes, starts_at, ends_at, status, meeting_link, visitor_timezone, manage_token, reminder_day_sent_at, reminder_hour_sent_at, cancelled_at, cancelled_by, staff_notes, created_at, payment_reference, amount_minor, currency, paid_at, hold_until, refunded_at";
 
 export const TOKEN = /^[0-9a-f]{32,128}$/;
 
@@ -52,6 +58,8 @@ export async function mailFor(a: AppointmentRow, title: string): Promise<Appoint
     manageToken: a.manage_token,
     visitorTimezone: a.visitor_timezone,
     notes: a.notes,
+    amountMinor: a.paid_at ? a.amount_minor : 0,
+    currency: a.currency,
     title,
     ownerTimezone: settings.timezone,
   };
@@ -71,4 +79,10 @@ export async function cancelConfirmed(id: string, by: "visitor" | "staff") {
   if (!data) return null;
   const { data: type } = await db.from("session_types").select("title").eq("id", data.session_type_id).maybeSingle();
   return { appointment: data, title: type?.title ?? "Call" };
+}
+
+// A paid booking holds its time for a while. Holds that ran out stop blocking the time.
+export const HOLD_MINUTES = 20;
+export async function releaseExpiredHolds() {
+  await createAdminClient().from("appointments").update({ status: "expired" }).eq("status", "pending_payment").lt("hold_until", new Date().toISOString());
 }

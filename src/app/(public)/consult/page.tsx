@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getBrand } from "@/lib/brand";
 import { getSchedulingSettings, getSessionTypes } from "@/lib/data/scheduling";
 import { dateKey, localDate } from "@/lib/scheduling";
+import { formatPrice } from "@/lib/format";
 import { SlotPicker } from "./SlotPicker";
 
 const shortName = (name: string) => name.trim().split(/\s+/)[0] || name;
@@ -45,7 +46,7 @@ async function Picker() {
   const today = localDate(Date.now(), settings.timezone);
   return (
     <SlotPicker
-      types={types.map((t) => ({ id: t.id, title: t.title, description: t.description, minutes: t.duration_minutes, note: t.location_note }))}
+      types={types.map((t) => ({ id: t.id, title: t.title, description: t.description, minutes: t.duration_minutes, note: t.location_note, price: t.price_minor > 0 ? formatPrice(t.price_minor, t.currency) : null }))}
       ownerTimezone={settings.timezone}
       todayKey={dateKey(today.y, today.m, today.d)}
       days={Math.min(settings.max_days_ahead, 62)}
