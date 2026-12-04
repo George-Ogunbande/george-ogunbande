@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ExternalLink } from "lucide-react";
 import { Status } from "@/components/dash/ui";
 import { BadgeSeal } from "@/components/dash/Badges";
 import type { Database } from "@/lib/database.types";
