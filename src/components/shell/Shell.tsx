@@ -378,7 +378,7 @@ export default function Shell({
             </div>
           </div>
           <div className="et-header-right">
-            {!admin && <CartButton />}
+            {!admin && <CartButton inApp />}
             {!admin && features.ai_assistant !== false && <AiButton />}
             <HeaderInbox userId={user.id} staff={admin} />
             <button

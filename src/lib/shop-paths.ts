@@ -3,8 +3,8 @@ import { usePathname } from "next/navigation";
 
 // Cart, checkout and product links stay inside the signed-in area when the buyer is already there,
 // and use the public pages otherwise.
-export function useShop() {
-  const inApp = (usePathname() ?? "").startsWith("/library");
+export function useShop(force = false) {
+  const inApp = force || (usePathname() ?? "").startsWith("/library");
   return {
     inApp,
     cart: inApp ? "/library/cart" : "/cart",
