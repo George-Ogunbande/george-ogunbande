@@ -1,6 +1,6 @@
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { requireAdmin } from "@/lib/admin";
-import { savePlatformSettings } from "../actions";
+import { saveAnnouncement, savePlatformSettings } from "../actions";
 
 export const metadata = { title: "Platform settings" };
 
@@ -15,6 +15,7 @@ const SOCIALS = [
 export default async function PlatformSettings() {
   const { admin, db } = await requireAdmin("settings");
   const { data: s } = await db.from("platform_settings").select("*").single();
+  const settings = s;
 
   if (!admin.isSuper)
     return (
@@ -32,12 +33,13 @@ export default async function PlatformSettings() {
     );
 
   return (
+    <>
     <ActionForm action={savePlatformSettings} toast className="et-page">
       <section className="et-card">
         <div className="et-card-head">
           <h2>Support contact</h2>
           <span className="et-muted" style={{ fontSize: 12.5 }}>
-            Shown to learners who need help
+            Shown to customers who need help
           </span>
         </div>
         <div className="et-card-pad et-form-grid">
@@ -74,5 +76,50 @@ export default async function PlatformSettings() {
         <SubmitButton>Save platform settings</SubmitButton>
       </div>
     </ActionForm>
+
+      <section className="et-card">
+        <div className="et-card-head">
+          <h2>Announcement bar</h2>
+          <span className="et-muted" style={{ fontSize: 12.5 }}>
+            A short message at the top of the signed-in area, such as a delivery delay
+          </span>
+        </div>
+        <ActionForm action={saveAnnouncement} toast className="et-card-pad et-form">
+          <div className="et-form-grid">
+            <div className="et-field et-field-wide">
+              <label htmlFor="announcement_text">Message</label>
+              <input
+                id="announcement_text"
+                name="announcement_text"
+                defaultValue={settings?.announcement_text ?? ""}
+                maxLength={200}
+                placeholder="Printed copies ship again from Monday."
+              />
+            </div>
+            <div className="et-field">
+              <label htmlFor="announcement_link">
+                Link <span className="et-muted">(optional)</span>
+              </label>
+              <input
+                id="announcement_link"
+                name="announcement_link"
+                defaultValue={settings?.announcement_link ?? ""}
+                placeholder="/library/browse or https://…"
+              />
+            </div>
+            <label className="et-set-box et-set-box-row" style={{ cursor: "pointer", alignSelf: "end" }}>
+              <span>
+                <b>Show the bar</b>
+                <small>Turn off to hide it without deleting.</small>
+              </span>
+              <input type="checkbox" role="switch" className="et-toggle" name="announcement_active" defaultChecked={settings?.announcement_active ?? false} />
+            </label>
+          </div>
+          <div className="et-form-foot">
+            <SubmitButton>Save announcement</SubmitButton>
+          </div>
+        </ActionForm>
+      </section>
+    </>
   );
 }
