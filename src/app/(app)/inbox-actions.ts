@@ -1,6 +1,7 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { featureStatuses } from "@/lib/data/features";
 
 export type InboxNote = { id: string; kind: string; title: string; body: string | null; href: string | null; read: boolean; at: string };
 export type InboxThread = { id: string; kind: "support"; title: string; sub: string; preview: string | null; avatar: string | null; at: string; unread: number; href: string };
@@ -18,9 +19,11 @@ export async function getInbox(staff = false): Promise<Inbox> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return EMPTY;
+  // With Badges switched off, badge notifications are hidden (and not counted).
+  const badgesOn = (await featureStatuses()).badges !== "off";
   const [notes, unread, { data: support }] = await Promise.all([
-    supabase.from("notifications").select("id, kind, title, body, href, read_at, created_at").order("created_at", { ascending: false }).limit(20),
-    supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
+    supabase.from("notifications").select("id, kind, title, body, href, read_at, created_at").neq("kind", badgesOn ? "" : "badge").order("created_at", { ascending: false }).limit(20),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).neq("kind", badgesOn ? "" : "badge").is("read_at", null),
     supabase.from("support_threads").select("id, subject, last_message_at, user_unread").eq("user_id", user.id).order("last_message_at", { ascending: false }).limit(20),
   ]);
   const { data: isStaff } = staff ? await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "super_admin").maybeSingle() : { data: null };

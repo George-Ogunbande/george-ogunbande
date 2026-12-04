@@ -5,8 +5,8 @@ import { Select } from "@/components/dash/Select";
 import { PageHead } from "@/components/dash/ui";
 import { requireAdmin } from "@/lib/admin";
 import { getSchedulingSettings } from "@/lib/data/scheduling";
-import { WEEKDAYS, formatWhen, toHHMM } from "@/lib/scheduling";
-import { addHours, addTimeOff, deleteHours, deleteTimeOff, saveSchedulingSettings } from "./actions";
+import { WEEKDAYS, formatWhen, fromHHMM, toHHMM } from "@/lib/scheduling";
+import { addTimeOff, deleteTimeOff, saveSchedulingSettings, saveWeeklyHours } from "./actions";
 
 export const metadata = { title: "Availability" };
 
@@ -40,35 +40,32 @@ async function Availability() {
           <div className="et-card-head">
             <h2>Weekly hours</h2>
           </div>
-          <ul className="et-people">
-            {ORDER.map((day) => {
-              const mine = (rules ?? []).filter((r) => r.weekday === day);
-              return (
-                <li key={day}>
-                  <span className="et-people-main">
-                    <b>{WEEKDAYS[day]}</b>
-                    {mine.length ? (
-                      <span className="et-consult-ranges">
-                        {mine.map((r) => (
-                          <form key={r.id} action={deleteHours} className="et-consult-range">
-                            <input type="hidden" name="id" value={r.id} />
-                            <span>
-                              {toHHMM(r.start_minute)} to {toHHMM(r.end_minute)}
-                            </span>
-                            <button type="submit" className="et-icon-btn" aria-label={`Remove ${toHHMM(r.start_minute)} to ${toHHMM(r.end_minute)} on ${WEEKDAYS[day]}`}>
-                              <Trash2 size={13} />
-                            </button>
-                          </form>
-                        ))}
-                      </span>
-                    ) : (
-                      <small className="et-muted">Not available</small>
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <ActionForm action={saveWeeklyHours} toast className="et-form et-card-pad">
+            <ul className="et-week">
+              {ORDER.map((day) => {
+                const mine = (rules ?? []).filter((r) => r.weekday === day);
+                const start = mine.length ? Math.min(...mine.map((r) => r.start_minute)) : fromHHMM("10:00")!;
+                const end = mine.length ? Math.max(...mine.map((r) => r.end_minute)) : fromHHMM("16:00")!;
+                return (
+                  <li key={day}>
+                    <label className="et-check et-week-day">
+                      <input type="checkbox" name={`on_${day}`} defaultChecked={mine.length > 0} />
+                      {WEEKDAYS[day]}
+                    </label>
+                    <span className="et-week-times">
+                      <input type="time" name={`start_${day}`} defaultValue={toHHMM(start)} aria-label={`${WEEKDAYS[day]} opens`} />
+                      <span>to</span>
+                      <input type="time" name={`end_${day}`} defaultValue={toHHMM(end)} aria-label={`${WEEKDAYS[day]} closes`} />
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="et-muted" style={{ fontSize: 13 }}>Tick the days you take calls and set your hours. Untick a day to close it.</p>
+            <div>
+              <SubmitButton pendingLabel="Saving…">Save weekly hours</SubmitButton>
+            </div>
+          </ActionForm>
         </section>
 
         <section className="et-card">
@@ -102,38 +99,6 @@ async function Availability() {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        <section className="et-card">
-          <div className="et-card-head">
-            <h2>Add opening hours</h2>
-          </div>
-          <ActionForm action={addHours} className="et-form et-card-pad">
-            <div className="et-field">
-              <label>Days</label>
-              <div className="et-consult-days">
-                {ORDER.map((d) => (
-                  <label key={d} className="et-check">
-                    <input type="checkbox" name="days" value={d} defaultChecked={d >= 1 && d <= 5} />
-                    {WEEKDAYS[d].slice(0, 3)}
-                  </label>
-                ))}
-              </div>
-            </div>
-            <div className="et-form-grid">
-              <div className="et-field">
-                <label htmlFor="h-start">From</label>
-                <input id="h-start" name="start" type="time" required defaultValue="10:00" />
-              </div>
-              <div className="et-field">
-                <label htmlFor="h-end">Until</label>
-                <input id="h-end" name="end" type="time" required defaultValue="16:00" />
-              </div>
-            </div>
-            <div>
-              <SubmitButton pendingLabel="Adding…">Add hours</SubmitButton>
-            </div>
-          </ActionForm>
-        </section>
-
         <section className="et-card">
           <div className="et-card-head">
             <h2>Block time off</h2>

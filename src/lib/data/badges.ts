@@ -2,10 +2,12 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getLearnerProfile } from "@/lib/data/profile";
 import { allBadges, type BadgeId } from "@/lib/badges";
+import { featureStatuses } from "@/lib/data/features";
 
 // Records any badges the learner has newly earned. Granted with the service role so nobody can award themselves one.
 // Returns the ids that were new this time.
 export async function syncBadges(userId: string): Promise<BadgeId[]> {
+  if ((await featureStatuses()).badges === "off") return [];
   const data = await getLearnerProfile(userId);
   if (!data) return [];
   const earned = allBadges({

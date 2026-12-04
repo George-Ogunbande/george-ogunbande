@@ -1,39 +1,38 @@
 "use server";
 import { refresh } from "next/cache";
 import { audit, requireAdmin } from "@/lib/admin";
-import { DEFAULT_TIMEZONE, fromHHMM, isTimeZone, parseDateKey, zonedToUtc } from "@/lib/scheduling";
+import { DEFAULT_TIMEZONE, WEEKDAYS, fromHHMM, isTimeZone, parseDateKey, zonedToUtc } from "@/lib/scheduling";
 import { getSchedulingSettings } from "@/lib/data/scheduling";
 import { isUuid, text, wholeNumber } from "@/lib/validate";
 import type { FormState } from "@/lib/form-state";
 
-// Add the same opening hours to one or more days of the week.
-export async function addHours(_prev: FormState, fd: FormData): Promise<FormState> {
+// One row per weekday: a tick, an opening time and a closing time. Replaces the whole week.
+export async function saveWeeklyHours(_prev: FormState, fd: FormData): Promise<FormState> {
   const { admin, db } = await requireAdmin("scheduling");
-  const days = [...new Set(fd.getAll("days").map((d) => wholeNumber(String(d), 0, 6)).filter((d): d is number => d !== null))];
-  const start = fromHHMM(text(fd.get("start"), 5));
-  const end = fromHHMM(text(fd.get("end"), 5));
-  if (!days.length) return { error: "Pick at least one day." };
-  if (start === null || end === null) return { error: "Enter the start and end time." };
-  if (end <= start) return { error: "The end time has to be after the start time." };
+  const rows: { weekday: number; start_minute: number; end_minute: number }[] = [];
+  for (let day = 0; day <= 6; day++) {
+    if (!fd.get(`on_${day}`)) continue;
+    const start = fromHHMM(text(fd.get(`start_${day}`), 5));
+    const end = fromHHMM(text(fd.get(`end_${day}`), 5));
+    const name = WEEKDAYS[day];
+    if (start === null || end === null) return { error: `Enter the opening and closing time for ${name}.` };
+    if (end <= start) return { error: `On ${name}, closing has to be after opening.` };
+    rows.push({ weekday: day, start_minute: start, end_minute: end });
+  }
 
-  const { data: existing } = await db.from("availability_rules").select("weekday, start_minute, end_minute").in("weekday", days);
-  const clash = (existing ?? []).find((r) => start < r.end_minute && end > r.start_minute);
-  if (clash) return { error: "Those hours overlap hours you already set for one of the days. Remove the old ones first." };
-
-  const { error } = await db.from("availability_rules").insert(days.map((weekday) => ({ weekday, start_minute: start, end_minute: end })));
-  if (error) return { error: "Couldn't save the hours." };
-  await audit(admin.id, "availability.add", undefined, { days, start, end });
+  const { data: old } = await db.from("availability_rules").select("weekday, start_minute, end_minute");
+  const { error: delError } = await db.from("availability_rules").delete().gte("weekday", 0);
+  if (delError) return { error: "Couldn't save the hours." };
+  if (rows.length) {
+    const { error } = await db.from("availability_rules").insert(rows);
+    if (error) {
+      if (old?.length) await db.from("availability_rules").insert(old);
+      return { error: "Couldn't save the hours. Your old hours were kept." };
+    }
+  }
+  await audit(admin.id, "availability.set_week", undefined, { days: rows.length });
   refresh();
-  return { ok: "Hours added." };
-}
-
-export async function deleteHours(fd: FormData) {
-  const { admin, db } = await requireAdmin("scheduling");
-  const id = text(fd.get("id"), 40);
-  if (!isUuid(id)) return;
-  await db.from("availability_rules").delete().eq("id", id);
-  await audit(admin.id, "availability.remove", { type: "availability_rule", id });
-  refresh();
+  return { ok: rows.length ? "Weekly hours saved." : "Saved. You have no open days, so nobody can book." };
 }
 
 // A date and time typed in the form ("2026-01-14T09:00") is read in the owner's time zone.

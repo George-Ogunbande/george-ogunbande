@@ -7,6 +7,7 @@ import { ProfileHero, profileBadges } from "@/components/dash/ProfileView";
 import { getCurrentUser } from "@/lib/auth";
 import { getLearnerProfile } from "@/lib/data/profile";
 import { syncBadges } from "@/lib/data/badges";
+import { featureOn } from "@/lib/data/features";
 import { syncCertificates } from "@/lib/data/certificates";
 import { ProfileTabs } from "./ProfileTabs";
 
@@ -18,16 +19,22 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
         <Header />
       </Suspense>
       <div className="et-tab-head">
-        <ProfileTabs />
+        <Suspense fallback={<ProfileTabs />}>
+          <Tabs />
+        </Suspense>
       </div>
       {children}
     </div>
   );
 }
 
+async function Tabs() {
+  return <ProfileTabs badges={await featureOn("badges")} />;
+}
+
 async function Header() {
   const user = await getCurrentUser();
-  const data = await getLearnerProfile(user.id);
+  const [data, badgesOn] = await Promise.all([getLearnerProfile(user.id), featureOn("badges")]);
   if (!data) notFound();
   await Promise.all([syncBadges(user.id), syncCertificates(user.id)]);
   const { profile } = data;
@@ -35,7 +42,7 @@ async function Header() {
   return (
     <ProfileHero
       profile={profile}
-      badges={profileBadges(data, true)}
+      badges={badgesOn ? profileBadges(data, true) : undefined}
       skills={data.skills}
       actions={
         <>
