@@ -162,7 +162,7 @@ async function Setup() {
         <>
           <h2 style={{ margin: "0 0 4px" }}>Get ready for bookings</h2>
           <p className="et-muted" style={{ margin: "0 0 12px" }}>Two quick steps and people can book a call with you.</p>
-          <ul className="et-checklist">
+          <ul className="et-steps">
             {steps.map((s) => (
               <li key={s.label} className={s.done ? "is-done" : undefined}>
                 {s.done ? <CheckCircle2 size={18} /> : <Circle size={18} />}
