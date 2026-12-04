@@ -34,7 +34,7 @@ async function Availability() {
   ]);
 
   return (
-    <div className="et-grid-main" style={{ gridTemplateColumns: "minmax(0,1fr) 380px" }}>
+    <div className="et-grid-main et-grid-wide">
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <section className="et-card">
           <div className="et-card-head">
@@ -106,11 +106,11 @@ async function Availability() {
           <ActionForm action={addTimeOff} className="et-form et-card-pad">
             <div className="et-form-grid">
               <div className="et-field">
-                <label htmlFor="o-from">From</label>
+                <label htmlFor="o-from">From ({settings.timezone.replace(/_/g, " ")} time)</label>
                 <input id="o-from" name="from" type="datetime-local" required />
               </div>
               <div className="et-field">
-                <label htmlFor="o-to">Until</label>
+                <label htmlFor="o-to">Until ({settings.timezone.replace(/_/g, " ")} time)</label>
                 <input id="o-to" name="to" type="datetime-local" required />
               </div>
             </div>

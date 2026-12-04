@@ -133,11 +133,13 @@ async function Calls({ searchParams }: Props) {
 // The booking link to share, and what is still missing before people can book.
 async function Setup() {
   const { db } = await requireAdmin("bookings");
-  const [{ count: rules }, { count: types }] = await Promise.all([
+  const [{ count: rules }, { count: types }, { count: noLink }] = await Promise.all([
     db.from("availability_rules").select("id", { count: "exact", head: true }),
     db.from("session_types").select("id", { count: "exact", head: true }).eq("active", true),
+    db.from("session_types").select("id", { count: "exact", head: true }).eq("active", true).is("meeting_link", null),
   ]);
   const steps = [
+    ...((types ?? 0) > 0 ? [{ done: (noLink ?? 0) === 0, label: "Add your Meet or Zoom link, so people get it in their confirmation", href: "/admin/consulting/types", cta: "Add link" }] : []),
     { done: (types ?? 0) > 0, label: "Add a call people can book", href: "/admin/consulting/types", cta: "Add a call" },
     { done: (rules ?? 0) > 0, label: "Set the days and hours you take calls", href: "/admin/consulting/availability", cta: "Set hours" },
   ];
@@ -160,7 +162,7 @@ async function Setup() {
         <>
           <h2 style={{ margin: "0 0 4px" }}>Get ready for bookings</h2>
           <p className="et-muted" style={{ margin: "0 0 12px" }}>Two quick steps and people can book a call with you.</p>
-          <ul className="et-checklist">
+          <ul className="et-steps">
             {steps.map((s) => (
               <li key={s.label} className={s.done ? "is-done" : undefined}>
                 {s.done ? <CheckCircle2 size={18} /> : <Circle size={18} />}
