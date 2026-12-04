@@ -5,7 +5,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { getProfileDetails } from "@/lib/data/profile";
 import { updateProfile } from "./actions";
 import { SetRow } from "./SetRow";
-import { UsernamePicker } from "./UsernamePicker";
 
 export const metadata = { title: "Settings" };
 
@@ -17,7 +16,7 @@ export default async function ProfileSettings() {
   return (
     // The id is targeted by the Cancel / Save buttons in the settings banner.
     <ActionForm action={updateProfile} id="settings-details" className="et-set-form" toast>
-      <SetRow title="Public profile" sub="Your name and headline, shown on your profile and courses.">
+      <SetRow title="Your details" sub="Your name and a short headline, shown on your profile.">
         <div className="et-field">
           <label htmlFor="full_name">Full name</label>
           <input id="full_name" name="full_name" defaultValue={user.name} autoComplete="name" maxLength={80} />
@@ -32,25 +31,7 @@ export default async function ProfileSettings() {
         </div>
       </SetRow>
 
-      <SetRow title="Username" sub="Your public profile link. Share it anywhere.">
-        <UsernamePicker current={p.username} />
-        <label className="et-set-box et-set-box-row" style={{ cursor: "pointer" }}>
-          <span>
-            <b>Public profile</b>
-            <small>Anyone with your link can see your name, bio, links, and completed courses. Never your email.</small>
-          </span>
-          <input type="checkbox" role="switch" className="et-toggle" name="profile_public" defaultChecked={p.profilePublic} />
-        </label>
-        <label className="et-set-box et-set-box-row" style={{ cursor: "pointer" }}>
-          <span>
-            <b>Show what I&apos;m currently learning</b>
-            <small>Lists your in-progress courses on your public profile.</small>
-          </span>
-          <input type="checkbox" role="switch" className="et-toggle" name="show_current_learning" defaultChecked={p.showCurrentLearning} />
-        </label>
-      </SetRow>
-
-      <SetRow title="Profile picture" sub="Shown on your profile, in chats, and next to your courses.">
+      <SetRow title="Profile picture" sub="Shown on your profile and in support chats.">
         <AvatarEditor variant="row" url={user.avatarUrl} initial={(user.name || user.email).charAt(0).toUpperCase()} seed={user.name || user.email} />
       </SetRow>
 

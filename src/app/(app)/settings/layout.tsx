@@ -24,7 +24,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
             </h2>
             <p>{user.email}</p>
           </div>
-          <SettingsHeader profileHref={details?.username && details.profilePublic ? `/@${details.username}` : "/profile"} />
+          <SettingsHeader profileHref="/profile" />
         </div>
 
         <div className="et-set-head">

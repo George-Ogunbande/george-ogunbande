@@ -26,11 +26,6 @@ export async function LearnerProfile({ db, id, profile }: { db: Db; id: string; 
       <section className="et-card">
         <div className="et-card-head">
           <h2>Profile and preferences</h2>
-          {profile.username && profile.profile_public && (
-            <Link href={`/@${profile.username}`} target="_blank">
-              Public profile <ExternalLink size={12} style={{ verticalAlign: -1 }} />
-            </Link>
-          )}
         </div>
         <dl className="et-kv et-card-pad">
           <dt>Username</dt>

@@ -73,8 +73,8 @@ export async function updateProfile(_prev: FormState, fd: FormData): Promise<For
       linkedin_url: linkedin || null,
       x_url: x || null,
       interests,
-      profile_public: fd.get("profile_public") === "on",
-      show_current_learning: fd.get("show_current_learning") === "on",
+      // There are no public profile pages on this site.
+      profile_public: false,
     })
     .eq("id", user.id);
   if (error) return { error: "Could not save your profile." };

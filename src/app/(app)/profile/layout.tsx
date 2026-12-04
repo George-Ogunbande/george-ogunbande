@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink, PenLine } from "lucide-react";
-import { CopyLink } from "@/components/dash/CopyLink";
+import { PenLine } from "lucide-react";
 import { ProfileHero, profileBadges } from "@/components/dash/ProfileView";
 import { getCurrentUser } from "@/lib/auth";
 import { getLearnerProfile } from "@/lib/data/profile";
@@ -46,19 +45,6 @@ async function Header() {
       skills={data.skills}
       actions={
         <>
-          {profile.username && profile.profilePublic ? (
-            <>
-              <CopyLink path={`/@${profile.username}`} />
-              <Link href={`/@${profile.username}`} className="et-btn et-btn-ghost">
-                <ExternalLink size={15} />
-                Public page
-              </Link>
-            </>
-          ) : (
-            <Link href="/settings" className="et-btn et-btn-ghost">
-              Claim your username
-            </Link>
-          )}
           <Link href="/settings" className="et-btn et-btn-primary">
             <PenLine size={15} />
             Edit profile
