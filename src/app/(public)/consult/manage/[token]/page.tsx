@@ -16,7 +16,7 @@ type Props = { params: Promise<{ token: string }>; searchParams: Promise<{ new?:
 
 export default function ManageBooking({ params, searchParams }: Props) {
   return (
-    <div className="et-mkt">
+    <div className="et-mkt gx-consult">
       <section className="et-mkt-hero is-tight">
         <h1>Your booking</h1>
       </section>

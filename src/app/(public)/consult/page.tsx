@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ConsultPage() {
   const who = shortName((await getBrand()).name);
   return (
-    <div className="et-mkt">
+    <div className="et-mkt gx-consult">
       <section className="et-mkt-hero is-tight">
         <h1>Book a call with {who}</h1>
         <p>Choose a session, pick a time that suits you and get a confirmation straight away.</p>
