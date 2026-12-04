@@ -7,7 +7,7 @@ import { CropUpload, type CropUploadHandle } from "./CropUpload";
 
 // Profile photo with the crop modal. `variant="banner"` is the big tile on the settings banner;
 // `variant="row"` is the preview + buttons in My details.
-export function AvatarEditor({ url, initial, seed, variant }: { url: string | null; initial: string; seed?: string; variant: "banner" | "row" }) {
+export function AvatarEditor({ url, initial, seed, variant, faces = true }: { url: string | null; initial: string; seed?: string; variant: "banner" | "row"; faces?: boolean }) {
   // No photo yet: their character face (see lib/avatars), or the initial if there's nothing to pick one from.
   const fallback = seed?.trim() ? defaultAvatar(seed) : null;
   const modal = useRef<CropUploadHandle>(null);
@@ -76,31 +76,33 @@ export function AvatarEditor({ url, initial, seed, variant }: { url: string | nu
           )}
         </div>
         <small>Crop and position it in the next step. Saved as a small WebP.</small>
-        <div className="et-face-pick">
-          <div className="et-face-pick-head">
-            <span>Or pick a character</span>
-            {isFace && (
-              <button type="button" className="et-face-auto" disabled={!!picking} onClick={() => pick(null)}>
-                {picking === "auto" ? "Saving…" : "Use automatic"}
-              </button>
-            )}
-          </div>
-          <div role="radiogroup" aria-label="Character avatar">
-            {AVATAR_FACES.map((face, i) => {
-              const on = url === face;
-              return (
-                <button key={face} type="button" role="radio" aria-checked={on} aria-label={`Character ${i + 1}`} className={on ? "is-on" : ""} disabled={!!picking} onClick={() => pick(face)}>
-                  <img src={face} alt="" />
-                  {on && (
-                    <i>
-                      <Check size={11} strokeWidth={3} />
-                    </i>
-                  )}
+        {faces && (
+          <div className="et-face-pick">
+            <div className="et-face-pick-head">
+              <span>Or pick a character</span>
+              {isFace && (
+                <button type="button" className="et-face-auto" disabled={!!picking} onClick={() => pick(null)}>
+                  {picking === "auto" ? "Saving…" : "Use automatic"}
                 </button>
-              );
-            })}
+              )}
+            </div>
+            <div role="radiogroup" aria-label="Character avatar">
+              {AVATAR_FACES.map((face, i) => {
+                const on = url === face;
+                return (
+                  <button key={face} type="button" role="radio" aria-checked={on} aria-label={`Character ${i + 1}`} className={on ? "is-on" : ""} disabled={!!picking} onClick={() => pick(face)}>
+                    <img src={face} alt="" />
+                    {on && (
+                      <i>
+                        <Check size={11} strokeWidth={3} />
+                      </i>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
       </div>
       {cropper}
     </div>

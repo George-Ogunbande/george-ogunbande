@@ -12,8 +12,6 @@ export function AdminSettingsTabs({ showAppearance }: { showAppearance: boolean 
     ...(showAppearance
       ? [
           { href: "/admin/settings/branding", label: "Branding" },
-          { href: "/admin/settings/learning", label: "Learning" },
-          { href: "/admin/settings/appearance", label: "Appearance" },
           { href: "/admin/settings/features", label: "Features" },
         ]
       : []),

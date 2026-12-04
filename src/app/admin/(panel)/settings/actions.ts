@@ -62,56 +62,6 @@ export async function saveAdminProfile(_prev: FormState, fd: FormData): Promise<
   return { ok: "Profile saved." };
 }
 
-// Dashboard welcome banner background. Empty (or "reset") goes back to the built-in default image.
-export async function saveHeroBackground(_prev: FormState, fd: FormData): Promise<FormState> {
-  const { admin, db } = await requireAdmin("platform");
-  const url = fd.get("reset") === "1" ? "" : str(fd, "hero_bg_url");
-  if (url && !keyFromUrl(url)?.startsWith("banners/")) return { error: "Upload an image first." };
-
-  const { data: before } = await db.from("platform_settings").select("hero_bg_url").single();
-  const { error } = await db
-    .from("platform_settings")
-    .update({ hero_bg_url: url || null, updated_by: admin.id, updated_at: new Date().toISOString() })
-    .eq("id", true);
-  if (error) return { error: "Could not save the banner." };
-  // Remove the replaced image from R2 so old uploads don't pile up.
-  if (before?.hero_bg_url && before.hero_bg_url !== url) await deleteObject(keyFromUrl(before.hero_bg_url));
-  await audit(admin.id, "settings.hero_background", undefined, { hero_bg_url: url || null });
-  refresh();
-  return { ok: url ? "Banner background updated for all learners." : "Banner reset to the default background." };
-}
-
-// Used by the crop modal: saves (or with null, resets) the banner background directly.
-export async function setHeroBackground(url: string | null): Promise<{ error?: string }> {
-  const fd = new FormData();
-  if (url) fd.set("hero_bg_url", url);
-  else fd.set("reset", "1");
-  const res = await saveHeroBackground(null, fd);
-  return res?.error ? { error: res.error } : {};
-}
-
-const percent = (fd: FormData, key: string) => Math.min(100, Math.max(0, Math.round(Number(fd.get(key)) || 0)));
-
-export async function saveLearningSettings(_prev: FormState, fd: FormData): Promise<FormState> {
-  const { admin, db } = await requireAdmin("platform");
-  const { error } = await db
-    .from("platform_settings")
-    .update({
-      certificate_signer_name: str(fd, "certificate_signer_name").slice(0, 80) || null,
-      certificate_signer_title: str(fd, "certificate_signer_title").slice(0, 80) || null,
-      referrals_enabled: fd.get("referrals_enabled") === "on",
-      referral_friend_percent: percent(fd, "referral_friend_percent"),
-      referral_reward_percent: percent(fd, "referral_reward_percent"),
-      updated_by: admin.id,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", true);
-  if (error) return { error: "Could not save learning settings." };
-  await audit(admin.id, "settings.learning");
-  refresh();
-  return { ok: "Learning settings saved." };
-}
-
 export async function saveAnnouncement(_prev: FormState, fd: FormData): Promise<FormState> {
   const { admin, db } = await requireAdmin("platform");
   const text = str(fd, "announcement_text").slice(0, 200);
