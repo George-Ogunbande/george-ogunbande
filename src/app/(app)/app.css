@@ -3835,3 +3835,6 @@ button.et-pl-box:hover{border-color:var(--accent)}
 .et-book-card.is-row .et-book-card-link{border-radius:14px}
 .et-book-card.is-row .et-book-card-body{flex:1;min-width:0}
 .et-book-card.is-row .et-book-cover small{display:none}
+
+.et-cart-thumb.is-book{width:60px;aspect-ratio:2/3}
+@media(max-width:560px){.et-cart-thumb.is-book{width:56px}}

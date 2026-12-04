@@ -52,7 +52,7 @@ export function CartView() {
             const Icon = ICONS[i.kind] ?? BookOpen;
             return (
               <li key={cartKey(i)} className={i.problem ? "has-problem" : undefined}>
-                <Link href={shop.item(i)} className="et-cart-thumb">
+                <Link href={shop.item(i)} className={`et-cart-thumb${i.kind === "ebook" || i.kind === "print" ? " is-book" : ""}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {i.coverUrl ? <img src={i.coverUrl} alt="" /> : <Icon size={20} />}
                 </Link>
