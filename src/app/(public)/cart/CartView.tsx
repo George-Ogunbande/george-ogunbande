@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, BookText, FileText, Layers, LayoutTemplate, Lock, Minus, Package, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { cartKey } from "@/lib/cart";
+import { useShop } from "@/lib/shop-paths";
 import { formatPrice } from "@/lib/format";
 import { useCartPrices } from "@/components/market/useCartPrices";
 import type { PricedItem } from "@/lib/data/checkout";
@@ -17,6 +18,7 @@ const PROBLEMS: Record<NonNullable<PricedItem["problem"]>, string> = {
 
 export function CartView() {
   const { cart, items, total, currency, blocked, needsShipping } = useCartPrices();
+  const shop = useShop();
 
   if (!cart.count)
     return (
@@ -27,10 +29,10 @@ export function CartView() {
         <h2>Your cart is empty</h2>
         <p>Find a book or course you like and add it here.</p>
         <div className="et-home-ctas">
-          <Link href="/books" className="et-btn et-btn-primary">
+          <Link href={shop.books} className="et-btn et-btn-primary">
             Browse books
           </Link>
-          <Link href="/courses" className="et-btn et-btn-ghost">
+          <Link href={shop.courses} className="et-btn et-btn-ghost">
             Browse courses
           </Link>
         </div>
@@ -50,13 +52,13 @@ export function CartView() {
             const Icon = ICONS[i.kind] ?? BookOpen;
             return (
               <li key={cartKey(i)} className={i.problem ? "has-problem" : undefined}>
-                <Link href={i.href} className="et-cart-thumb">
+                <Link href={shop.item(i)} className="et-cart-thumb">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {i.coverUrl ? <img src={i.coverUrl} alt="" /> : <Icon size={20} />}
                 </Link>
                 <div className="et-cart-main">
                   <small>{LABELS[i.kind] ?? "Product"}</small>
-                  <Link href={i.href}>
+                  <Link href={shop.item(i)}>
                     <b>{i.title}</b>
                   </Link>
                   {i.problem && <p className="et-cart-problem">{PROBLEMS[i.problem]}</p>}
@@ -105,11 +107,11 @@ export function CartView() {
             Remove the flagged {blocked.length === 1 ? "item" : "items"} to continue
           </button>
         ) : (
-          <Link href="/checkout" className="et-btn et-btn-primary et-ud-cta" aria-disabled={!items}>
+          <Link href={shop.checkout} className="et-btn et-btn-primary et-ud-cta" aria-disabled={!items}>
             Proceed to checkout <ArrowRight size={16} />
           </Link>
         )}
-        <Link href="/books" className="et-btn et-btn-ghost et-ud-cta">
+        <Link href={shop.books} className="et-btn et-btn-ghost et-ud-cta">
           Continue shopping
         </Link>
         <p className="et-guest-alt">
