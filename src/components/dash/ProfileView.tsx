@@ -43,10 +43,7 @@ export function ProfileHero({ profile: p, actions, badges, skills = [] }: { prof
 
   return (
     <section className="et-card et-pf-hero">
-      <div className={`et-pf-cover${p.coverUrl ? " has-img" : ""}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {p.coverUrl && <img src={p.coverUrl} alt="" />}
-      </div>
+      <div className="et-pf-cover" aria-hidden />
       <div className="et-pf-main">
                 <Avatar src={p.avatarUrl} initial={initial} seed={p.name} className="et-avatar et-pf-avatar" />
         <div className="et-pf-id">
