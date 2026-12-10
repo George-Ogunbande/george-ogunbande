@@ -6,6 +6,7 @@ import { getPlatformSettings } from "@/lib/platform";
 import { getBrand } from "@/lib/brand";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { FormState } from "@/lib/form-state";
+import { registerForCurrentWorkshop } from "@/lib/data/workshop";
 import { AVERAGE_SALES, BIGGEST_LEAKS, CE, REVENUE_BANDS, WORKSHOP_BUSINESS_TYPES } from "@/lib/client-engine";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -61,6 +62,9 @@ export async function registerForWorkshop(_prev: FormState, fd: FormData): Promi
   });
   // Neither saved nor emailed: the sign-up would be lost, so say so.
   if (saveError && !notified) return { error: "We couldn't save your seat just now. Please try again in a moment." };
+
+  // With a workshop set up in the admin, the sequence takes over: Email 1 goes out now, the rest on schedule.
+  if (await registerForCurrentWorkshop({ email, first, phone })) redirect("/client-engine/thank-you");
 
   const brand = await getBrand();
   const when = [CE.date, CE.time && `${CE.time} MT`].filter(Boolean).join(" at ");

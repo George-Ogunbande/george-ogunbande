@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CE } from "@/lib/client-engine";
+import { getCE } from "@/lib/data/workshop";
 import { CeFoot, CeMark, Shield } from "../CeParts";
 import { ApplyForm } from "../CeForms";
 
@@ -22,7 +22,8 @@ const DAYS = [
   ["WEEKS 11–12", "Free", "Hand it to AI, review the numbers, and plan your next 90 days."],
 ] as const;
 
-export default function OfferPage() {
+export default async function OfferPage() {
+  const CE = await getCE();
   return (
     <>
       <div className="ce-scarcity">Founding client program · 5 spots{CE.deadline ? ` · Applications close ${CE.deadline}` : ""}</div>

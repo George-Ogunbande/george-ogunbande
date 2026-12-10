@@ -2665,6 +2665,157 @@ export type Database = {
           },
         ]
       }
+      workshop_contacts: {
+        Row: {
+          attended: boolean
+          coaching: boolean
+          email: string
+          first_name: string
+          id: string
+          nurture: boolean
+          phone: string | null
+          registered_at: string
+          unsubscribed_at: string | null
+          vip: boolean
+          vip_at: string | null
+          workshop_id: string
+        }
+        Insert: {
+          attended?: boolean
+          coaching?: boolean
+          email: string
+          first_name?: string
+          id?: string
+          nurture?: boolean
+          phone?: string | null
+          registered_at?: string
+          unsubscribed_at?: string | null
+          vip?: boolean
+          vip_at?: string | null
+          workshop_id: string
+        }
+        Update: {
+          attended?: boolean
+          coaching?: boolean
+          email?: string
+          first_name?: string
+          id?: string
+          nurture?: boolean
+          phone?: string | null
+          registered_at?: string
+          unsubscribed_at?: string | null
+          vip?: boolean
+          vip_at?: string | null
+          workshop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workshop_contacts_workshop_id_fkey"
+            columns: ["workshop_id"]
+            isOneToOne: false
+            referencedRelation: "workshops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workshop_sends: {
+        Row: {
+          contact_id: string
+          email_no: number
+          sent_at: string
+        }
+        Insert: {
+          contact_id: string
+          email_no: number
+          sent_at?: string
+        }
+        Update: {
+          contact_id?: string
+          email_no?: number
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workshop_sends_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "workshop_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workshops: {
+        Row: {
+          active: boolean
+          attendance_final: boolean
+          calendar_url: string | null
+          client_result: string | null
+          coaching_url: string | null
+          created_at: string
+          ebook_url: string | null
+          ends_at: string | null
+          guarantee_count: number
+          id: string
+          offer_deadline: string | null
+          replay_ends_at: string | null
+          replay_url: string | null
+          script_kit_url: string | null
+          starts_at: string | null
+          strategy_call_url: string | null
+          title: string
+          updated_at: string
+          vip_url: string | null
+          vip_zoom_url: string | null
+          zoom_url: string | null
+        }
+        Insert: {
+          active?: boolean
+          attendance_final?: boolean
+          calendar_url?: string | null
+          client_result?: string | null
+          coaching_url?: string | null
+          created_at?: string
+          ebook_url?: string | null
+          ends_at?: string | null
+          guarantee_count?: number
+          id?: string
+          offer_deadline?: string | null
+          replay_ends_at?: string | null
+          replay_url?: string | null
+          script_kit_url?: string | null
+          starts_at?: string | null
+          strategy_call_url?: string | null
+          title?: string
+          updated_at?: string
+          vip_url?: string | null
+          vip_zoom_url?: string | null
+          zoom_url?: string | null
+        }
+        Update: {
+          active?: boolean
+          attendance_final?: boolean
+          calendar_url?: string | null
+          client_result?: string | null
+          coaching_url?: string | null
+          created_at?: string
+          ebook_url?: string | null
+          ends_at?: string | null
+          guarantee_count?: number
+          id?: string
+          offer_deadline?: string | null
+          replay_ends_at?: string | null
+          replay_url?: string | null
+          script_kit_url?: string | null
+          starts_at?: string | null
+          strategy_call_url?: string | null
+          title?: string
+          updated_at?: string
+          vip_url?: string | null
+          vip_zoom_url?: string | null
+          zoom_url?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
