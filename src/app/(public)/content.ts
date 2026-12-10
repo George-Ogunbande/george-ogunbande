@@ -78,3 +78,7 @@ export const FAQ = [
   ["What happens when I sign up for updates?", `Your email address and consent are saved for George’s email updates. Requesting the chapter does not subscribe you unless you choose email updates. To unsubscribe or request deletion, email ${EMAIL}.`],
 ];
 
+
+// Social profiles. Kept here (not in PublicFrame, a client file) so server pages can use them too.
+export const LINKEDIN = "https://www.linkedin.com/in/george-ogunbande-ahrp-66b03525/";
+export const INSTAGRAM = "https://www.instagram.com/georgerocker/";
