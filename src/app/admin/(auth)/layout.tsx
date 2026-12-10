@@ -3,7 +3,7 @@ import "@/app/(auth)/auth.css";
 
 export default function AdminAuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AuthFrame title="Run your school from one place." body="Users, courses, content, support, and money. Staff access only." badge="Admin access only">
+    <AuthFrame title="Manage your site from one place." body="Orders, courses, bookings, content and readers. Staff access only." badge="Admin access only">
       {children}
     </AuthFrame>
   );

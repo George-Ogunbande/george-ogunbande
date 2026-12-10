@@ -39,7 +39,7 @@ export function AuthFrame({
       <section className="et-auth-panel">
         {compact && (
           <div className="et-auth-mtop">
-            <Link href="/welcome" aria-label={brand.name}>
+            <Link href="/" aria-label={brand.name}>
               <BrandLogo className="et-auth-mtop-logo" />
             </Link>
             <div className="et-auth-faces" aria-hidden="true">
@@ -50,10 +50,11 @@ export function AuthFrame({
           </div>
         )}
         <header className="et-auth-top">
-          {/* Phones don't show the photo side, so the logo sits here (and leads back to the app's start screen). */}
-          <Link href="/welcome" className="et-auth-mlogo" aria-label={brand.name}>
+          {/* Phones don't show the photo side, so the logo sits here (and leads back to the website). */}
+          <Link href="/" className="et-auth-mlogo" aria-label={brand.name}>
             <BrandLogo />
           </Link>
+          <Link href="/" className="et-auth-back">← Back to site</Link>
           <button
             type="button"
             className="et-auth-theme"

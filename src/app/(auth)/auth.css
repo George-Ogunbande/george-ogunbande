@@ -112,3 +112,5 @@
 }
 @media(max-width:600px) and (prefers-reduced-motion:reduce){.et-auth-faces img{animation:none}}
 /* Installed on the home screen: fill to the very bottom of the screen. */
+.et-auth-back{margin-right:auto;font-size:14px;font-weight:600;color:inherit;opacity:.8;text-decoration:none}.et-auth-back:hover{opacity:1;text-decoration:underline}
+@media(max-width:1023px){.et-auth-mlogo{margin-right:12px}}
