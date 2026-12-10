@@ -24,14 +24,16 @@ export function FreeChapterForm() {
     );
   return (
     <form action={action} className="gx-form">
+      <div className="gx-form-row">
       <label>
-        First name <small>(optional)</small>
+        <span className="gx-form-label">First name <small>(optional)</small></span>
         <input name="first_name" autoComplete="given-name" placeholder="Your first name" maxLength={60} />
       </label>
       <label>
         Email address
         <input name="email" type="email" required autoComplete="email" placeholder="you@example.com" maxLength={200} />
       </label>
+      </div>
       <label className="gx-check">
         <input type="checkbox" name="updates" />
         <span>
@@ -44,8 +46,10 @@ export function FreeChapterForm() {
         <input name="company" tabIndex={-1} autoComplete="off" />
       </label>
       {state?.error && <p className="gx-form-err">{state.error}</p>}
-      <Submit />
-      <small className="gx-form-note">Your details are saved privately with your chapter request. Email updates are optional.</small>
+      <div className="gx-form-foot">
+        <Submit />
+        <small className="gx-form-note">Your details stay private. No spam, ever.</small>
+      </div>
     </form>
   );
 }
@@ -54,7 +58,7 @@ function Submit() {
   const { pending } = useFormStatus();
   return (
     <button type="submit" className="gx-btn gx-btn-gold" disabled={pending}>
-      {pending ? "Sending…" : "Read the free chapter"}
+      {pending ? "Sending…" : <>Send me the chapter <ArrowUpRight size={16} /></>}
     </button>
   );
 }

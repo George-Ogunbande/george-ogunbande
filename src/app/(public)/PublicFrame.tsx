@@ -2,7 +2,8 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, ChevronDown, Mail, MapPin, Menu, X } from "lucide-react";
+import { FooterSubscribe } from "./FooterSubscribe";
 import { CartButton } from "@/components/market/CartButton";
 import { useBrand } from "@/components/brand/BrandProvider";
 import "./author.css";
@@ -13,8 +14,8 @@ type NavLink = { href: string; label: string };
 type NavItem = NavLink | { label: string; children: NavLink[] };
 
 const BOOKING: NavLink[] = [
-  { href: "/#consulting", label: "Consulting" },
-  { href: "/#speaking", label: "Speaking" },
+  { href: "/consulting", label: "Consulting" },
+  { href: "/speaking", label: "Speaking" },
   { href: "/books", label: "Books" },
 ];
 
@@ -28,15 +29,20 @@ const NAV: NavItem[] = [
 
 const EXPLORE: NavLink[] = [
   { href: "/about", label: "About George" },
+  { href: "/books", label: "Bookshop" },
   { href: "/courses", label: "Courses" },
   { href: "/blog", label: "Insights" },
-  { href: "/#consulting", label: "Business & HR consulting" },
-  { href: "/#speaking", label: "Speaking & workshops" },
-  { href: "/books", label: "Bookshop" },
+];
+
+const WORK: NavLink[] = [
+  { href: "/consulting", label: "Business & HR consulting" },
+  { href: "/speaking", label: "Speaking & workshops" },
+  { href: "/book", label: "Book a session" },
 ];
 
 export const CONTACT_EMAIL = "info@georgeogunbande.com";
-export const LINKEDIN = "https://ca.linkedin.com/in/george-ogunbande-ahrp-66b03525";
+export const LINKEDIN = "https://www.linkedin.com/in/george-ogunbande-ahrp-66b03525/";
+export const INSTAGRAM = "https://www.instagram.com/georgerocker/";
 
 export function AuthorMark({ light = false }: { light?: boolean }) {
   const brand = useBrand();
@@ -158,43 +164,83 @@ export function PublicFrame({ children, footerLinks }: { children: React.ReactNo
         {children}
       </main>
       <footer className="gx-foot">
-        <div className="gx-foot-cols">
-          <div className="gx-foot-brand">
-            <AuthorMark light />
-            <p>
-              Better thinking. Stronger businesses.
-              <br />
-              Ideas put into practice.
-            </p>
+        <div className="gx-foot-card">
+          <div className="gx-foot-cols">
+            <div className="gx-foot-brand">
+              <AuthorMark light />
+              <p>Better thinking. Stronger businesses. Ideas put into practice, through books, talks and hands-on consulting.</p>
+              <div className="gx-foot-social">
+                <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="George on LinkedIn">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                    <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11.5H3V9.75Zm6.5 0h3.83v1.57h.05c.53-1 1.84-2.07 3.79-2.07 4.05 0 4.8 2.67 4.8 6.13v5.87h-4v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75v5.29h-4V9.75Z" />
+                  </svg>
+                </a>
+                <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" aria-label="George on Instagram">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+                  </svg>
+                </a>
+                <a href={`mailto:${CONTACT_EMAIL}`} aria-label="Email George">
+                  <Mail size={16} />
+                </a>
+              </div>
+            </div>
+            <nav aria-label="Explore">
+              <b>Explore</b>
+              {EXPLORE.map((l) => (
+                <Link key={l.href} href={l.href}>
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+            <nav aria-label="Work with George">
+              <b>Work with George</b>
+              {WORK.map((l) => (
+                <Link key={l.href} href={l.href}>
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+            <nav aria-label="Connect">
+              <b>Connect</b>
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+              <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
+                LinkedIn
+              </a>
+              <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
+                Instagram
+              </a>
+              {footerLinks}
+            </nav>
+            <nav aria-label="Legal">
+              <b>Legal</b>
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+              <Link href="/refund-policy">Refunds</Link>
+            </nav>
           </div>
-          <nav aria-label="Explore">
-            <b>Explore</b>
-            {EXPLORE.map((l) => (
-              <Link key={l.href} href={l.href}>
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-          <nav aria-label="Connect">
-            <b>Let&apos;s connect</b>
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
-              Follow on LinkedIn
-            </a>
-            <span>Edmonton, Alberta · Canada</span>
-            {footerLinks}
-          </nav>
-        </div>
-        <div className="gx-foot-base">
-          <span>
-            © {brand.year} {brand.name}. All rights reserved.
-          </span>
-          <span className="gx-foot-legal">
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
-            <Link href="/refund-policy">Refunds</Link>
+          <div className="gx-foot-mid">
+            <div className="gx-foot-chips">
+              <span>
+                <BookOpen size={14} /> Author of <em>Small Money Big Brand</em>
+              </span>
+              <span>
+                <Briefcase size={14} /> Founder &amp; CEO, FlatPurse
+              </span>
+              <span>
+                <MapPin size={14} /> Edmonton, Alberta, Canada
+              </span>
+            </div>
+            <FooterSubscribe />
+          </div>
+          <div className="gx-foot-base">
+            <span>
+              © {brand.year} {brand.name}. All rights reserved.
+            </span>
             <a href="#main">Back to top ↑</a>
-          </span>
+          </div>
         </div>
       </footer>
     </div>

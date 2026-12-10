@@ -1,0 +1,195 @@
+import Link from "next/link";
+import { ArrowUpRight, Check, Compass, Layers, Plus, Users } from "lucide-react";
+import { CONSULTING, mail } from "./content";
+
+// Pieces shared by the home page and the inner pages (about, consulting, speaking, books).
+
+// Numbered question cards. The first one starts open.
+export function FaqList({ items }: { items: string[][] }) {
+  return (
+    <div className="gx-faq-list">
+      {items.map(([q, a], i) => (
+        <details key={q} open={i === 0}>
+          <summary>
+            <span className="gx-faq-num">{String(i + 1).padStart(2, "0")}</span>
+            <span className="gx-faq-q">{q}</span>
+            <span className="gx-faq-icon" aria-hidden="true">
+              <Plus size={16} />
+            </span>
+          </summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+// FAQ section: sticky intro and help card on the left, the questions on the right.
+export function FaqSection({ items, intro, id = "faq" }: { items: string[][]; intro: string; id?: string }) {
+  return (
+    <section className="gx-sec gx-faq" id={id}>
+      <div className="gx-faq-side">
+        <p className="gx-eyebrow">Before we begin</p>
+        <h2>
+          A few good
+          <br />
+          <em>questions.</em>
+        </h2>
+        <p className="gx-faq-intro">{intro}</p>
+        <div className="gx-faq-help">
+          <b>Still have a question?</b>
+          <p>Send George a note and you will hear back directly.</p>
+          <div className="gx-faq-help-actions">
+            <a href={mail("A question from the website")} className="gx-btn gx-btn-gold">
+              Email George <ArrowUpRight size={15} />
+            </a>
+            <Link href="/book" className="gx-faq-help-link">
+              Book a session
+            </Link>
+          </div>
+        </div>
+      </div>
+      <FaqList items={items} />
+    </section>
+  );
+}
+
+// The gold closing card with the Think. Solve. Act. stamp.
+export function ClosingCta() {
+  return (
+    <section className="gx-cta-wrap">
+      <div className="gx-cta-card">
+        <span className="gx-cta-stamp" aria-hidden="true">
+          Think.
+          <br />
+          Solve.
+          <br />
+          Act.
+        </span>
+        <p className="gx-eyebrow">Let’s build something that matters</p>
+        <h2>
+          Your next chapter
+          <br />
+          starts with a conversation.
+        </h2>
+        <p>A talk for your team, help with your people and systems, or a sharper plan for your brand. It starts with one call.</p>
+        <div className="gx-cta-actions">
+          <Link href="/book" className="gx-btn gx-btn-navy">
+            Start a conversation <ArrowUpRight size={15} />
+          </Link>
+          <a href={mail("Working with George")} className="gx-btn gx-cta-ghost">
+            Email George
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Inner-page hero: a navy rounded card with the copy on the left and a photo or panel on the right.
+export function PageHero({
+  eyebrow,
+  title,
+  lead,
+  actions,
+  aside,
+}: {
+  eyebrow: string;
+  title: React.ReactNode;
+  lead: React.ReactNode;
+  actions: React.ReactNode;
+  aside: React.ReactNode;
+}) {
+  return (
+    <section className="gx-ab-hero">
+      <div className="gx-ab-hero-card">
+        <div className="gx-ab-hero-copy">
+          <p className="gx-eyebrow is-light">{eyebrow}</p>
+          <h1>{title}</h1>
+          <p className="gx-ab-lead">{lead}</p>
+          <div className="gx-ab-actions">{actions}</div>
+        </div>
+        {aside}
+      </div>
+    </section>
+  );
+}
+
+// The three consulting services as solid cards in a sand panel.
+export function ConsultingCards() {
+  return (
+    <div className="gx-cs">
+      {CONSULTING.map((c, i) => {
+        const Icon = [Compass, Users, Layers][i];
+        return (
+          <div key={c.tag} className="gx-cs-card">
+            <div className="gx-cs-top">
+              <span className="gx-cs-icon" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+              <span className="gx-cs-tag">
+                0{i + 1} / {c.tag}
+              </span>
+            </div>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+            <ul>
+              {c.points.map((pt) => (
+                <li key={pt}>
+                  <Check size={15} aria-hidden="true" />
+                  {pt}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// Four numbered steps on a navy band with a dotted timeline.
+export function StepsBand({ eyebrow, title, aside, steps }: { eyebrow: string; title: React.ReactNode; aside: string; steps: { title: string; text: string }[] }) {
+  return (
+    <section className="gx-ab-approach">
+      <div className="gx-ab-approach-card">
+        <div className="gx-head">
+          <div>
+            <p className="gx-eyebrow is-light">{eyebrow}</p>
+            <h2>{title}</h2>
+          </div>
+          <p className="gx-aside">{aside}</p>
+        </div>
+        <ol className="gx-ab-steps">
+          {steps.map((s, i) => (
+            <li key={s.title}>
+              <span className="gx-ab-step-dot" aria-hidden="true" />
+              <div className="gx-ab-step-card">
+                <b>0{i + 1}</b>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+// Plain cards with an icon, title and text (the about page's work cards, without a link).
+export function IconCards({ items }: { items: { icon: React.ComponentType<{ size?: number }>; title: string; text: string }[] }) {
+  return (
+    <div className="gx-ab-work-grid">
+      {items.map(({ icon: Icon, title, text }) => (
+        <div key={title} className="gx-ab-work-card is-static">
+          <span className="gx-ab-work-icon" aria-hidden="true">
+            <Icon size={20} />
+          </span>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
