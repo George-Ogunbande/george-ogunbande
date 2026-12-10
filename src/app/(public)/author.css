@@ -282,6 +282,9 @@
 .gx-splitbtn:hover .gx-split-label, .gx-splitbtn:hover .gx-split-icon { background: #0b161a; }
 .gx-bt-tabs { display: flex; flex-wrap: wrap; gap: 8px 32px; }
 .gx-bt-tabs button { padding: 0 0 2px; border: 0; border-bottom: 1.5px solid transparent; background: none; font: inherit; font-size: clamp(17px, 1.6vw, 22px); font-weight: 500; letter-spacing: -0.035em; color: #9aa5a3; cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+.gx-bt-tabs button { position: relative; }
+.gx-bt-tabs.is-auto button.is-active::after { content: ""; position: absolute; left: 0; bottom: -1.5px; height: 1.5px; width: 100%; background: var(--gx-gold); transform-origin: left; animation: gx-bt-bar var(--bt-ms) linear forwards; }
+@keyframes gx-bt-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .gx-bt-tabs button:hover { color: var(--gx-ink); }
 .gx-bt-tabs button.is-active { color: var(--gx-ink); border-bottom-color: var(--gx-ink); }
 .gx-bt-art { display: grid; place-items: center; min-height: 0; padding: 48px; border-radius: 20px; background: var(--gx-sand); overflow: hidden; }
