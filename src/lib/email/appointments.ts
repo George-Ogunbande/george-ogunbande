@@ -102,8 +102,8 @@ export async function emailAppointmentCancelled(a: AppointmentMail, by: "visitor
       kind: "appointment_staff",
       ref: a.id,
       subject: `[Call cancelled] ${a.title}: ${a.name}`,
-      html: `<p style="font-family:system-ui,sans-serif;font-size:15px"><b>${esc(a.name)}</b> (${esc(a.email)}) cancelled <b>${esc(a.title)}</b> on <b>${esc(when)}</b>. The slot is free again.${a.amountMinor > 0 ? ` <b>Refund due: ${esc(formatPrice(a.amountMinor, a.currency))}</b>. Refund it in Paystack, then mark it refunded under Admin, Consulting.` : ""}</p>`,
-      text: `${a.name} (${a.email}) cancelled ${a.title} on ${when}. The slot is free again.${a.amountMinor > 0 ? ` Refund due: ${formatPrice(a.amountMinor, a.currency)}. Refund it in Paystack, then mark it refunded under Admin, Consulting.` : ""}`,
+      html: `<p style="font-family:system-ui,sans-serif;font-size:15px"><b>${esc(a.name)}</b> (${esc(a.email)}) cancelled <b>${esc(a.title)}</b> on <b>${esc(when)}</b>. The slot is free again.${a.amountMinor > 0 ? ` <b>Refund due: ${esc(formatPrice(a.amountMinor, a.currency))}</b>. Refund it in Stripe, then mark it refunded under Admin, Consulting.` : ""}</p>`,
+      text: `${a.name} (${a.email}) cancelled ${a.title} on ${when}. The slot is free again.${a.amountMinor > 0 ? ` Refund due: ${formatPrice(a.amountMinor, a.currency)}. Refund it in Stripe, then mark it refunded under Admin, Consulting.` : ""}`,
     });
   }
 }
@@ -148,7 +148,7 @@ export async function emailLatePayment(a: AppointmentMail & { amountMinor: numbe
     kind: "appointment_staff",
     ref: a.id,
     subject: `[Refund needed] ${a.title}: ${a.name}`,
-    html: `<p style="font-family:system-ui,sans-serif;font-size:15px"><b>${esc(a.name)}</b> (${esc(a.email)}) paid <b>${esc(price)}</b> for a call, but the time had already been taken. <b>Refund it in Paystack</b>, then mark it refunded under Admin, Consulting.</p>`,
-    text: `${a.name} (${a.email}) paid ${price} for a call, but the time had already been taken. Refund it in Paystack, then mark it refunded under Admin, Consulting.`,
+    html: `<p style="font-family:system-ui,sans-serif;font-size:15px"><b>${esc(a.name)}</b> (${esc(a.email)}) paid <b>${esc(price)}</b> for a call, but the time had already been taken. <b>Refund it in Stripe</b>, then mark it refunded under Admin, Consulting.</p>`,
+    text: `${a.name} (${a.email}) paid ${price} for a call, but the time had already been taken. Refund it in Stripe, then mark it refunded under Admin, Consulting.`,
   });
 }

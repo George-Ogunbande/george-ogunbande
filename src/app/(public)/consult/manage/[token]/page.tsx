@@ -84,7 +84,7 @@ async function Booking({ params, searchParams }: Props) {
         <section className="et-card et-card-pad">
           <h2 style={{ margin: "0 0 6px" }}>Pay to confirm your time</h2>
           <p className="et-muted">
-            Your time is held for about {holdMinutes} {holdMinutes === 1 ? "minute" : "minutes"}. Pay {formatPrice(a.amount_minor, a.currency)} securely with Paystack to confirm it.
+            Your time is held for about {holdMinutes} {holdMinutes === 1 ? "minute" : "minutes"}. Pay {formatPrice(a.amount_minor, a.currency)} securely with Stripe to confirm it.
           </p>
           <ActionForm action={payForBooking} className="et-form">
             <input type="hidden" name="token" value={a.manage_token} />

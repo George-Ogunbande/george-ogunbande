@@ -35,7 +35,7 @@ export default async function BillingSettings() {
 
   return (
     <>
-      <SetRow title="Payment methods" sub="Cards saved from Paystack checkout for faster course purchases. We never store full card numbers.">
+      <SetRow title="Payment methods" sub="Card payments are handled by Stripe at checkout. We never see or store your card number.">
         <div className="et-set-box">
           {(cards ?? []).map((c) => (
             <div key={c.id} className="et-set-box-row">

@@ -54,7 +54,7 @@ function Breakdown({ title, rows, label, empty, mono, signups = true, format = (
                   <b style={mono ? { fontFamily: "var(--font-geist-mono)", fontWeight: 500, fontSize: 12.5 } : undefined}>{format(r.key)}</b>
                   <span style={{ display: "block", height: 3, marginTop: 6, borderRadius: 2, background: "var(--accent)", width: `${(r.visits / top) * 100}%` }} />
                 </td>
-                <td className="et-td-right">{r.visits.toLocaleString("en-NG")}</td>
+                <td className="et-td-right">{r.visits.toLocaleString("en-CA")}</td>
                 <td className="et-td-right">{pct(r.bounces, r.visits)}</td>
                 {signups && (
                   <td className="et-td-right">
@@ -96,8 +96,8 @@ export default async function Traffic({ searchParams }: { searchParams: Promise<
       <TrackingNav tab="traffic" range={range} sub={`Where visitors land and where they come from, ${range.phrase}. Sign-ups are credited to the first visit.`} />
 
       <div className="et-kpis">
-        <Kpi label="Visitors" value={t.visitors.toLocaleString("en-NG")} icon={Users} compare="unique browsers" />
-        <Kpi label="Visits" value={t.visits.toLocaleString("en-NG")} icon={LogIn} delta={change(t.visits, prev.visits)} compare={compare} />
+        <Kpi label="Visitors" value={t.visitors.toLocaleString("en-CA")} icon={Users} compare="unique browsers" />
+        <Kpi label="Visits" value={t.visits.toLocaleString("en-CA")} icon={LogIn} delta={change(t.visits, prev.visits)} compare={compare} />
         <Kpi label="Pages per visit" value={t.visits ? (t.pages / t.visits).toFixed(1) : "0"} icon={Eye} delta={prev.visits ? change(t.pages / Math.max(1, t.visits), prev.pages / prev.visits) : null} compare={compare} />
         <Kpi label="Bounce rate" value={pct(t.bounces, t.visits)} icon={MousePointerClick} delta={prev.visits && t.visits ? rate(t.bounces, t.visits) - rate(prev.bounces, prev.visits) : null} unit="pts" invert compare={compare} />
         <Kpi label="Sign-ups from visits" value={t.signups} icon={UserPlus} delta={change(t.signups, prev.signups)} compare={`${pct(t.signups, t.visitors)} of visitors`} />

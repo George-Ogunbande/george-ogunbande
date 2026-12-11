@@ -12,7 +12,7 @@ function niceMax(n: number) {
 
 export function BarChart({
   data,
-  format = (n) => n.toLocaleString("en-NG"),
+  format = (n) => n.toLocaleString("en-CA"),
   height = 180,
   ticks: wantedTicks = 4,
   integer = false,

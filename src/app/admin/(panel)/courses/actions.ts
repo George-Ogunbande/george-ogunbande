@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { canAccess } from "@/lib/roles";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deleteObject, keyFromUrl } from "@/lib/r2";
-import { nairaToMinor, slugify } from "@/lib/format";
+import { toMinor, slugify } from "@/lib/format";
 import { sanitizeRichText } from "@/lib/sanitize";
 import type { Database } from "@/lib/database.types";
 import type { FormState } from "@/lib/form-state";
@@ -78,7 +78,7 @@ export async function adminCreateCourse(_prev: FormState, fd: FormData): Promise
   if (title.length < 3) return { error: "Give the course a title of at least 3 characters." };
   if (!(await validInstructor(db, instructorId))) return { error: "Pick an instructor." };
   const level = str(fd, "level", 20) as Level;
-  const price = checkPrice(nairaToMinor(str(fd, "price", 20)));
+  const price = checkPrice(toMinor(str(fd, "price", 20)));
   if ("error" in price) return { error: price.error };
   const cover = ownCover(str(fd, "cover_url", 600));
   if ("error" in cover) return { error: cover.error };
@@ -120,7 +120,7 @@ export async function adminUpdateCourse(_prev: FormState, fd: FormData): Promise
   if (!slug) return { error: "Add a URL slug." };
   const instructorInput = str(fd, "instructor_id", 40);
   if (instructorInput && !(await validInstructor(db, instructorInput))) return { error: "Pick an instructor." };
-  const price = fd.has("price") ? checkPrice(nairaToMinor(str(fd, "price", 20))) : null;
+  const price = fd.has("price") ? checkPrice(toMinor(str(fd, "price", 20))) : null;
   if (price && "error" in price) return { error: price.error };
 
   const { data: before } = await db.from("courses").select("cover_url").eq("id", id).single();
@@ -423,7 +423,7 @@ export async function createCourseFull(input: NewCourseInput): Promise<Result> {
   const title = text(input.title, 140);
   if (title.length < 3) return { error: "Give the course a title of at least 3 characters." };
   if (!(await validInstructor(db, input.instructorId))) return { error: "Pick an instructor." };
-  const price = checkPrice(nairaToMinor(text(input.priceNaira, 20)));
+  const price = checkPrice(toMinor(text(input.priceNaira, 20)));
   if ("error" in price) return { error: price.error };
   const cover = ownCover(input.coverUrl);
   if ("error" in cover) return { error: cover.error };
@@ -499,9 +499,9 @@ export async function adminUpdatePricing(_prev: FormState, fd: FormData): Promis
   const id = str(fd, "id", 40);
   if (!isUuid(id)) return { error: "That course could not be found." };
   const free = str(fd, "mode", 10) === "free";
-  const checked = free ? { minor: 0 } : checkPrice(nairaToMinor(str(fd, "price", 20)));
+  const checked = free ? { minor: 0 } : checkPrice(toMinor(str(fd, "price", 20)));
   if ("error" in checked) return { error: checked.error };
-  if (!free && checked.minor === 0) return { error: "Paid courses need a price of at least ₦500." };
+  if (!free && checked.minor === 0) return { error: "Paid courses need a price of at least $5." };
   const price = checked.minor;
   const { error } = await db.from("courses").update({ price_minor: price }).eq("id", id);
   if (error) return { error: "Could not save the price." };
@@ -692,7 +692,7 @@ export async function updateCourseFull(courseId: string, input: EditCourseInput)
   if (!isUuid(courseId)) return { error: "That course no longer exists." };
   if (title.length < 3) return { error: "Give the course a title of at least 3 characters." };
   if (!(await validInstructor(db, input.instructorId))) return { error: "Pick an instructor." };
-  const price = checkPrice(nairaToMinor(text(input.priceNaira, 20)));
+  const price = checkPrice(toMinor(text(input.priceNaira, 20)));
   if ("error" in price) return { error: price.error };
   const { data: before } = await db.from("courses").select("cover_url, status, published_at").eq("id", courseId).maybeSingle();
   if (!before) return { error: "That course no longer exists." };

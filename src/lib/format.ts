@@ -1,8 +1,12 @@
 // Display helpers shared by the dashboards.
 
-export function formatPrice(minor: number, currency = "NGN") {
+// Prices are in Canadian dollars, stored in cents. Cents are shown only when there are some (29 or 29.99).
+const money = (minor: number, currency: string) =>
+  new Intl.NumberFormat("en-CA", { style: "currency", currency, minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100);
+
+export function formatPrice(minor: number, currency = "CAD") {
   if (minor === 0) return "Free";
-  return new Intl.NumberFormat("en-NG", { style: "currency", currency, maximumFractionDigits: 0 }).format(minor / 100);
+  return money(minor, currency);
 }
 
 export function formatDate(value: string | null) {
@@ -33,15 +37,15 @@ export function slugify(input: string) {
 }
 
 // Always a number, never "Free". For money totals and ledgers.
-export function formatMoney(minor: number, currency = "NGN") {
-  return new Intl.NumberFormat("en-NG", { style: "currency", currency, maximumFractionDigits: 0 }).format(minor / 100);
+export function formatMoney(minor: number, currency = "CAD") {
+  return money(minor, currency);
 }
 
 export function compactMoney(minor: number) {
   const n = minor / 100;
-  if (n >= 1_000_000) return `₦${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1)}m`;
-  if (n >= 1_000) return `₦${(n / 1_000).toFixed(n >= 10_000 ? 0 : 1)}k`;
-  return `₦${Math.round(n)}`;
+  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1)}m`;
+  if (n >= 1_000) return `$${(n / 1_000).toFixed(n >= 10_000 ? 0 : 1)}k`;
+  return `$${Math.round(n)}`;
 }
 
 export function formatDateTime(value: string | null) {
@@ -49,8 +53,8 @@ export function formatDateTime(value: string | null) {
   return new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-// Naira input ("15,000") to kobo.
-export function nairaToMinor(input: string) {
+// Dollar input ("1,500" or "29.99") to cents.
+export function toMinor(input: string) {
   const n = Number(input.replace(/[^\d.]/g, "") || 0);
   return Number.isFinite(n) ? Math.round(n * 100) : 0;
 }

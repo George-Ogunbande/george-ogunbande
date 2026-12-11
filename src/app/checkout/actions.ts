@@ -2,10 +2,10 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { sessionUser } from "@/lib/supabase/session";
-import { completeFreeOrder, createOrder, itemLabel, paystackCheckoutUrl, priceItems, type Billing, type CartRef, type PricedItem, type Shipping } from "@/lib/data/checkout";
+import { completeFreeOrder, createOrder, itemLabel, checkoutUrl, priceItems, type Billing, type CartRef, type PricedItem, type Shipping } from "@/lib/data/checkout";
 import { shippingFee } from "@/lib/data/books";
 import { accountIdByEmail, isEmail } from "@/lib/data/guest";
-import { paystackReady } from "@/lib/paystack";
+import { paymentsReady } from "@/lib/payments";
 import { evaluateCoupon } from "@/lib/data/coupons";
 
 // Cart page and checkout summary: current prices and whether each item can still be bought by this visitor.
@@ -40,7 +40,7 @@ export async function previewCoupon(code: string, refs: CartRef[], typedEmail: s
 export type PlaceOrderState = { error?: string; drop?: string[]; couponError?: boolean } | null;
 const str = (fd: FormData, key: string, max: number) => String(fd.get(key) ?? "").trim().slice(0, max);
 
-// "Pay now" on the checkout page: checks the items and billing details, records the order and opens Paystack.
+// "Pay now" on the checkout page: checks the items and billing details, records the order and opens Stripe.
 // Guests get an account after payment; signed-in buyers pay with their account email.
 export async function placeOrder(_prev: PlaceOrderState, fd: FormData): Promise<PlaceOrderState> {
   let refs: CartRef[] = [];
@@ -97,9 +97,9 @@ export async function placeOrder(_prev: PlaceOrderState, fd: FormData): Promise<
     coupon = { id: res.coupon.id, discounts: res.discounts };
   }
 
-  // If a coupon covers everything, Paystack isn't needed.
+  // If a coupon covers everything, Stripe isn't needed.
   const total = items.reduce((n, i) => n + i.priceMinor, 0) - (coupon?.discounts.reduce((n, d) => n + d, 0) ?? 0) + (shipping?.feeMinor ?? 0);
-  if (total > 0 && !paystackReady()) return { error: "Payments aren't available right now. Please try again later." };
+  if (total > 0 && !paymentsReady()) return { error: "Payments aren't available right now. Please try again later." };
   const order = await createOrder(viewer?.id ?? null, billing, items, { coupon, shipping });
   if (!order) return { error: "We couldn't start your order. Please try again." };
   if (order.total_minor === 0) {
@@ -107,7 +107,7 @@ export async function placeOrder(_prev: PlaceOrderState, fd: FormData): Promise<
     if (!done.ok || !done.destination) return { error: "We couldn't complete your order. Please try again." };
     redirect(done.destination);
   }
-  const url = await paystackCheckoutUrl(order, billing, items.map(itemLabel));
+  const url = await checkoutUrl(order, billing, items.map(itemLabel));
   if (!url) return { error: "We couldn't reach the payment provider. Please try again." };
   redirect(url);
 }

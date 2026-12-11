@@ -23,6 +23,7 @@ const WORK_WITH_ME: NavLink[] = [
 // Insights (/blog) stays out of the menus until it has posts.
 const NAV: NavItem[] = [
   { href: "/courses", label: "Free courses" },
+  { href: "/scorecard", label: "Scorecard" },
   { href: "/books", label: "Books" },
   { label: "Work with me", children: WORK_WITH_ME },
   { href: "/about", label: "About" },

@@ -20,9 +20,9 @@ export function RateForm({ countries }: { countries: string[] }) {
         </select>
       </div>
       <div className="et-field">
-        <label htmlFor="rate-fee">Delivery fee per order (₦)</label>
+        <label htmlFor="rate-fee">Delivery fee per order (CAD)</label>
         <div className="et-cp-affix">
-          <span>₦</span>
+          <span>$</span>
           <input id="rate-fee" name="fee" inputMode="decimal" placeholder="3000" required />
         </div>
       </div>

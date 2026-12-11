@@ -8,11 +8,11 @@ import { recordRedemption } from "./coupons";
 import { rewardReferrer } from "./referrals";
 import { emailGuestAccess, emailOrderReceipt } from "@/lib/email/notify";
 import { accountForGuest, maskEmail } from "./guest";
-import { initializeTransaction, type VerifiedTransaction } from "@/lib/paystack";
+import { createCheckout, type VerifiedTransaction } from "@/lib/payments";
 import { siteUrl } from "@/lib/email/site";
 
-// Cart checkout. The buyer's courses and books become one order with one Paystack payment; each item is also a row
-// in payments. A printed book adds a delivery fee and a delivery address to the order. Nothing is granted until Paystack itself confirms the charge (callback or
+// Cart checkout. The buyer's courses and books become one order with one Stripe payment; each item is also a row
+// in payments. A printed book adds a delivery fee and a delivery address to the order. Nothing is granted until Stripe itself confirms the charge (callback or
 // webhook, whichever comes first) and the amount and currency match the order.
 
 // "ebook" and "print" are the two editions of a book; for both, `id` is the book's id.
@@ -68,7 +68,7 @@ export async function priceItems(refs: CartRef[], ownerId: string | null): Promi
   return clean.map((r): PricedItem => {
     if (r.type === "course") {
       const c = (courses ?? []).find((x) => x.id === r.id);
-      if (!c) return { type: r.type, id: r.id, slug: "", title: "This course is no longer available", kind: "course", qty: 1, unitMinor: 0, priceMinor: 0, currency: "NGN", coverUrl: null, href: "/courses", problem: "unavailable" };
+      if (!c) return { type: r.type, id: r.id, slug: "", title: "This course is no longer available", kind: "course", qty: 1, unitMinor: 0, priceMinor: 0, currency: "CAD", coverUrl: null, href: "/courses", problem: "unavailable" };
       return {
         type: r.type,
         id: r.id,
@@ -85,7 +85,7 @@ export async function priceItems(refs: CartRef[], ownerId: string | null): Promi
       };
     }
     const b = (books ?? []).find((x) => x.id === r.id);
-    if (!b) return { type: r.type, id: r.id, slug: "", title: "This book is no longer available", kind: r.type, qty: 1, unitMinor: 0, priceMinor: 0, currency: "NGN", coverUrl: null, href: "/books", problem: "unavailable" };
+    if (!b) return { type: r.type, id: r.id, slug: "", title: "This book is no longer available", kind: r.type, qty: 1, unitMinor: 0, priceMinor: 0, currency: "CAD", coverUrl: null, href: "/books", problem: "unavailable" };
     const print = r.type === "print";
     const qty = print ? Math.min(MAX_COPIES, Math.max(1, Math.floor(Number(r.qty) || 1))) : 1;
     const unit = print ? b.print_price_minor : b.digital_price_minor;
@@ -138,7 +138,7 @@ export async function createOrder(
       country: billing.country || null,
       state: billing.state || null,
       total_minor: total,
-      currency: items[0]?.currency ?? "NGN",
+      currency: items[0]?.currency ?? "CAD",
       coupon_id: coupon && discountMinor > 0 ? coupon.id : null,
       discount_minor: discountMinor,
       ...(shipping
@@ -159,7 +159,7 @@ export async function createOrder(
       amount_minor: item.priceMinor,
       discount_minor: discounts[i],
       currency: item.currency,
-      provider: "paystack",
+      provider: "stripe",
       reference: `${reference}-${i + 1}`,
       status: "pending" as const,
     })),
@@ -171,7 +171,7 @@ export async function createOrder(
   return order;
 }
 
-// Marks a verified Paystack charge as paid and grants every item. Safe to call more than once: only the call that
+// Marks a verified Stripe charge as paid and grants every item. Safe to call more than once: only the call that
 // flips the order from pending (or failed) to success does anything.
 // Where a buyer lands once paid: signed-in buyers stay inside their account, guests get the page that points them to their email.
 const doneUrl = (order: OrderRow) => (order.user_id ? `/library/checkout/complete?order=${order.reference}` : `/checkout/complete?order=${order.reference}&email=${encodeURIComponent(maskEmail(order.email))}`);
@@ -184,7 +184,7 @@ export async function fulfillOrder(tx: VerifiedTransaction): Promise<{ ok: boole
     .eq("reference", tx.reference)
     .maybeSingle();
   if (!order) return { ok: false, reason: "unknown reference" };
-  // Guests aren't signed in when they come back from Paystack, so the page tells them which inbox to check.
+  // Guests aren't signed in when they come back from Stripe, so the page tells them which inbox to check.
   const destination = doneUrl(order);
   if (order.status === "success") return { ok: true, destination };
   if (tx.status !== "success") {
@@ -207,7 +207,7 @@ export async function fulfillOrder(tx: VerifiedTransaction): Promise<{ ok: boole
 const ORDER_COLUMNS = "id, reference, user_id, email, first_name, last_name, total_minor, currency, status, coupon_id, discount_minor";
 type OrderRow = { id: string; reference: string; user_id: string | null; email: string; first_name: string; last_name: string; status: string; total_minor: number; currency: string; coupon_id: string | null; discount_minor: number };
 
-// Orders with nothing left to charge (a coupon covers it all): nothing goes to Paystack, the order
+// Orders with nothing left to charge (a coupon covers it all): nothing goes to Stripe, the order
 // completes straight away. Guests can get here with a 100% coupon; their account is made in completeOrder.
 export async function completeFreeOrder(orderId: string) {
   const db = createAdminClient();
@@ -231,7 +231,7 @@ async function completeOrder(order: OrderRow, paidAt: string, destination: strin
     .from("orders")
     .update({ status: "success", paid_at: paidAt })
     .eq("id", order.id)
-    // A retry on Paystack's page can succeed after an earlier attempt was recorded as failed.
+    // A retry on Stripe's page can succeed after an earlier attempt was recorded as failed.
     .in("status", ["pending", "failed"])
     .select("id")
     .maybeSingle();
@@ -282,25 +282,18 @@ async function completeOrder(order: OrderRow, paidAt: string, destination: strin
   return { ok: true, destination };
 }
 
-// Opens Paystack's checkout for an order. Cancelling there brings the buyer back through /checkout/cancelled,
-// which sends the first reminder straight away.
-export async function paystackCheckoutUrl(order: { id: string; reference: string; total_minor: number; currency: string }, billing: Billing, titles: string[]) {
+// Opens Stripe Checkout for an order. Cancelling there brings the buyer back through /checkout/cancelled, which
+// sends the first reminder straight away.
+export async function checkoutUrl(order: { id: string; reference: string; total_minor: number; currency: string }, billing: Billing, titles: string[]) {
   const site = siteUrl();
-  const init = await initializeTransaction({
+  return createCheckout({
     email: billing.email,
     amountMinor: order.total_minor,
     currency: order.currency,
     reference: order.reference,
-    callbackUrl: `${site}/api/paystack/callback`,
-    metadata: {
-      order_id: order.id,
-      cancel_action: `${site}/checkout/cancelled?order=${order.reference}`,
-      custom_fields: [
-        { display_name: "Name", variable_name: "name", value: `${billing.firstName} ${billing.lastName}`.trim() },
-        { display_name: "Phone", variable_name: "phone", value: billing.phone },
-        { display_name: "Items", variable_name: "items", value: titles.join(", ").slice(0, 250) },
-      ],
-    },
+    returnPath: "/api/payments/callback",
+    cancelUrl: `${site}/checkout/cancelled?order=${order.reference}`,
+    description: titles.join(", ") || `Order ${order.reference}`,
+    metadata: { order_id: order.id, name: `${billing.firstName} ${billing.lastName}`.trim().slice(0, 200), phone: (billing.phone ?? "").slice(0, 40) },
   });
-  return init.status && init.data ? init.data.authorization_url : null;
 }

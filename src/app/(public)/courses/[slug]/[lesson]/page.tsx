@@ -7,7 +7,8 @@ import { ArrowLeft, Download, Lock } from "lucide-react";
 import { ACADEMY_COURSES, PRICES, getCourse, isLive, lessonPath, money, type Course } from "@/lib/academy/catalog";
 import { getAccess, getProgress, getViewer } from "@/lib/academy/server";
 import { VideoEmbed } from "@/components/academy/VideoEmbed";
-import { ColdLeadCalc, FeedbackForm, LessonPicker, MarkDone, TaskCheck } from "../../AcademyClient";
+import { ColdLeadCalc, FeedbackForm, LessonPicker, MarkDone, OneLiner, TaskCheck } from "../../AcademyClient";
+import { AcademyFooter } from "../../AcademyBits";
 import "../../academy.css";
 
 type Props = { params: Promise<{ slug: string; lesson: string }> };
@@ -52,6 +53,7 @@ export default async function LessonPage({ params }: Props) {
       <Suspense fallback={<Player {...f} done={new Set()} pro={false} signedIn={null} />}>
         <PlayerForViewer {...f} />
       </Suspense>
+      <AcademyFooter />
     </div>
   );
 }
@@ -167,6 +169,7 @@ function Player({ c, n, lesson, done, pro, signedIn }: { c: Course; n: number; l
             )}
 
             {lesson.tool === "cold-lead" && <ColdLeadCalc />}
+            {lesson.tool === "one-liner" && <OneLiner />}
 
             {pro ? (
               <>

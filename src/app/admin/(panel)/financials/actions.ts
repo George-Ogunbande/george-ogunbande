@@ -2,7 +2,7 @@
 import { refresh } from "next/cache";
 import { renewAccess } from "@/lib/data/access";
 import { audit, requireAdmin } from "@/lib/admin";
-import { nairaToMinor } from "@/lib/format";
+import { toMinor } from "@/lib/format";
 import { isUuid, MAX_PRICE_MINOR } from "@/lib/validate";
 import type { FormState } from "@/lib/form-state";
 
@@ -21,8 +21,8 @@ export async function recordPayment(_prev: FormState, fd: FormData): Promise<For
 
   const { data: course } = await db.from("courses").select("id, title, instructor_id, price_minor, currency").eq("id", courseId).maybeSingle();
   if (!course) return { error: "Course not found." };
-  const amount = str(fd, "amount") ? nairaToMinor(str(fd, "amount")) : course.price_minor;
-  if (!(amount > 0) || amount > MAX_PRICE_MINOR) return { error: "Enter an amount above zero, up to ₦5,000,000." };
+  const amount = str(fd, "amount") ? toMinor(str(fd, "amount")) : course.price_minor;
+  if (!(amount > 0) || amount > MAX_PRICE_MINOR) return { error: "Enter an amount above zero, up to $50,000." };
 
   const reference = str(fd, "reference", 60).replace(/[^A-Za-z0-9_-]/g, "") || `MAN-${Date.now().toString(36).toUpperCase()}`;
   const { error } = await db.from("payments").insert({

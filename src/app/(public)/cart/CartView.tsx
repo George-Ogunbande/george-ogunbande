@@ -115,7 +115,7 @@ export function CartView() {
           Continue shopping
         </Link>
         <p className="et-guest-alt">
-          <Lock size={12} /> Secure payment by Paystack
+          <Lock size={12} /> Secure payment by Stripe
         </p>
       </aside>
     </div>

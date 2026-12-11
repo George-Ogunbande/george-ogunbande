@@ -2,7 +2,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// Accounts for people who bought without signing in. The payment carries their name and email until Paystack
+// Accounts for people who bought without signing in. The payment carries their name and email until Stripe
 // confirms it; then they get an account (or the one they already have) and an email with a temporary password.
 
 // No look-alike characters (0/O, 1/l/I), so it's easy to type from an email.
@@ -21,7 +21,7 @@ export async function accountIdByEmail(email: string): Promise<string | null> {
 export type GuestAccount = { userId: string; created: boolean; password: string | null };
 
 // Finds or creates the buyer's account. New accounts are confirmed straight away (paying proves the email works
-// well enough, and Paystack sends a receipt there) and must choose their own password at first sign-in.
+// well enough, and Stripe sends a receipt there) and must choose their own password at first sign-in.
 export async function accountForGuest(email: string, name: string): Promise<GuestAccount | null> {
   const existing = await accountIdByEmail(email);
   if (existing) return { userId: existing, created: false, password: null };

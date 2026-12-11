@@ -7,7 +7,7 @@ import { sessionUser } from "@/lib/supabase/session";
 import { emailAppointmentBooked, emailAppointmentCancelled } from "@/lib/email/appointments";
 import { APPOINTMENT_COLUMNS, HOLD_MINUTES, TOKEN, cancelConfirmed, getAppointmentByToken, mailFor, releaseExpiredHolds } from "@/lib/data/appointments";
 import { paymentUrlFor } from "@/lib/data/appointment-payments";
-import { paystackReady } from "@/lib/paystack";
+import { paymentsReady } from "@/lib/payments";
 import { getSchedulingSettings, getSessionType, slotsFor } from "@/lib/data/scheduling";
 import { dateKey, isTimeZone, localDate } from "@/lib/scheduling";
 import { isUuid, text } from "@/lib/validate";
@@ -48,7 +48,7 @@ export async function bookAppointment(_prev: FormState, fd: FormData): Promise<F
   const type = await getSessionType(typeId);
   if (!type?.active) return { error: "That session isn't available any more." };
   const paid = type.price_minor > 0;
-  if (paid && !paystackReady()) return { error: "Online payment isn't available right now. Please try again later." };
+  if (paid && !paymentsReady()) return { error: "Online payment isn't available right now. Please try again later." };
 
   const db = createAdminClient();
   // Holds that ran out stop blocking their time, here and in the database.
@@ -113,7 +113,7 @@ export async function bookAppointment(_prev: FormState, fd: FormData): Promise<F
   redirect(`/consult/manage/${data.manage_token}?new=1`);
 }
 
-// Back to Paystack for a booking that is still waiting for payment, from its private link.
+// Back to Stripe for a booking that is still waiting for payment, from its private link.
 export async function payForBooking(_prev: FormState, fd: FormData): Promise<FormState> {
   const token = text(fd.get("token"), 128);
   if (!TOKEN.test(token)) return { error: "That booking could not be found." };

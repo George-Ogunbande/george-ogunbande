@@ -10,7 +10,7 @@ import { confirmReturn, getAccess, getProgress, getViewer } from "@/lib/academy/
 import { VideoEmbed } from "@/components/academy/VideoEmbed";
 import { WaitlistForm } from "../../WaitlistForm";
 import { PurchaseTracker, ResumeCheckout } from "../AcademyClient";
-import { WorkshopBand } from "../AcademyBits";
+import { AcademyFooter, WorkshopBand } from "../AcademyBits";
 import "../academy.css";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ paid?: string; session_id?: string; buy?: string; interval?: string; checkout?: string }> };
@@ -168,6 +168,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
       </section>
 
       <WorkshopBand />
+      <AcademyFooter />
     </div>
   );
 }

@@ -99,7 +99,7 @@ export function CourseWizard({
   function check(s: number) {
     if (s === 0 && title.trim().length < 3) return "Give the course a title of at least 3 characters.";
     if (s === 0 && !instructorId) return "Pick an instructor.";
-    if (s === 2 && paid && !(priceNum >= 500)) return "Paid courses need a price of at least ₦500.";
+    if (s === 2 && paid && !(priceNum >= 5)) return "Paid courses need a price of at least $5.";
     return "";
   }
 
@@ -510,14 +510,14 @@ export function CourseWizard({
               </button>
               <button type="button" className={paid ? "is-on" : ""} onClick={() => setPaid(true)}>
                 <b>Paid</b>
-                <small>Learners pay once through Paystack. You choose how long they keep it below.</small>
+                <small>Learners pay once through Stripe. You choose how long they keep it below.</small>
               </button>
             </div>
             {paid && (
               <div className="et-field" style={{ maxWidth: 320 }}>
-                <label htmlFor="w-price">Price (₦)</label>
+                <label htmlFor="w-price">Price (CAD)</label>
                 <input id="w-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. 15000" autoFocus />
-                <small>Minimum ₦500.</small>
+                <small>Minimum $5.</small>
               </div>
             )}
             <div className="et-field et-wiz-access">
@@ -593,7 +593,7 @@ export function CourseWizard({
                 <dd style={{ textTransform: "capitalize" }}>{level}</dd>
                 <dt>Price</dt>
                 <dd>
-                  {paid ? `₦${priceNum.toLocaleString()}` : "Free"}
+                  {paid ? `$${priceNum.toLocaleString()}` : "Free"}
                 </dd>
                 <dt>Access</dt>
                 <dd>{accessLabel(accessDays)}</dd>

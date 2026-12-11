@@ -164,12 +164,12 @@ export const TEMPLATES: TemplateDef[] = [
     key: "receipt",
     label: "Payment receipt",
     group: "app",
-    when: "A Paystack payment for a course or product goes through",
+    when: "A Stripe payment for a course or product goes through",
     subject: "Receipt: {{item}}",
     placeholders: [
       name,
       P("item", "What they bought", "Startup Pitch Deck Template"),
-      P("amount", "Amount paid", "₦12,000"),
+      P("amount", "Amount paid", "$150"),
       P("reference", "Payment reference", "ET8F3K2M9QZ1"),
       P("date", "Payment date", "19 October 2026"),
       P("item_url", "Link to open it", `${SITE()}/library`),
@@ -194,7 +194,7 @@ export const TEMPLATES: TemplateDef[] = [
     placeholders: [
       name,
       P("items", "Items in the cart", "Introduction To Web-Design, Startup Pitch Deck Template"),
-      P("total", "Order total", "₦15,100"),
+      P("total", "Order total", "$39.98"),
       P("reminder", "Which reminder this is (1 to 4)", "1"),
       P("resume_url", "Link back to payment", `${SITE()}/checkout/resume`),
     ],

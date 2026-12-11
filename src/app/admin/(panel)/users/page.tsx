@@ -8,7 +8,7 @@ export const metadata = { title: "Users" };
 
 const PAGE = 25;
 
-// A cursor is the last row of the page before: "<spent in kobo>.<user id>". Anything else starts from the top.
+// A cursor is the last row of the page before: "<spent in cents>.<user id>". Anything else starts from the top.
 const CURSOR = /^(\d{1,18})\.([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; segment?: string; after?: string; deleted?: string }> }) {

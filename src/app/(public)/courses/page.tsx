@@ -8,7 +8,7 @@ import { confirmReturn, getAccess, getAllProgress, getViewer } from "@/lib/acade
 import { VideoEmbed } from "@/components/academy/VideoEmbed";
 import { WaitlistForm } from "../WaitlistForm";
 import { AllAccessCard, PurchaseTracker, ResumeCheckout } from "./AcademyClient";
-import { WorkshopBand } from "./AcademyBits";
+import { AcademyFooter, WorkshopBand } from "./AcademyBits";
 import "./academy.css";
 
 export const metadata: Metadata = {
@@ -51,8 +51,8 @@ export default function CoursesPage({ searchParams }: { searchParams: Search }) 
                 See the courses
               </a>
             )}
-            <Link href="/client-engine" className="ga-btn is-ghost">
-              Join the free workshop
+            <Link href="/scorecard" className="ga-btn is-ghost">
+              Take the 3-minute scorecard
             </Link>
           </div>
           <p className="ga-small">No card needed to start · Your progress is saved</p>
@@ -164,6 +164,7 @@ export default function CoursesPage({ searchParams }: { searchParams: Search }) 
       </section>
 
       <WorkshopBand />
+      <AcademyFooter />
     </div>
   );
 }

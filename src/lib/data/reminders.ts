@@ -1,11 +1,11 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailCheckoutReminder } from "@/lib/email/notify";
-import { verifyTransaction } from "@/lib/paystack";
+import { verifyTransaction } from "@/lib/payments";
 import { fulfillOrder } from "./checkout";
 
 // Abandoned-checkout reminders: up to 4 emails over 2 days for an order that was started but not paid.
-// The first goes straight away when Paystack reports a failed or cancelled payment, otherwise 30 minutes after the
+// The first goes straight away when Stripe reports a failed or cancelled payment, otherwise 30 minutes after the
 // order was started; the rest go roughly 6, 24 and 47 hours after it was started.
 const DUE_AFTER_MIN = [30, 6 * 60, 24 * 60, 47 * 60];
 export const MAX_REMINDERS = DUE_AFTER_MIN.length;
@@ -14,7 +14,7 @@ const WINDOW_HOURS = 50;
 type PendingOrder = { id: string; reference: string; email: string; created_at: string; reminders_sent: number };
 
 // Claims reminder `n + 1` for an order (so two runs can't both send it), then sends it. Before emailing, asks
-// Paystack about the order: if it was actually paid and the webhook was missed, this fulfils it instead.
+// Stripe about the order: if it was actually paid and the webhook was missed, this fulfils it instead.
 async function remind(order: PendingOrder) {
   const db = createAdminClient();
   const verified = await verifyTransaction(order.reference);

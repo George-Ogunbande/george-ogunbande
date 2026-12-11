@@ -34,7 +34,7 @@ export async function updateAppointment(_prev: FormState, fd: FormData): Promise
   return { ok: "Saved." };
 }
 
-// After refunding a paid call in Paystack, mark it here so it stops showing as "refund due".
+// After refunding a paid call in Stripe, mark it here so it stops showing as "refund due".
 export async function markRefunded(fd: FormData) {
   const { admin, db } = await requireAdmin("bookings");
   const id = text(fd.get("id"), 40);

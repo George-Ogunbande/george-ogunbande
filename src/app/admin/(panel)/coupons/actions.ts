@@ -3,7 +3,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { audit, requireAdmin } from "@/lib/admin";
 import { normalizeCode } from "@/lib/data/coupons";
-import { nairaToMinor } from "@/lib/format";
+import { toMinor } from "@/lib/format";
 import type { FormState } from "@/lib/form-state";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,16 +26,16 @@ export async function saveCoupon(_prev: FormState, fd: FormData): Promise<FormSt
   const emails = forSome ? [...new Set(str(fd, "emails", 20000).toLowerCase().split(/[\s,;]+/).filter(Boolean))] : [];
   const courseIds = appliesTo === "selected" ? ids(fd, "course_ids") : [];
   const productIds = appliesTo === "selected" ? ids(fd, "product_ids") : [];
-  const value = kind === "percent" ? Number(str(fd, "value", 10)) : nairaToMinor(str(fd, "value", 20));
+  const value = kind === "percent" ? Number(str(fd, "value", 10)) : toMinor(str(fd, "value", 20));
   const maxUses = whole(str(fd, "max_uses", 10));
   const perPerson = whole(str(fd, "per_person", 10));
-  const minOrder = str(fd, "min_order", 20) ? nairaToMinor(str(fd, "min_order", 20)) : 0;
+  const minOrder = str(fd, "min_order", 20) ? toMinor(str(fd, "min_order", 20)) : 0;
   const startsAt = when(str(fd, "starts_at", 20));
   const endsAt = when(str(fd, "ends_at", 20));
 
   if (!/^[A-Z0-9_-]{3,32}$/.test(code)) return { error: "Codes are 3 to 32 letters, numbers, dashes or underscores." };
   if (kind === "percent" && !(Number.isInteger(value) && value >= 1 && value <= 100)) return { error: "A percent discount is a whole number from 1 to 100." };
-  if (kind === "fixed" && !(value > 0 && value <= 500_000_000)) return { error: "Enter the amount to take off, in naira." };
+  if (kind === "fixed" && !(value > 0 && value <= 5_000_000)) return { error: "Enter the amount to take off, in Canadian dollars." };
   if (appliesTo === "selected" && !courseIds.length && !productIds.length) return { error: "Pick at least one course, or choose another option under Applies to." };
   if (forSome && !emails.length) return { error: "Add the email of at least one person, or set it to Anyone." };
   const bad = emails.find((e) => !EMAIL.test(e));

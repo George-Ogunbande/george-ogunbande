@@ -37,7 +37,7 @@ export default async function Payments({ searchParams }: { searchParams: Promise
         <ArrowLeft size={14} />
         Financials
       </Link>
-      <PageHead title="Payments" sub="Every course and book purchase. Paystack payments land here automatically. Marking a payment refunded only updates these records: send the money back from your Paystack dashboard." />
+      <PageHead title="Payments" sub="Every course and book purchase. Stripe payments land here automatically. Marking a payment refunded only updates these records: send the money back from your Stripe dashboard." />
 
       <div className="et-grid-main et-grid-360">
         <section className="et-card">
@@ -143,7 +143,7 @@ export default async function Payments({ searchParams }: { searchParams: Promise
               </div>
               <div className="et-form-grid">
                 <div className="et-field">
-                  <label htmlFor="amount">Amount (₦)</label>
+                  <label htmlFor="amount">Amount (CAD)</label>
                   <input id="amount" name="amount" inputMode="decimal" placeholder="Course price" />
                 </div>
                 <div className="et-field">

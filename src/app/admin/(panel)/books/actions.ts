@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { audit, requireAdmin } from "@/lib/admin";
 import { emailBookShipped } from "@/lib/email/notify";
-import { nairaToMinor, slugify } from "@/lib/format";
+import { toMinor, slugify } from "@/lib/format";
 import type { FormState } from "@/lib/form-state";
 import { MAX_PRICE_MINOR } from "@/lib/validate";
 import { deleteObject, keyFromUrl } from "@/lib/r2";
@@ -20,8 +20,8 @@ export async function saveBook(_prev: FormState, fd: FormData): Promise<FormStat
   const slug = slugify(str(fd, "slug", 80) || title);
   const digital = fd.get("digital_enabled") === "on";
   const print = fd.get("print_enabled") === "on";
-  const digitalPrice = nairaToMinor(str(fd, "digital_price", 20));
-  const printPrice = nairaToMinor(str(fd, "print_price", 20));
+  const digitalPrice = toMinor(str(fd, "digital_price", 20));
+  const printPrice = toMinor(str(fd, "print_price", 20));
   const stockText = str(fd, "stock", 10);
   const pagesText = str(fd, "pages", 10);
   const stock = stockText === "" ? null : Number(stockText);
@@ -48,8 +48,8 @@ export async function saveBook(_prev: FormState, fd: FormData): Promise<FormStat
   const file = newKey ? { file_key: newKey, file_name: str(fd, "file_name", 200) || null, file_size: Math.min(Math.max(Math.floor(Number(str(fd, "file_size", 20))) || 0, 0), 300 * 1024 * 1024) || null } : (kept ?? { file_key: null, file_name: null, file_size: null });
 
   if (digital && !file.file_key) return { error: "Upload the e-book file (PDF or EPUB), or switch the e-book off." };
-  if (digital && !(digitalPrice > 0)) return { error: "Enter the e-book price in naira." };
-  if (print && !(printPrice > 0)) return { error: "Enter the printed copy price in naira." };
+  if (digital && !(digitalPrice > 0)) return { error: "Enter the e-book price in Canadian dollars." };
+  if (print && !(printPrice > 0)) return { error: "Enter the printed copy price in Canadian dollars." };
 
   const row = {
     title,
@@ -123,10 +123,10 @@ export async function saveShippingRate(_prev: FormState, fd: FormData): Promise<
   const country = str(fd, "country", 60);
   const feeText = str(fd, "fee", 20);
   if (!country) return { error: "Choose a country." };
-  if (feeText === "") return { error: "Enter the delivery fee in naira. Use 0 for free delivery." };
+  if (feeText === "") return { error: "Enter the delivery fee in Canadian dollars. Use 0 for free delivery." };
   // Free delivery is 0; anything else has to be a sensible amount (up to the same ceiling as prices).
-  const fee = nairaToMinor(feeText);
-  if (!Number.isFinite(fee) || fee < 0 || fee > MAX_PRICE_MINOR) return { error: "Enter a delivery fee of 0 or more, up to ₦5,000,000." };
+  const fee = toMinor(feeText);
+  if (!Number.isFinite(fee) || fee < 0 || fee > MAX_PRICE_MINOR) return { error: "Enter a delivery fee of 0 or more, up to $50,000." };
   const { error } = await db.from("shipping_rates").upsert({ country, fee_minor: fee }, { onConflict: "country" });
   if (error) return { error: "Couldn't save the fee." };
   await audit(admin.id, "shipping_rate.save", undefined, { country });

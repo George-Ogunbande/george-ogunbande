@@ -16,7 +16,7 @@ export type UserRow = {
   avatar: string | null;
   roles: AppRole[];
   status: string;
-  // What this person has bought. Money is in kobo; "calls" is consulting requests sent with their email.
+  // What this person has bought. Money is in cents; "calls" is consulting requests sent with their email.
   spent: number;
   orders: number;
   books: number;

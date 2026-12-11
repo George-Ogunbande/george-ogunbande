@@ -213,3 +213,24 @@ export function LessonPicker({ options, current }: { options: { href: string; la
     </div>
   );
 }
+
+// "Nobody Gets What I Do", lesson 4: I help [who] get [result] without [pain].
+export function OneLiner() {
+  const [who, setWho] = useState("");
+  const [result, setResult] = useState("");
+  const [pain, setPain] = useState("");
+  const line = `I help ${who.trim() || "[who]"} ${result.trim() || "[get what result]"}${pain.trim() ? ` without ${pain.trim()}` : " without [the pain]"}.`;
+  return (
+    <div className="ga-calc">
+      <b>Your one sentence</b>
+      <div className="ga-calc-row">
+        <input aria-label="Who you help" placeholder="Who, e.g. busy mums" value={who} onChange={(e) => setWho(e.target.value.slice(0, 80))} style={{ width: 200 }} />
+        <input aria-label="The result they get" placeholder="Result, e.g. get salon-fresh hair" value={result} onChange={(e) => setResult(e.target.value.slice(0, 100))} style={{ width: 240 }} />
+        <input aria-label="The pain they avoid" placeholder="Without, e.g. a two-hour wait" value={pain} onChange={(e) => setPain(e.target.value.slice(0, 100))} style={{ width: 220 }} />
+      </div>
+      <output aria-live="polite" style={{ fontSize: 20, lineHeight: 1.4 }}>
+        {line}
+      </output>
+    </div>
+  );
+}

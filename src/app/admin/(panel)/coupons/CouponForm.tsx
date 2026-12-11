@@ -33,7 +33,7 @@ const APPLIES = [
 
 // Lagos time for datetime-local inputs.
 const local = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 60 * 60 * 1000).toISOString().slice(0, 16) : "");
-const naira = (minor: number) => (minor ? String(minor / 100) : "");
+const dollars = (minor: number) => (minor ? String(minor / 100) : "");
 
 function randomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -56,7 +56,7 @@ export function CouponForm({ coupon, items }: { coupon: CouponFormValue | null; 
     return items.filter((i) => !q || i.title.toLowerCase().includes(q));
   }, [items, find]);
   const people = emails.split(/[\s,;]+/).filter(Boolean).length;
-  const offLabel = value ? (kind === "percent" ? `${value}% off` : `₦${Number(value).toLocaleString()} off`) : kind === "percent" ? "__% off" : "₦__ off";
+  const offLabel = value ? (kind === "percent" ? `${value}% off` : `$${Number(value).toLocaleString()} off`) : kind === "percent" ? "__% off" : "$__ off";
   const scopeLabel = applies === "all" ? "everything" : applies === "courses" ? "all courses" : applies === "products" ? "all products" : `${picked.size} chosen ${picked.size === 1 ? "item" : "items"}`;
 
   return (
@@ -101,9 +101,9 @@ export function CouponForm({ coupon, items }: { coupon: CouponFormValue | null; 
             </button>
           </div>
           <div className="et-field">
-            <label htmlFor="cp-value">{kind === "percent" ? "Percent" : "Amount (₦)"}</label>
+            <label htmlFor="cp-value">{kind === "percent" ? "Percent" : "Amount (CAD)"}</label>
             <div className="et-cp-affix">
-              {kind === "fixed" && <span>₦</span>}
+              {kind === "fixed" && <span>$</span>}
               <input id="cp-value" name="value" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ""))} placeholder={kind === "percent" ? "20" : "5000"} required />
               {kind === "percent" && <span>%</span>}
             </div>
@@ -188,8 +188,8 @@ export function CouponForm({ coupon, items }: { coupon: CouponFormValue | null; 
               <input id="cp-per" name="per_person" inputMode="numeric" defaultValue={coupon ? (coupon.per_person ?? "") : 1} placeholder="No limit" />
             </div>
             <div className="et-field">
-              <label htmlFor="cp-min">Minimum order (₦)</label>
-              <input id="cp-min" name="min_order" inputMode="decimal" defaultValue={naira(coupon?.min_order_minor ?? 0)} placeholder="None" />
+              <label htmlFor="cp-min">Minimum order (CAD)</label>
+              <input id="cp-min" name="min_order" inputMode="decimal" defaultValue={dollars(coupon?.min_order_minor ?? 0)} placeholder="None" />
             </div>
             <div className="et-field" />
             <div className="et-field">

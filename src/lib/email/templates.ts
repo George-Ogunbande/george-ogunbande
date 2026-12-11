@@ -302,7 +302,7 @@ export function sampleEmails(): { key: string; label: string; group: "App" | "Si
       label: "Checkout reminder",
       group: "App",
       when: "A checkout isn't paid: right away if payment fails or is cancelled (else after 30 minutes), then about 6, 24 and 47 hours later",
-      email: checkoutReminderEmail({ name: "Ada", items: ["Introduction To Web-Design", "Data Analysis Basics"], total: "₦15,100", resumeUrl: `${siteUrl()}/checkout/resume`, attempt: 1 }),
+      email: checkoutReminderEmail({ name: "Ada", items: ["Introduction To Web-Design", "Data Analysis Basics"], total: "$39.98", resumeUrl: `${siteUrl()}/checkout/resume`, attempt: 1 }),
     },
     { key: "test", label: "Test email", group: "App", when: "Admin presses Send a test email", email: testEmail() },
     { key: "confirmation", label: "Confirm sign-up", group: "Sign-in (Supabase)", when: "Someone creates an account", email: auth("confirmation") },

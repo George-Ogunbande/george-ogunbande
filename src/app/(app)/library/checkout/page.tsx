@@ -9,7 +9,7 @@ type Props = { searchParams: Promise<{ coupon?: string }> };
 export default function CheckoutInApp({ searchParams }: Props) {
   return (
     <div className="et-page">
-      <PageHead title="Checkout" sub="Secure payment by Paystack." />
+      <PageHead title="Checkout" sub="Secure payment by Stripe." />
       <Suspense fallback={<div className="et-skel" style={{ height: 520 }} />}>
         <Checkout searchParams={searchParams} />
       </Suspense>

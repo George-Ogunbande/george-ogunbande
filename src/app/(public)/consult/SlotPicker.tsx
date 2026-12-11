@@ -201,7 +201,7 @@ export function SlotPicker({ types, ownerTimezone, todayKey, days }: { types: Ty
             <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="et-hp" />
             <div>
               <SubmitButton pendingLabel={type.price ? "Opening payment…" : "Booking…"}>{type.price ? `Continue to pay ${type.price}` : "Confirm booking"}</SubmitButton>
-              {type.price && <p className="et-muted" style={{ fontSize: 12.5, marginTop: 8 }}>Your time is held while you pay on Paystack. You will be brought back here to see your booking.</p>}
+              {type.price && <p className="et-muted" style={{ fontSize: 12.5, marginTop: 8 }}>Your time is held while you pay on Stripe. You will be brought back here to see your booking.</p>}
             </div>
           </ActionForm>
         </section>

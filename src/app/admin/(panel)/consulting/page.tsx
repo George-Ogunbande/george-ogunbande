@@ -93,7 +93,7 @@ async function Calls({ searchParams }: Props) {
                 {a.paid_at && !a.refunded_at && ["cancelled", "expired"].includes(a.status) && (
                   <form action={markRefunded} style={{ marginTop: 8 }}>
                     <input type="hidden" name="id" value={a.id} />
-                    <button type="submit" className="et-btn et-btn-sm" data-tip="Refund it in Paystack first, then mark it here">
+                    <button type="submit" className="et-btn et-btn-sm" data-tip="Refund it in Stripe first, then mark it here">
                       Mark as refunded
                     </button>
                   </form>

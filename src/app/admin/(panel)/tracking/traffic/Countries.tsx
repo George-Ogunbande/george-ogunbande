@@ -51,9 +51,9 @@ export function Countries({ countries, cities, visitors }: { countries: Row[]; c
                     <span className="et-geo-bar" style={{ width: `${(r.visitors / top) * 100}%` }} />
                   </td>
                   <td className="et-geo-cities">{towns.length ? towns.map((c) => c.key.replace(`, ${r.key}`, "")).join(", ") : "–"}</td>
-                  <td className="et-td-right">{r.visitors.toLocaleString("en-NG")}</td>
+                  <td className="et-td-right">{r.visitors.toLocaleString("en-CA")}</td>
                   <td className="et-td-right">{pct(r.visitors, visitors)}</td>
-                  <td className="et-td-right">{r.visits.toLocaleString("en-NG")}</td>
+                  <td className="et-td-right">{r.visits.toLocaleString("en-CA")}</td>
                   <td className="et-td-right">{r.signups}</td>
                 </tr>
               );

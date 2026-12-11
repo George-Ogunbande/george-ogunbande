@@ -8,7 +8,7 @@ const MESSAGES: Record<string, { tone: "warn" | "ok"; text: string }> = {
   cancelled: { tone: "warn", text: "Payment cancelled, so you haven't been charged. Your cart is saved whenever you're ready." },
 };
 
-// Shows the outcome of a Paystack checkout when the buyer comes back (?payment=…).
+// Shows the outcome of a Stripe checkout when the buyer comes back (?payment=…).
 export function PaymentNotice() {
   const key = useSearchParams().get("payment") ?? "";
   const m = MESSAGES[key];

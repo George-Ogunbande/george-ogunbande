@@ -240,7 +240,7 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
         )}
         <PayButton ready={ready && !applying} label={!items ? "Pay" : toPay > 0 ? `Pay ${formatPrice(toPay, currency)}` : "Get it free"} />
         <p className="et-guest-alt">
-          <Lock size={12} /> Secure payment by Paystack · card, bank transfer or USSD
+          <Lock size={12} /> Secure card payment by Stripe · Canadian dollars
         </p>
         <p className="et-guest-alt">
           <ShieldCheck size={12} /> <Link href="/refund-policy">Refund policy</Link>

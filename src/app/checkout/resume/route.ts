@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createOrder, itemLabel, paystackCheckoutUrl, priceItems, type CartRef, type Shipping } from "@/lib/data/checkout";
+import { createOrder, itemLabel, checkoutUrl, priceItems, type CartRef, type Shipping } from "@/lib/data/checkout";
 import { shippingFee } from "@/lib/data/books";
 import { accountIdByEmail } from "@/lib/data/guest";
 
-// "Complete your purchase" in a reminder email. Paystack won't reuse a reference, so this starts a fresh order with
+// "Complete your purchase" in a reminder email. Each payment needs its own reference, so this starts a fresh order with
 // the same buyer and items (at today's prices, minus anything they've since got) and goes straight to payment. The
 // old order is closed, and the new one carries on its reminder count so nobody gets more than 4 emails.
 export async function GET(request: NextRequest) {
@@ -38,6 +38,6 @@ export async function GET(request: NextRequest) {
     db.from("orders").update({ status: "failed", note: `Replaced by ${order.reference}`, reminders_sent: 4 }).eq("id", old.id).neq("status", "success"),
     db.from("payments").update({ status: "failed", note: `Replaced by ${order.reference}` }).eq("order_id", old.id).eq("status", "pending"),
   ]);
-  const url = await paystackCheckoutUrl(order, billing, items.map(itemLabel));
+  const url = await checkoutUrl(order, billing, items.map(itemLabel));
   return url ? NextResponse.redirect(url) : to("/cart?payment=error");
 }

@@ -27,5 +27,5 @@ export function useCartPrices() {
 
   const fresh = priced && priced.for === signature ? priced.items : null;
   const ok = fresh?.filter((i) => !i.problem) ?? [];
-  return { cart, items: fresh, total: ok.reduce((n, i) => n + i.priceMinor, 0), currency: ok[0]?.currency ?? "NGN", blocked: fresh?.filter((i) => i.problem) ?? [], needsShipping: ok.some((i) => i.type === "print") };
+  return { cart, items: fresh, total: ok.reduce((n, i) => n + i.priceMinor, 0), currency: ok[0]?.currency ?? "CAD", blocked: fresh?.filter((i) => i.problem) ?? [], needsShipping: ok.some((i) => i.type === "print") };
 }

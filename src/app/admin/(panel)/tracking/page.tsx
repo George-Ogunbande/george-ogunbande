@@ -57,7 +57,7 @@ export default async function Tracking({ searchParams }: { searchParams: Promise
             <Kpi label="Sign-ups" value={sum("signups")} icon={UserPlus} delta={delta("signups")} compare={compare} />
             <Kpi label="Enrollments" value={sum("enrollments")} icon={GraduationCap} delta={delta("enrollments")} compare={compare} />
             <Kpi label="Lessons completed" value={sum("completions")} icon={BookCheck} delta={delta("completions")} compare={compare} />
-            <Kpi label="Page views" value={sum("page_views").toLocaleString("en-NG")} icon={Eye} delta={delta("page_views")} compare={compare} />
+            <Kpi label="Page views" value={sum("page_views").toLocaleString("en-CA")} icon={Eye} delta={delta("page_views")} compare={compare} />
           </div>
 
       <div className="et-grid-2">

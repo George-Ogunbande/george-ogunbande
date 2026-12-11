@@ -34,7 +34,7 @@ export type BookFormValue = {
 // Long enough for a proper description, short enough to read on the book page. Also enforced in saveBook.
 const DESCRIPTION_MAX = 3000;
 
-const naira = (minor: number) => (minor ? String(minor / 100) : "");
+const dollars = (minor: number) => (minor ? String(minor / 100) : "");
 
 // The book editor in Admin > Books: details, cover, the e-book and printed editions, and whether it's on the site.
 export function BookForm({ book, defaultAuthor }: { book: BookFormValue | null; defaultAuthor: string }) {
@@ -89,10 +89,10 @@ export function BookForm({ book, defaultAuthor }: { book: BookFormValue | null; 
           </label>
           <div className="et-book-edit" hidden={!digital}>
             <div className="et-field">
-              <label htmlFor="bk-dprice">E-book price (₦)</label>
+              <label htmlFor="bk-dprice">E-book price (CAD)</label>
               <div className="et-cp-affix">
-                <span>₦</span>
-                <input id="bk-dprice" name="digital_price" inputMode="decimal" defaultValue={naira(book?.digital_price_minor ?? 0)} placeholder="5000" />
+                <span>$</span>
+                <input id="bk-dprice" name="digital_price" inputMode="decimal" defaultValue={dollars(book?.digital_price_minor ?? 0)} placeholder="14.99" />
               </div>
             </div>
             <div className="et-field">
@@ -113,10 +113,10 @@ export function BookForm({ book, defaultAuthor }: { book: BookFormValue | null; 
           </label>
           <div className="et-form-grid" hidden={!print}>
             <div className="et-field">
-              <label htmlFor="bk-pprice">Printed copy price (₦)</label>
+              <label htmlFor="bk-pprice">Printed copy price (CAD)</label>
               <div className="et-cp-affix">
-                <span>₦</span>
-                <input id="bk-pprice" name="print_price" inputMode="decimal" defaultValue={naira(book?.print_price_minor ?? 0)} placeholder="8000" />
+                <span>$</span>
+                <input id="bk-pprice" name="print_price" inputMode="decimal" defaultValue={dollars(book?.print_price_minor ?? 0)} placeholder="24.99" />
               </div>
               <small>Delivery is charged on top, from Delivery fees.</small>
             </div>
