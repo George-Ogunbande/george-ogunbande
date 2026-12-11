@@ -2,7 +2,6 @@
 import { useSyncExternalStore } from "react";
 
 const noop = () => () => {};
-import { ACADEMY_VIDEOS } from "@/lib/academy/catalog";
 import { VideoEmbed } from "@/components/academy/VideoEmbed";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
@@ -20,11 +19,14 @@ export function AuthFrame({
   title = "Get more customers. Learn it free.",
   body = "Short, practical courses for owner-run businesses. Every lesson is free, and your progress is saved.",
   badge,
+  welcomeVideo,
 }: {
   children: React.ReactNode;
   title?: string;
   body?: string;
   badge?: string;
+  // Welcome video from Admin > Courses > Academy settings, on the learner sign-in and sign-up pages.
+  welcomeVideo?: string | null;
 }) {
   const { light } = useTheme();
   const brand = useBrand();
@@ -46,7 +48,7 @@ export function AuthFrame({
           <div className="et-auth-caption">
             <h2>{title}</h2>
             <p>{body}</p>
-            {ACADEMY_VIDEOS.welcome && !badge && <VideoEmbed src={ACADEMY_VIDEOS.welcome} title="Welcome from George" className="et-auth-video" />}
+            {welcomeVideo && !badge && <VideoEmbed src={welcomeVideo} title="Welcome from George" className="et-auth-video" />}
           </div>
         </div>
       </aside>

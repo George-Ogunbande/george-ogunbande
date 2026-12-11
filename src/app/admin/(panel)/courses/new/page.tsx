@@ -1,24 +1,21 @@
-import { Suspense } from "react";
+import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { getCourseCategories } from "@/lib/data/courses-admin";
-import { getInstructorOptions } from "../instructors";
-import { CourseWizard } from "./CourseWizard";
-import { featureOn } from "@/lib/data/features";
+import { CourseForm } from "../CourseForm";
 
 export const metadata = { title: "New course" };
 
-export default function NewCourse() {
+export default async function NewCourse() {
+  await requireAdmin("courses");
   return (
     <div className="et-page">
-      <Suspense fallback={<div className="et-skel" style={{ height: 520 }} />}>
-        <Content />
-      </Suspense>
+      <div className="et-page-head">
+        <div>
+          <Link href="/admin/courses" className="et-muted">← Courses</Link>
+          <h1>New course</h1>
+          <p className="et-muted">Starts as Coming soon with a Notify me form. Add lessons, then switch Coming soon off to open it.</p>
+        </div>
+      </div>
+      <CourseForm course={null} />
     </div>
   );
-}
-
-async function Content() {
-  const { admin, db } = await requireAdmin("courses");
-  const [instructors, categories] = await Promise.all([getInstructorOptions(db), getCourseCategories()]);
-  return <CourseWizard ai={await featureOn("ai_course_tools")} instructors={instructors} categories={categories} defaultInstructor={admin.id} />;
 }

@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowRight } from "lucide-react";
-import { ACADEMY_COURSES, ACADEMY_VIDEOS, PRICES, PROGRAM, isLive, lessonPath, liveCourses, money, programOpen, type Course } from "@/lib/academy/catalog";
+import { isLive, lessonPath, money, programOpen, type Course, type Prices } from "@/lib/academy/catalog";
+import { getAcademy } from "@/lib/academy/content";
 import { confirmReturn, getAccess, getAllProgress, getViewer } from "@/lib/academy/server";
 import { VideoEmbed } from "@/components/academy/VideoEmbed";
 import { WaitlistForm } from "../WaitlistForm";
@@ -20,14 +21,15 @@ export const metadata: Metadata = {
 type Search = Promise<{ paid?: string; session_id?: string; buy?: string; interval?: string; checkout?: string }>;
 
 // Autopilot Academy course library (handoff page 1): hero, Program 1 grid, Free vs Pro pricing, workshop band.
-export default function CoursesPage({ searchParams }: { searchParams: Search }) {
-  const live = liveCourses();
+export default async function CoursesPage({ searchParams }: { searchParams: Search }) {
+  const { courses: ACADEMY_COURSES, prices: PRICES, videos: ACADEMY_VIDEOS, program: PROGRAM } = await getAcademy();
+  const live = ACADEMY_COURSES.filter(isLive);
   const first = live[0];
   const PICKS = ACADEMY_COURSES.filter((c) => c.no <= 3);
   return (
     <div className="ga">
       <Suspense fallback={null}>
-        <Status searchParams={searchParams} />
+        <Status searchParams={searchParams} prices={PRICES} />
       </Suspense>
 
       <section className="ga-hero">
@@ -85,8 +87,8 @@ export default function CoursesPage({ searchParams }: { searchParams: Search }) 
             {live.length} open now · {ACADEMY_COURSES.length - live.length} coming soon
           </p>
         </div>
-        <Suspense fallback={<Grid progress={{}} />}>
-          <GridWithProgress />
+        <Suspense fallback={<Grid progress={{}} courses={ACADEMY_COURSES} programNo={PROGRAM.no} />}>
+          <GridWithProgress courses={ACADEMY_COURSES} programNo={PROGRAM.no} />
         </Suspense>
       </section>
 
@@ -128,7 +130,7 @@ export default function CoursesPage({ searchParams }: { searchParams: Search }) 
               Go Pro
             </a>
           </div>
-          <AllAccessCard />
+          <AllAccessCard prices={PRICES} />
           <div className="ga-price">
             <h3>Customer Growth Program</h3>
             <div className="ga-price-amt">
@@ -136,14 +138,14 @@ export default function CoursesPage({ searchParams }: { searchParams: Search }) 
               <small>once</small>
             </div>
             <p className="ga-small" style={{ margin: 0 }}>
-              {programOpen() ? "All 5 courses are live" : "Opens when all 5 courses are live"}
+              {programOpen(ACADEMY_COURSES) ? "All 5 courses are live" : "Opens when all 5 courses are live"}
             </p>
             <ul>
               <li>Pro for all 5 courses</li>
               <li>Live build day with George</li>
               <li>Certificate in Customer Growth</li>
             </ul>
-            {programOpen() ? (
+            {programOpen(ACADEMY_COURSES) ? (
               <form action="/api/academy/checkout" method="post">
                 <input type="hidden" name="plan" value="program" />
                 <button type="submit" className="ga-btn is-ghost is-wide">
@@ -169,21 +171,21 @@ export default function CoursesPage({ searchParams }: { searchParams: Search }) 
   );
 }
 
-async function GridWithProgress() {
+async function GridWithProgress({ courses, programNo }: { courses: Course[]; programNo: number }) {
   await connection();
   const viewer = await getViewer();
-  return <Grid progress={await getAllProgress(viewer?.id)} />;
+  return <Grid progress={await getAllProgress(viewer?.id)} courses={courses} programNo={programNo} />;
 }
 
-function Grid({ progress }: { progress: Record<string, number> }) {
+function Grid({ progress, courses, programNo }: { progress: Record<string, number>; courses: Course[]; programNo: number }) {
   return (
     <div className="ga-grid">
-      {ACADEMY_COURSES.map((c) => (
+      {courses.map((c) => (
         <CourseCard key={c.slug} c={c} done={progress[c.slug] ?? 0} />
       ))}
       <div className="ga-card is-cert">
         <h3>Certificate in Customer Growth</h3>
-        <p>Finish all 5 courses with Pro to earn it. Opens when Program {PROGRAM.no} is complete.</p>
+        <p>Finish all 5 courses with Pro to earn it. Opens when Program {programNo} is complete.</p>
         <WaitlistForm list="program" button="Get notified" compact />
       </div>
     </div>
@@ -237,7 +239,7 @@ function CourseCard({ c, done }: { c: Course; done: number }) {
 }
 
 // Confirms a purchase on return from Stripe, resumes a checkout started before sign-up, or explains a failed one.
-async function Status({ searchParams }: { searchParams: Search }) {
+async function Status({ searchParams, prices: PRICES }: { searchParams: Search; prices: Prices }) {
   await connection();
   const sp = await searchParams;
   const viewer = await getViewer();

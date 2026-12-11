@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowLeft, Download, Lock } from "lucide-react";
-import { ACADEMY_COURSES, PRICES, getCourse, isLive, lessonPath, money, type Course } from "@/lib/academy/catalog";
+import { isLive, lessonPath, money, type Course, type Prices } from "@/lib/academy/catalog";
+import { getAcademy } from "@/lib/academy/content";
 import { getAccess, getProgress, getViewer } from "@/lib/academy/server";
 import { VideoEmbed } from "@/components/academy/VideoEmbed";
 import { ColdLeadCalc, FeedbackForm, LessonPicker, MarkDone, OneLiner, TaskCheck } from "../../AcademyClient";
@@ -18,20 +19,21 @@ const parse = (seg: string) => {
   return m ? Number(m[1]) : 0;
 };
 
-function find(slug: string, seg: string) {
-  const c = getCourse(slug);
+async function find(slug: string, seg: string) {
+  const { courses, prices } = await getAcademy();
+  const c = courses.find((x) => x.slug === slug);
   const n = parse(seg);
   if (!c || !isLive(c) || n < 1 || n > c.lessons.length) return null;
-  return { c, n, lesson: c.lessons[n - 1] };
+  return { c, n, lesson: c.lessons[n - 1], prices };
 }
 
-export function generateStaticParams() {
-  return ACADEMY_COURSES.filter(isLive).flatMap((c) => c.lessons.map((_, i) => ({ slug: c.slug, lesson: `lesson-${i + 1}` })));
+export async function generateStaticParams() {
+  return (await getAcademy()).courses.filter(isLive).flatMap((c) => c.lessons.map((_, i) => ({ slug: c.slug, lesson: `lesson-${i + 1}` })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, lesson } = await params;
-  const f = find(slug, lesson);
+  const f = await find(slug, lesson);
   if (!f) return { title: "Lesson not found", robots: { index: false } };
   return {
     title: `${f.lesson.title} (${f.c.title}, lesson ${f.n})`,
@@ -46,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // Signed-out visitors see the lesson outline and a sign-up prompt that brings them back here.
 export default async function LessonPage({ params }: Props) {
   const { slug, lesson } = await params;
-  const f = find(slug, lesson);
+  const f = await find(slug, lesson);
   if (!f) notFound();
   return (
     <div className="ga">
@@ -58,14 +60,14 @@ export default async function LessonPage({ params }: Props) {
   );
 }
 
-async function PlayerForViewer({ c, n, lesson }: { c: Course; n: number; lesson: Course["lessons"][number] }) {
+async function PlayerForViewer({ c, n, lesson, prices }: { c: Course; n: number; lesson: Course["lessons"][number]; prices: Prices }) {
   await connection();
   const viewer = await getViewer();
   const [done, access] = await Promise.all([getProgress(viewer?.id, c.slug), getAccess(viewer?.id)]);
-  return <Player c={c} n={n} lesson={lesson} done={done} pro={access.pro.has(c.slug)} signedIn={!!viewer} />;
+  return <Player c={c} n={n} lesson={lesson} done={done} pro={access.pro.has(c.slug)} signedIn={!!viewer} prices={prices} />;
 }
 
-function Player({ c, n, lesson, done, pro, signedIn }: { c: Course; n: number; lesson: Course["lessons"][number]; done: Set<number>; pro: boolean; signedIn: boolean | null }) {
+function Player({ c, n, lesson, done, pro, signedIn, prices: PRICES }: { prices: Prices; c: Course; n: number; lesson: Course["lessons"][number]; done: Set<number>; pro: boolean; signedIn: boolean | null }) {
   const total = c.lessons.length;
   const here = lessonPath(c.slug, n);
   const next = n < total ? lessonPath(c.slug, n + 1) : `/courses/${c.slug}?finished=1`;

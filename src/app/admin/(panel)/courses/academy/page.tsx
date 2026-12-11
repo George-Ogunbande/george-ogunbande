@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import { BellRing, CreditCard, GraduationCap, PlayCircle, UserPlus } from "lucide-react";
 import { Kpi } from "@/components/dash/ui";
 import { requireAdmin } from "@/lib/admin";
-import { ACADEMY_COURSES, isLive, money } from "@/lib/academy/catalog";
+import { isLive, money } from "@/lib/academy/catalog";
+import { loadAcademy } from "@/lib/academy/content";
 
 export const metadata = { title: "Academy numbers" };
 
@@ -58,6 +59,7 @@ function Table({ title, head, rows }: { title: string; head: [string, string]; r
 
 async function Content() {
   const { db } = await requireAdmin("courses");
+  const ACADEMY_COURSES = (await loadAcademy()).courses;
   const [{ data: progress }, { data: access }, { data: waitlist }] = await Promise.all([
     db.from("academy_progress").select("user_id, course, lesson, completed_at"),
     db.from("academy_access").select("plan, course, interval, amount_minor, refunded_at, status, created_at"),

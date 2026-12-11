@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { sessionUser } from "@/lib/supabase/session";
-import { ACADEMY_COURSES } from "./catalog";
+import { getAcademy } from "./content";
 
 export type Viewer = { id: string; email: string } | null;
 
@@ -37,7 +37,7 @@ export async function getAccess(userId: string | undefined): Promise<Access> {
       out.subscription = true;
     }
   }
-  if (out.allAccess) for (const c of ACADEMY_COURSES) out.pro.add(c.slug);
+  if (out.allAccess) for (const c of (await getAcademy()).courses) out.pro.add(c.slug);
   return out;
 }
 

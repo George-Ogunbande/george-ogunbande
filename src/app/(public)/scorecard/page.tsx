@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ACADEMY_COURSES, isLive } from "@/lib/academy/catalog";
+import { isLive } from "@/lib/academy/catalog";
+import { getAcademy } from "@/lib/academy/content";
 import { AcademyFooter, WorkshopBand } from "../courses/AcademyBits";
 import { Scorecard } from "./Scorecard";
 import "../courses/academy.css";
@@ -12,8 +13,8 @@ export const metadata: Metadata = {
 
 // The 3-minute scorecard linked from the menu and the course library: ten statements, a score, and the free course
 // for the weakest area.
-export default function ScorecardPage() {
-  const courses = ACADEMY_COURSES.map((c) => ({ slug: c.slug, no: c.no, title: c.title, tagline: c.tagline, live: isLive(c) }));
+export default async function ScorecardPage() {
+  const courses = (await getAcademy()).courses.map((c) => ({ slug: c.slug, no: c.no, title: c.title, tagline: c.tagline, live: isLive(c) }));
   return (
     <div className="ga">
       <section className="ga-hero" style={{ gridTemplateColumns: "1fr", paddingBottom: 32 }}>

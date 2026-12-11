@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Check, Clock, PlayCircle } from "lucide-react";
 import { JsonLd, breadcrumbs, faqPage } from "@/lib/seo";
-import { ACADEMY_COURSES, PRICES, PROGRAM, getCourse, isLive, lessonPath, money, type Course } from "@/lib/academy/catalog";
+import { isLive, lessonPath, money, type Course, type Prices } from "@/lib/academy/catalog";
+import { getAcademy, getCourse } from "@/lib/academy/content";
 import { confirmReturn, getAccess, getProgress, getViewer } from "@/lib/academy/server";
 import { VideoEmbed } from "@/components/academy/VideoEmbed";
 import { WaitlistForm } from "../../WaitlistForm";
@@ -15,12 +16,12 @@ import "../academy.css";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ paid?: string; session_id?: string; buy?: string; interval?: string; checkout?: string }> };
 
-export function generateStaticParams() {
-  return ACADEMY_COURSES.map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return (await getAcademy()).courses.map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const c = getCourse((await params).slug);
+  const c = await getCourse((await params).slug);
   if (!c) return { title: "Course not found", robots: { index: false } };
   return {
     title: `${c.title}: free course`,
@@ -39,7 +40,8 @@ const faq = (c: Course): string[][] => [
 
 // One course (handoff page 2): intro video, the free lessons, the Pro box and the FAQ. Unknown slugs get a real 404.
 export default async function CoursePage({ params, searchParams }: Props) {
-  const c = getCourse((await params).slug);
+  const { prices: PRICES, program: PROGRAM } = await getAcademy();
+  const c = await getCourse((await params).slug);
   if (!c) notFound();
   const live = isLive(c);
   return (
@@ -56,7 +58,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
         />
       )}
       <Suspense fallback={null}>
-        <Status c={c} searchParams={searchParams} />
+        <Status c={c} searchParams={searchParams} prices={PRICES} />
       </Suspense>
       <nav className="ga-crumbs" aria-label="Breadcrumb">
         <Link href="/courses">Free courses</Link> / Program {PROGRAM.no}: {PROGRAM.title} / {c.title}
@@ -147,8 +149,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
                 </div>
               )}
             </div>
-            <Suspense fallback={<ProBox c={c} owned={false} />}>
-              <ProBoxForViewer c={c} />
+            <Suspense fallback={<ProBox c={c} owned={false} prices={PRICES} />}>
+              <ProBoxForViewer c={c} prices={PRICES} />
             </Suspense>
           </div>
         </section>
@@ -211,7 +213,7 @@ async function StartButton({ c }: { c: Course }) {
   );
 }
 
-function ProBox({ c, owned, subscribed = false }: { c: Course; owned: boolean; subscribed?: boolean }) {
+function ProBox({ c, owned, subscribed = false, prices: PRICES }: { c: Course; owned: boolean; subscribed?: boolean; prices: Prices }) {
   if (owned)
     return (
       <aside className="ga-pro is-owned" id="pro">
@@ -267,14 +269,14 @@ function ProBox({ c, owned, subscribed = false }: { c: Course; owned: boolean; s
   );
 }
 
-async function ProBoxForViewer({ c }: { c: Course }) {
+async function ProBoxForViewer({ c, prices }: { c: Course; prices: Prices }) {
   await connection();
   const viewer = await getViewer();
   const access = await getAccess(viewer?.id);
-  return <ProBox c={c} owned={access.pro.has(c.slug)} subscribed={access.subscription} />;
+  return <ProBox c={c} owned={access.pro.has(c.slug)} subscribed={access.subscription} prices={prices} />;
 }
 
-async function Status({ c, searchParams }: { c: Course; searchParams: Props["searchParams"] }) {
+async function Status({ c, searchParams, prices: PRICES }: { c: Course; searchParams: Props["searchParams"]; prices: Prices }) {
   await connection();
   const sp = await searchParams;
   const viewer = await getViewer();

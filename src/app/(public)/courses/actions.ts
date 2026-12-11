@@ -1,7 +1,7 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
 import { sessionUser } from "@/lib/supabase/session";
-import { getCourse } from "@/lib/academy/catalog";
+import { getCourse } from "@/lib/academy/content";
 import { getAccess } from "@/lib/academy/server";
 import { sendEmail } from "@/lib/email/send";
 import { esc } from "@/lib/email/layout";
@@ -9,7 +9,7 @@ import { getPlatformSettings } from "@/lib/platform";
 
 // Marks a lesson finished (or not). Row security keeps each learner to their own progress.
 export async function setLessonDone(course: string, lesson: number, done: boolean) {
-  const c = getCourse(course);
+  const c = await getCourse(course);
   if (!c || !Number.isInteger(lesson) || lesson < 1 || lesson > c.lessons.length) return { error: "Unknown lesson." };
   const supabase = await createClient();
   const user = await sessionUser(supabase);
@@ -27,7 +27,7 @@ export async function sendForFeedback(_prev: FeedbackState, fd: FormData): Promi
   const course = String(fd.get("course") ?? "");
   const lesson = Number(fd.get("lesson") ?? 0) || null;
   const body = String(fd.get("body") ?? "").trim().slice(0, 8000);
-  const c = getCourse(course);
+  const c = await getCourse(course);
   if (!c) return { error: "Unknown course." };
   if (body.length < 10) return { error: "Please paste the work you'd like feedback on." };
   const supabase = await createClient();

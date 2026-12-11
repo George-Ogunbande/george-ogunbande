@@ -3,12 +3,12 @@ import { useActionState, useEffect, useState, useSyncExternalStore, useTransitio
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { PRICES, money } from "@/lib/academy/catalog";
+import { money, type Prices } from "@/lib/academy/catalog";
 import { track } from "@/lib/academy/track";
 import { sendForFeedback, setLessonDone, type FeedbackState } from "./actions";
 
 // All-Access price card with a monthly / yearly switch. Posts to the Stripe checkout route.
-export function AllAccessCard({ best = true }: { best?: boolean }) {
+export function AllAccessCard({ best = true, prices: PRICES }: { best?: boolean; prices: Prices }) {
   const [interval, setInterval] = useState<"month" | "year">("month");
   return (
     <div className={`ga-price${best ? " is-best" : ""}`}>
@@ -52,7 +52,7 @@ export function PurchaseTracker({ plan, value }: { plan: string; value: number }
     const key = `gx_paid_${new URLSearchParams(window.location.search).get("session_id") ?? plan}`;
     if (!sessionStorage.getItem(key)) {
       sessionStorage.setItem(key, "1");
-      track("Purchase", { value: value / 100, currency: PRICES.currency.toUpperCase(), content_name: plan });
+      track("Purchase", { value: value / 100, currency: "CAD", content_name: plan });
     }
     router.replace(window.location.pathname, { scroll: false });
   }, [plan, value, router]);

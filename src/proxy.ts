@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
-import { getCourse, isLive } from "@/lib/academy/catalog";
 
 export async function proxy(request: NextRequest) {
   // One address for Google: www.yourschool.com redirects permanently to yourschool.com.
@@ -14,22 +13,29 @@ export async function proxy(request: NextRequest) {
   }
   // Unknown course or lesson URLs get a real 404 status (not a 200 "not found" page), checked against the catalogue.
   const m = request.nextUrl.pathname.match(/^\/courses\/([^/]+)(?:\/([^/]+))?\/?$/);
-  if (m && !courseUrlExists(m[1], m[2])) {
+  if (m && (await courseUrlExists(m[1], m[2])) === false) {
     return NextResponse.rewrite(new URL("/__not-found", request.url), { status: 404 });
   }
   return updateSession(request);
 }
 
-function courseUrlExists(slug: string, lesson?: string) {
-  const c = getCourse(slug);
-  if (!c) return false;
-  if (!lesson) return true;
-  const n = Number(lesson.match(/^lesson-(\d{1,2})$/)?.[1] ?? 0);
-  return isLive(c) && n >= 1 && n <= c.lessons.length;
+// Checks the course (and lesson number) against Admin > Courses. Returns null when the database can't be reached, so
+// a hiccup never turns a real page into a 404.
+async function courseUrlExists(slug: string, lesson?: string): Promise<boolean | null> {
+  if (!/^[a-z0-9-]{2,80}$/.test(slug)) return false;
+  const n = lesson ? Number(lesson.match(/^lesson-(\d{1,2})$/)?.[1] ?? 0) : 0;
+  if (lesson && !n) return false;
+  try {
+    const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/academy_courses?slug=eq.${slug}&select=soon,academy_lessons(position)`;
+    const key = process.env.SUPABASE_SECRET_KEY ?? "";
+    const res = await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(2500) });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as { soon: boolean; academy_lessons: { position: number }[] }[];
+    const c = rows[0];
+    if (!c) return false;
+    if (!lesson) return true;
+    return !c.soon && c.academy_lessons.some((l) => l.position === n);
+  } catch {
+    return null;
+  }
 }
-
-export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/upload|api/stripe/webhook|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
-};

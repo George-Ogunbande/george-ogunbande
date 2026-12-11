@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { siteUrl } from "@/lib/email/site";
-import { liveCourses } from "@/lib/academy/catalog";
+import { liveCourses } from "@/lib/academy/content";
 
 const STATIC = ["", "/client-engine", "/books", "/courses", "/scorecard", "/about", "/consulting", "/speaking", "/free-chapter", "/help", "/book", "/contact", "/privacy", "/terms", "/refund-policy"];
 
@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   return [
     ...STATIC.map((p) => ({ url: `${base}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.6 })),
-    ...liveCourses().map((c) => ({ url: `${base}/courses/${c.slug}`, priority: 0.8 })),
+    ...(await liveCourses()).map((c) => ({ url: `${base}/courses/${c.slug}`, priority: 0.8 })),
     ...(books ?? []).map((b) => ({ url: `${base}/books/${b.slug}`, lastModified: b.updated_at, priority: 0.8 })),
     ...(posts ?? []).map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: p.updated_at, priority: 0.5 })),
   ];

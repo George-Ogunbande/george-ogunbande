@@ -68,6 +68,54 @@ export type Database = {
         }
         Relationships: []
       }
+      academy_courses: {
+        Row: {
+          badge: string | null
+          for_who: Json
+          hours: number
+          intro_video: string | null
+          lesson_count: number
+          no: number
+          outcomes: Json
+          pro_items: Json
+          slug: string
+          soon: boolean
+          tagline: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          badge?: string | null
+          for_who?: Json
+          hours?: number
+          intro_video?: string | null
+          lesson_count?: number
+          no?: number
+          outcomes?: Json
+          pro_items?: Json
+          slug: string
+          soon?: boolean
+          tagline?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          badge?: string | null
+          for_who?: Json
+          hours?: number
+          intro_video?: string | null
+          lesson_count?: number
+          no?: number
+          outcomes?: Json
+          pro_items?: Json
+          slug?: string
+          soon?: boolean
+          tagline?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       academy_feedback: {
         Row: {
           body: string
@@ -98,6 +146,68 @@ export type Database = {
         }
         Relationships: []
       }
+      academy_lessons: {
+        Row: {
+          course_slug: string
+          id: string
+          minutes: number
+          notes: Json
+          position: number
+          summary: string
+          task_check: string | null
+          task_quote: string | null
+          task_text: string | null
+          title: string
+          tool: string | null
+          updated_at: string
+          video: string | null
+          workbook_title: string
+          workbook_url: string | null
+        }
+        Insert: {
+          course_slug: string
+          id?: string
+          minutes?: number
+          notes?: Json
+          position: number
+          summary?: string
+          task_check?: string | null
+          task_quote?: string | null
+          task_text?: string | null
+          title: string
+          tool?: string | null
+          updated_at?: string
+          video?: string | null
+          workbook_title?: string
+          workbook_url?: string | null
+        }
+        Update: {
+          course_slug?: string
+          id?: string
+          minutes?: number
+          notes?: Json
+          position?: number
+          summary?: string
+          task_check?: string | null
+          task_quote?: string | null
+          task_text?: string | null
+          title?: string
+          tool?: string | null
+          updated_at?: string
+          video?: string | null
+          workbook_title?: string
+          workbook_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_lessons_course_slug_fkey"
+            columns: ["course_slug"]
+            isOneToOne: false
+            referencedRelation: "academy_courses"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       academy_progress: {
         Row: {
           completed_at: string
@@ -116,6 +226,42 @@ export type Database = {
           course?: string
           lesson?: number
           user_id?: string
+        }
+        Relationships: []
+      }
+      academy_settings: {
+        Row: {
+          id: boolean
+          price_all_month: number
+          price_all_year: number
+          price_pro: number
+          price_program: number
+          program_title: string
+          updated_at: string
+          welcome_video: string | null
+          why_video: string | null
+        }
+        Insert: {
+          id?: boolean
+          price_all_month?: number
+          price_all_year?: number
+          price_pro?: number
+          price_program?: number
+          program_title?: string
+          updated_at?: string
+          welcome_video?: string | null
+          why_video?: string | null
+        }
+        Update: {
+          id?: boolean
+          price_all_month?: number
+          price_all_year?: number
+          price_pro?: number
+          price_program?: number
+          program_title?: string
+          updated_at?: string
+          welcome_video?: string | null
+          why_video?: string | null
         }
         Relationships: []
       }

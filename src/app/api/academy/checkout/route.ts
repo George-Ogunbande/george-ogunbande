@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { siteUrl } from "@/lib/email/site";
 import { getViewer } from "@/lib/academy/server";
-import { PRICES, getCourse, isLive, programOpen } from "@/lib/academy/catalog";
+import { isLive, programOpen } from "@/lib/academy/catalog";
+import { getAcademy } from "@/lib/academy/content";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe, stripeReady } from "@/lib/stripe";
 
@@ -12,13 +13,14 @@ export async function POST(req: NextRequest) {
   const plan = String(fd.get("plan") ?? "");
   const slug = String(fd.get("course") ?? "");
   const interval = fd.get("interval") === "year" ? "year" : "month";
-  const course = slug ? getCourse(slug) : null;
+  const { courses, prices: PRICES } = await getAcademy();
+  const course = slug ? (courses.find((c) => c.slug === slug) ?? null) : null;
   const back = course ? `/courses/${course.slug}` : "/courses";
   const to = (path: string) => NextResponse.redirect(new URL(path, siteUrl()), 303);
 
   if (!["pro", "all_access", "program"].includes(plan)) return to(back);
   if (plan === "pro" && (!course || !isLive(course))) return to("/courses");
-  if (plan === "program" && !programOpen()) return to("/courses#pricing");
+  if (plan === "program" && !programOpen(courses)) return to("/courses#pricing");
 
   const viewer = await getViewer();
   if (!viewer) return to(`/signup?next=${encodeURIComponent(`${back}?buy=${plan}${plan === "all_access" ? `&interval=${interval}` : ""}`)}`);
