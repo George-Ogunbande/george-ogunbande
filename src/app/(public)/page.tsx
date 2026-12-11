@@ -10,13 +10,13 @@ import { BookTabs } from "./BookTabs";
 import { HomeBooking } from "./HomeBooking";
 import { JsonLd, person } from "@/lib/seo";
 import { ClosingCta, ConsultingCards, FaqSection } from "./PageBits";
-import { AMAZON, INSTAGRAM, LINKEDIN, FAQ, FRAMEWORKS, TALES_PREORDER, TALKS, mail } from "./content";
+import { AMAZON, INSTAGRAM, LINKEDIN, FAQ, FRAMEWORKS, TALKS, mail } from "./content";
 
 // George's home page, built from the approved design. Copy lives here; the bookshop itself is /books (Admin > Books).
 
 export const metadata: Metadata = {
   title: { absolute: "George Ogunbande | Author, Speaker & Business Strategist" },
-  description: "Author, HR professional and Founder & CEO of FlatPurse. Books, speaking and consulting on building a stronger brand, a better business and a team that moves with you.",
+  description: "Author, speaker and business strategist. Books, talks and consulting that help owner-run businesses fill their calendar and keep clients coming back.",
   alternates: { canonical: "/" },
 };
 
@@ -30,7 +30,7 @@ export default function Home() {
       <JsonLd
         data={person({
           name: "George Ogunbande",
-          description: "Author, HR professional and Founder & CEO of FlatPurse. George helps founders and small business owners turn big ideas into clear decisions and practical next steps.",
+          description: "Author, HR professional and business strategist. George helps founders and small business owners turn big ideas into clear decisions and practical next steps.",
           image: "/author/cover-smbb.jpg",
           sameAs: [LINKEDIN, INSTAGRAM],
         })}
@@ -43,19 +43,22 @@ export default function Home() {
           <div className="gx-hero-body">
             <div className="gx-hero-main">
               <h1>
-                Big ambition.
+                Fill your calendar.
                 <br />
-                <em>Practical moves.</em>
+                <em>Keep clients coming back.</em>
               </h1>
             </div>
             <div className="gx-hero-side">
               <p className="gx-lead">
-                Build a stronger brand, a better business, and a team that moves with you. Through books, talks and hands-on consulting, I help founders and small business owners turn big ideas into clear decisions and practical next steps.
+                I help owner-run service businesses get more clients and keep them, with simple systems and AI that work even when you&apos;re not. Through books, talks and hands-on help.
               </p>
               <div className="gx-row">
-                <a href="#books" className="gx-btn gx-btn-gold">
+                <Link href="/client-engine" className="gx-btn gx-btn-gold">
+                  Save my free workshop seat
+                </Link>
+                <Link href="/books" className="gx-btn gx-ab-ghost">
                   Explore my books
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -74,7 +77,7 @@ export default function Home() {
           <div className="gx-story-right">
             <ScrollFillText
               paragraphs={[
-                "I’m George Ogunbande, author, HR professional, and Founder & CEO of FlatPurse. I write and speak about the decisions behind a business: what to build, how to work, and who to bring along.",
+                "I’m George Ogunbande: author, HR professional and builder of client systems for small businesses. I write and speak about the decisions behind a business: what to build, how to work, and who to bring along.",
                 "Building a business asks you to wear many hats. I start with the real problem, bring people along, and make the next step practical.",
               ]}
             />
@@ -109,9 +112,8 @@ export default function Home() {
               cover: "/author/smbb-hand.webp",
               coverAlt: "A hand holding a copy of Small Money Big Brand",
               photo: true,
-              primary: { label: "Buy the book", href: "/books" },
+              primary: { label: "Buy the book", href: AMAZON, external: true },
               links: [
-                { label: "Buy on Amazon.ca", href: AMAZON, external: true },
                 { label: "Read the free chapter", href: "#free-chapter" },
               ],
             },
@@ -120,11 +122,11 @@ export default function Home() {
               eyebrow: "Stories · Mistakes · Lessons",
               title: "Tales Told by an Idiot",
               lead: "Sixteen business mistakes and the lessons they leave behind.",
-              body: "Paperback preorders are available through Stripe. For a direct order, send George a note.",
+              body: "Coming soon. Join the waitlist and you'll be first to know when copies are ready.",
               cover: "/author/tales-hand.webp",
               coverAlt: "A hand pulling Tales Told by an Idiot from a bookshelf",
               photo: true,
-              primary: { label: "View preorder options", href: TALES_PREORDER, external: true },
+              primary: { label: "Join the waitlist", href: "/books#tales" },
               links: [{ label: "Enquire about a direct order", href: mail("Direct order: Tales Told by an Idiot") }],
             },
           ]}
@@ -161,7 +163,7 @@ export default function Home() {
             <p>I’m an author, founder, and HR professional. My work sits where people, strategy, and business growth meet.</p>
             <p>Building a business asks you to wear many hats. My experience in human resources, entrepreneurship, and board governance shapes how I think about the work: start with the real problem, bring people along, and make the next step practical.</p>
             <p>
-              I’m the Founder &amp; CEO of FlatPurse, and the author of <em>Small Money Big Brand</em> and <em>Tales Told by an Idiot</em>. Through my books, speaking, and consulting, I explore what it takes to turn ambition into something that works.
+              I build simple client systems and AI tools for owner-run businesses, and I’m the author of <em>Small Money Big Brand</em> and <em>Tales Told by an Idiot</em>. Through my books, speaking, and consulting, I explore what it takes to turn ambition into something that works.
             </p>
             <Link href="/about" className="gx-btn gx-btn-navy gx-meet-btn">
               Read more <ArrowUpRight size={18} />
@@ -264,13 +266,13 @@ export default function Home() {
           </div>
           <div className="gx-aside gx-ins-aside">
             <p>Short, practical prompts for how you build, lead, and execute.</p>
-            <Link href="/blog" className="gx-btn gx-btn-navy">
-              See all ideas <ArrowUpRight size={15} />
+            <Link href="/free-chapter" className="gx-btn gx-btn-navy">
+              Get the free chapter <ArrowUpRight size={15} />
             </Link>
           </div>
         </div>
         <div className="gx-ins">
-          <Link href="/blog" className="gx-ins-card is-feature">
+          <div className="gx-ins-card is-feature">
             <div className="gx-idea-art is-stone">
               <span>
                 Think.
@@ -285,14 +287,10 @@ export default function Home() {
               <span className="gx-ins-tag">Business strategy</span>
               <h3>Before you spend, get clear.</h3>
               <p>Three questions to ask before your next business investment.</p>
-              <span className="gx-ins-more">
-                Read the idea
-                <span className="gx-ins-arrow"><ArrowUpRight size={16} /></span>
-              </span>
             </div>
-          </Link>
+          </div>
           <div className="gx-ins-side">
-            <Link href="/blog" className="gx-ins-card">
+            <div className="gx-ins-card">
               <div className="gx-idea-art is-green">
                 <svg viewBox="0 0 200 80" aria-hidden="true">
                   <circle cx="70" cy="40" r="30" />
@@ -309,13 +307,9 @@ export default function Home() {
                 <span className="gx-ins-tag">People &amp; culture</span>
                 <h3>Make expectations a conversation.</h3>
                 <p>A simple starting point for a more useful performance check-in.</p>
-                <span className="gx-ins-more">
-                  Read the idea
-                  <span className="gx-ins-arrow"><ArrowUpRight size={16} /></span>
-                </span>
               </div>
-            </Link>
-            <Link href="/blog" className="gx-ins-card">
+            </div>
+            <div className="gx-ins-card">
               <div className="gx-idea-art is-navy">
                 <svg viewBox="0 0 200 110" aria-hidden="true">
                   <circle cx="100" cy="62" r="44" />
@@ -332,12 +326,8 @@ export default function Home() {
                 <span className="gx-ins-tag">Technology &amp; execution</span>
                 <h3>Give the tool a job.</h3>
                 <p>Start your next automation with the task, not the software.</p>
-                <span className="gx-ins-more">
-                  Read the idea
-                  <span className="gx-ins-arrow"><ArrowUpRight size={16} /></span>
-                </span>
               </div>
-            </Link>
+            </div>
           </div>
         </div>
       </section>

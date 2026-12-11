@@ -6,12 +6,14 @@ import { ArrowUpRight, BookOpen } from "lucide-react";
 import { BookGrid } from "@/components/market/BookGrid";
 import { getBooks } from "@/lib/data/books";
 import { ClosingCta, FaqSection, PageHero } from "../PageBits";
-import { AMAZON, FAQ, FRAMEWORKS, TALES_PREORDER, mail } from "../content";
+import { AMAZON, FAQ, FRAMEWORKS, mail } from "../content";
+import { WaitlistForm } from "../WaitlistForm";
+import { JsonLd, book } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Books",
   description:
-    "Small Money Big Brand and Tales Told by an Idiot by George Ogunbande: practical frameworks and honest lessons for building a business, as an e-book or a printed copy.",
+    "Small Money Big Brand and Tales Told by an Idiot by George Ogunbande: practical frameworks and honest lessons for building a business.",
   alternates: { canonical: "/books" },
 };
 
@@ -19,6 +21,12 @@ export const metadata: Metadata = {
 export default function BooksPage() {
   return (
     <div className="gx-home gx-ab">
+      <JsonLd
+        data={[
+          book({ name: "Small Money Big Brand", description: "Build a powerful brand, win loyal customers, and create lasting impact, even on a tight budget. Six frameworks for founders and small business owners.", image: "/author/cover-smbb.jpg", path: "/books" }),
+          book({ name: "Tales Told by an Idiot", description: "Sixteen business mistakes and the lessons they leave behind.", image: "/author/cover-tales.jpg", path: "/books#tales" }),
+        ]}
+      />
       <PageHero
         eyebrow="The books"
         title={
@@ -31,8 +39,8 @@ export default function BooksPage() {
         lead="Practical books for founders and small business owners: frameworks for building on a small budget, and honest lessons from the mistakes along the way."
         actions={
           <>
-            <a href="#shop" className="gx-btn gx-btn-gold">
-              Visit the bookshop <ArrowUpRight size={15} />
+            <a href={AMAZON} target="_blank" rel="noopener noreferrer" className="gx-btn gx-btn-gold">
+              Buy on Amazon.ca <ArrowUpRight size={15} />
             </a>
             <Link href="/#free-chapter" className="gx-btn gx-ab-ghost">
               Read a free chapter
@@ -74,18 +82,18 @@ export default function BooksPage() {
             ))}
           </ol>
           <div className="gx-ab-actions">
-            <a href="#shop" className="gx-btn gx-btn-navy">
-              Buy the book <ArrowUpRight size={15} />
+            <a href={AMAZON} target="_blank" rel="noopener noreferrer" className="gx-btn gx-btn-navy">
+              Buy the book on Amazon.ca <ArrowUpRight size={15} />
             </a>
-            <a href={AMAZON} target="_blank" rel="noopener noreferrer" className="gx-btn gx-cta-ghost">
-              Buy on Amazon.ca
-            </a>
+            <Link href="/free-chapter" className="gx-btn gx-cta-ghost">
+              Read the free chapter
+            </Link>
           </div>
         </div>
       </section>
 
       {/* Tales Told by an Idiot */}
-      <section className="gx-sec gx-pg-book is-flip">
+      <section className="gx-sec gx-pg-book is-flip" id="tales">
         <div className="gx-pg-book-photo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/author/tales-hand.webp" alt="A hand pulling Tales Told by an Idiot from a bookshelf" loading="lazy" />
@@ -97,35 +105,15 @@ export default function BooksPage() {
             <br />
             by an <em>Idiot.</em>
           </h2>
-          <p>Sixteen business mistakes and the lessons they leave behind. Paperback preorders are available through Stripe. For a direct order, send George a note.</p>
-          <div className="gx-ab-actions">
-            <a href={TALES_PREORDER} target="_blank" rel="noopener noreferrer" className="gx-btn gx-btn-navy">
-              View preorder options <ArrowUpRight size={15} />
-            </a>
-            <a href={mail("Direct order: Tales Told by an Idiot")} className="gx-btn gx-cta-ghost">
-              Enquire about a direct order
-            </a>
-          </div>
+          <p>Sixteen business mistakes and the lessons they leave behind. Coming soon. Join the waitlist and you&apos;ll be first to know when copies are ready.</p>
+          <WaitlistForm list="book:tales" done="You're on the list. George will email you when copies are ready." />
         </div>
       </section>
 
-      {/* Bookshop */}
-      <section className="gx-sec gx-pg-shop" id="shop">
-        <div className="gx-head">
-          <div>
-            <p className="gx-eyebrow">The bookshop</p>
-            <h2>
-              E-book or print.
-              <br />
-              <em>Your choice.</em>
-            </h2>
-          </div>
-          <p className="gx-aside">Read on your phone or laptop with the e-book, or have a printed copy delivered.</p>
-        </div>
-        <Suspense fallback={<div className="et-skel" style={{ height: 420 }} />}>
-          <Books />
-        </Suspense>
-      </section>
+      {/* Bookshop: only shown once Admin > Books has a published book */}
+      <Suspense fallback={null}>
+        <Bookshop />
+      </Suspense>
 
       {/* Bulk orders */}
       <section className="gx-sec gx-pg-tight">
@@ -150,9 +138,24 @@ export default function BooksPage() {
   );
 }
 
-async function Books() {
+async function Bookshop() {
   await connection();
   const books = await getBooks();
-  if (!books.length) return <p className="gx-pg-empty">The bookshop opens here as soon as the first book is published. In the meantime, use the links above.</p>;
-  return <BookGrid books={books} />;
+  if (!books.length) return null;
+  return (
+    <section className="gx-sec gx-pg-shop" id="shop">
+      <div className="gx-head">
+        <div>
+          <p className="gx-eyebrow">The bookshop</p>
+          <h2>
+            E-book or print.
+            <br />
+            <em>Your choice.</em>
+          </h2>
+        </div>
+        <p className="gx-aside">Read on your phone or laptop with the e-book, or have a printed copy delivered.</p>
+      </div>
+      <BookGrid books={books} />
+    </section>
+  );
 }

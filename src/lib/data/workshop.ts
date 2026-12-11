@@ -28,7 +28,7 @@ export async function currentWorkshop(): Promise<Workshop | null> {
 
 // What the landing, thank-you and offer pages show. Cached; the admin save refreshes it (updateTag("workshop")).
 // Without a workshop row (or before the migration is applied) it falls back to the defaults in lib/client-engine.ts.
-export async function getCE(): Promise<typeof CE> {
+export async function getCE(): Promise<typeof CE & { startsAt?: string | null }> {
   "use cache";
   cacheTag("workshop");
   cacheLife("hours");
@@ -36,6 +36,7 @@ export async function getCE(): Promise<typeof CE> {
   if (!w) return CE;
   return {
     ...CE,
+    startsAt: w.starts_at,
     date: w.starts_at ? mtDate(w.starts_at) : CE.date,
     time: w.starts_at ? mtTime(w.starts_at).replace(/ MT$/, "") : CE.time,
     deadline: w.offer_deadline ? `${mtDate(w.offer_deadline)}, ${mtTime(w.offer_deadline)}` : CE.deadline,

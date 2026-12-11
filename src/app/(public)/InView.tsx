@@ -35,7 +35,9 @@ export function InView({ className, children }: { className: string; children: R
 // Counts from 0 up to `to` when it comes into view. Shows the final number straight away with reduced motion.
 export function CountUp({ to, duration = 1200 }: { to: number; duration?: number }) {
   const [ref, inView] = useInView<HTMLElement>();
-  const [n, setN] = useState(0);
+  // Starts on the final number so the server HTML (what search engines and no-JS readers see) is correct; the
+  // count from zero only runs once the number scrolls into view.
+  const [n, setN] = useState(to);
   useEffect(() => {
     if (!inView) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

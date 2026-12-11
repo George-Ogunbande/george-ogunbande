@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
       { source: "/admin/bookings", destination: "/admin/consulting/requests", permanent: true },
       { source: "/admin/settings/learning", destination: "/admin/settings/platform", permanent: true },
       { source: "/admin/settings/appearance", destination: "/admin/settings/platform", permanent: true },
+      { source: "/welcome", destination: "/", permanent: true },
+      { source: "/certificate", destination: "/", permanent: false },
       { source: "/learn", destination: "/library", permanent: true },
       { source: "/learn/:path*", destination: "/library/:path*", permanent: true },
     ];

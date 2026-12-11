@@ -14,8 +14,12 @@ function Submit({ children, pending, large }: { children: React.ReactNode; pendi
   );
 }
 
+// Starts on a blank "Choose one" so a skipped question is caught instead of being logged as the first answer.
 const Options = ({ list }: { list: readonly string[] }) => (
   <>
+    <option value="" disabled>
+      Choose one
+    </option>
     {list.map((o) => (
       <option key={o}>{o}</option>
     ))}
@@ -23,8 +27,10 @@ const Options = ({ list }: { list: readonly string[] }) => (
 );
 
 // Opt-in form. On success the server action sends the visitor to the thank-you page.
-export function RegisterForm() {
+// Until the workshop has a date, the button says "Join the waitlist" so people know what they're signing up for.
+export function RegisterForm({ dated = true }: { dated?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(registerForWorkshop, null);
+  const [phone, setPhone] = useState("");
   return (
     <form action={action} className="ce-form">
       {state?.error && (
@@ -42,26 +48,43 @@ export function RegisterForm() {
       </label>
       <label>
         Mobile (for a text reminder)
-        <input type="tel" name="phone" autoComplete="tel" placeholder="(780) 555-0123" maxLength={30} />
+        <input type="tel" name="phone" autoComplete="tel" placeholder="(780) 555-0123" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
       </label>
       <label>
         What kind of business?
-        <select name="biz">
+        <select name="biz" defaultValue="" required>
           <Options list={WORKSHOP_BUSINESS_TYPES} />
         </select>
       </label>
       <label>
         Monthly revenue (roughly)
-        <select name="revenue">
+        <select name="revenue" defaultValue="" required>
           <Options list={REVENUE_BANDS} />
         </select>
       </label>
       {/* Hidden from people; bots fill it in. */}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="ce-hp" />
+      {/* CASL: both boxes start unticked. Workshop confirmation and replay emails go to everyone who registers. */}
+      {phone.replace(/\D/g, "").length >= 7 && (
+        <label className="ce-consent">
+          <input type="checkbox" name="sms" />
+          <span>Text me reminders about this workshop.</span>
+        </label>
+      )}
+      <label className="ce-consent">
+        <input type="checkbox" name="consent" />
+        <span>Also email me George&apos;s notes on getting and keeping clients, plus future workshops and offers.</span>
+      </label>
       <Submit pending="Saving your seat…" large>
-        Save my free seat →
+        {dated ? "Save my free seat →" : "Join the waitlist →"}
       </Submit>
-      <div className="ce-form-note">No spam. The replay link goes to everyone who registers.</div>
+      <div className="ce-form-note">
+        Sent by George Ogunbande, Edmonton, AB · info@georgeogunbande.com. You can unsubscribe at any time. See our{" "}
+        <a href="/privacy" target="_blank" rel="noopener noreferrer">
+          Privacy Policy
+        </a>
+        .
+      </div>
     </form>
   );
 }
@@ -99,19 +122,19 @@ export function ApplyForm() {
       </label>
       <label>
         Average sale per customer
-        <select name="avg">
+        <select name="avg" defaultValue="" required>
           <Options list={AVERAGE_SALES} />
         </select>
       </label>
       <label>
         Monthly revenue
-        <select name="revenue">
+        <select name="revenue" defaultValue="" required>
           <Options list={REVENUE_BANDS} />
         </select>
       </label>
       <label>
         Your biggest leak
-        <select name="leak">
+        <select name="leak" defaultValue="" required>
           <Options list={BIGGEST_LEAKS} />
         </select>
       </label>
@@ -178,7 +201,7 @@ export function LostSalesCalculator() {
           <b>${money(slots * price * 12)}</b>
         </div>
         <a href="#form" className="ce-btn">
-          Show me how to win it back →
+          Win back even 25% = ${money(Math.round(slots * price * 12 * 0.25))} a year. Show me how →
         </a>
       </div>
     </div>

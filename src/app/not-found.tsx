@@ -13,16 +13,16 @@ export default function NotFound() {
           <Compass size={24} />
         </span>
         <h1>We couldn&apos;t find that page.</h1>
-        <p>The link may be old, or the page may have moved. Try the marketplace, or head back home.</p>
+        <p>The link may be old, or the page may have moved. Head back home, or join George&apos;s free Client Engine workshop.</p>
         <div className="et-home-ctas">
-          <Link href="/courses" className="et-btn et-btn-primary et-home-btn">
-            Browse courses <ArrowRight size={16} />
+          <Link href="/" className="et-btn et-btn-primary et-home-btn">
+            Go home <ArrowRight size={16} />
           </Link>
-          <Link href="/" className="et-btn et-btn-ghost et-home-btn">
-            Go home
+          <Link href="/client-engine" className="et-btn et-btn-ghost et-home-btn">
+            Free workshop
           </Link>
-          <Link href="/help" className="et-btn et-btn-ghost et-home-btn">
-            Help centre
+          <Link href="/courses" className="et-btn et-btn-ghost et-home-btn">
+            Free courses
           </Link>
         </div>
       </section>

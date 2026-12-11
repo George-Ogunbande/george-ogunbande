@@ -1,131 +1,113 @@
 import Link from "next/link";
-import { legalDetails } from "../details";
+import { LEGAL_ADDRESS, LEGAL_EFFECTIVE, legalDetails } from "../details";
 
-export const metadata = { title: "Privacy Policy" };
+export const metadata = { title: "Privacy Policy", description: "How George Ogunbande collects, uses and protects personal information, in line with Alberta's PIPA and Canada's anti-spam law." };
 
-
-// STARTER LEGAL TEXT. Generated from Settings > Branding and Settings > Platform; have the client\'s lawyer review it
-// before launch (see docs/SETUP.md, stage 7).
+// Plain-language draft for a sole business owner in Edmonton (Alberta PIPA, CASL), from the Website Launch Fix Kit.
+// A starting point, not legal advice: have a lawyer review it.
 export default async function PrivacyPage() {
   const { name, host, contact } = await legalDetails();
   return (
     <article>
       <h1>Privacy Policy</h1>
-      <p className="et-legal-date">Last updated: [DATE]</p>
+      <p className="et-legal-date">Effective date: {LEGAL_EFFECTIVE}</p>
 
       <p>
-        {name} (&quot;we&quot;, &quot;us&quot;) runs {host}, an online learning platform where students take
-        courses. This policy explains what personal data we collect, why we collect it, and the
-        choices you have. We handle personal data in line with the Nigeria Data Protection Act 2023 and other laws that apply
-        to you.
+        This policy explains how {name} (&quot;we&quot;, &quot;us&quot;) collects, uses and protects personal information through {host} and the services offered there, including
+        books, workshops, courses, consulting and speaking. We are based in Edmonton, Alberta, and handle personal information in line with Alberta&apos;s{" "}
+        <em>Personal Information Protection Act</em> (PIPA) and other Canadian laws that apply.
       </p>
 
-      <h2>1. Data we collect</h2>
+      <h2>1. What we collect</h2>
       <ul>
         <li>
-          <strong>Account details:</strong> your name, email address, and password (stored only as a secure hash). If you sign
-          in with Google, we receive your name, email address, and profile picture from Google. We do not receive your Google
-          password.
+          <strong>Contact details</strong> you give us: your name, email address and, if you choose, your mobile number.
         </li>
         <li>
-          <strong>Profile details you add:</strong> such as a bio, photo, headline and username.
+          <strong>Workshop registration details:</strong> your type of business and approximate monthly revenue, so we can tailor the content.
         </li>
         <li>
-          <strong>Learning activity:</strong> the courses you enrol in, lessons you complete, and your progress.
+          <strong>Enquiries:</strong> what you tell us in a contact, booking or speaking request, such as your organization, event date, location and goals.
         </li>
         <li>
-          <strong>Content you upload:</strong> course materials, videos, images, documents, and messages you send to support.
+          <strong>Orders:</strong> what you bought, your delivery address for printed books, and a record of the payment. Card payments are processed by Stripe; we never see or
+          store your full card number.
         </li>
         <li>
-          <strong>Payment details:</strong> when you pay for a course, payments are processed by
-          our payment provider. We keep a record of the transaction, but we do not store your full card details.
+          <strong>Course activity</strong>, if you take a course: lessons completed and work you submit.
         </li>
         <li>
-          <strong>Technical data:</strong> basic device and usage information, such as pages visited and sign-in times, used to
-          keep the service secure and working.
+          <strong>Technical information:</strong> basic device, browser and usage data needed to run and secure the site.
         </li>
       </ul>
 
-      <h2>2. How we use your data</h2>
+      <h2>2. Why we use it</h2>
       <ul>
-        <li>To create and secure your account and sign you in.</li>
-        <li>To deliver courses, track your progress, and show instructors how their students are doing.</li>
-        <li>To process payments and refunds.</li>
-        <li>To answer support requests and send important account emails, such as confirmations and password resets.</li>
-        <li>To prevent fraud and abuse, and to meet our legal obligations.</li>
+        <li>To send what you asked for, such as the free chapter, workshop access and replays, course materials or a purchase.</li>
+        <li>To reply to your enquiries and deliver consulting, speaking and coaching services.</li>
+        <li>To process payments, refunds and deliveries.</li>
+        <li>To send emails or texts about news, workshops and offers, only if you have opted in.</li>
+        <li>To keep the site secure, prevent fraud and meet our legal obligations.</li>
       </ul>
-      <p>We do not sell your personal data, and we do not use it for third-party advertising.</p>
+      <p>We do not sell your personal information.</p>
 
-      <h2>3. Who we share it with</h2>
-      <p>We share data only with service providers that help us run {name}, and only as much as they need:</p>
-      <ul>
-        <li>
-          <strong>Supabase</strong> for accounts, sign-in, and our database.
-        </li>
-        <li>
-          <strong>Cloudflare</strong> for storing uploaded files such as course videos and images.
-        </li>
-        <li>
-          <strong>Vercel</strong> for hosting the website.
-        </li>
-        <li>
-          <strong>Google</strong> if you choose to sign in with Google.
-        </li>
-        <li>
-          <strong>Our payment provider</strong> for processing payments.
-        </li>
-      </ul>
+      <h2>3. Consent and marketing messages</h2>
       <p>
-        Instructors can see the name and course progress of students enrolled in their courses. We may also disclose data
-        where the law requires it.
+        By submitting a form, you consent to us using your information for the purpose shown on that form. We only send marketing emails or texts if you have ticked a box to
+        agree. Every marketing message identifies us and includes a way to unsubscribe, and we act on unsubscribe requests within 10 business days. You can withdraw consent at
+        any time by unsubscribing or emailing us.
       </p>
 
-      <h2>4. International transfers</h2>
+      <h2>4. Who we share it with</h2>
       <p>
-        Some of our providers store data outside Nigeria, including in the European Union and the United States. When this
-        happens, we rely on providers that apply recognised safeguards to protect your data.
+        We share personal information only with service providers that help us run the site and our services, and only what they need: website hosting (Vercel), database and
+        accounts (Supabase), file storage (Cloudflare), payments (Stripe), online workshops (Zoom), email delivery (Resend) and, if we send you texts, our text-message provider.
+        We may also disclose information where the law requires it.
       </p>
 
-      <h2>5. Cookies and local storage</h2>
+      <h2>5. Service providers outside Canada</h2>
       <p>
-        We use essential cookies to keep you signed in. We also save small preferences in your browser, such as light or dark
-        mode. We do not use advertising cookies.
+        Some of these providers store or process personal information outside Canada, mainly in the United States. While it is there, it may be subject to the laws of that
+        country, including lawful requests from its authorities. You can ask us about how our providers outside Canada handle personal information by contacting us at the address
+        in section 10.
       </p>
 
-      <h2>6. How long we keep it</h2>
+      <h2>6. Cookies</h2>
       <p>
-        We keep your data while your account is active. If your account is deleted, we can restore it for 30 days, after which
-        your personal data is permanently removed, except records we must keep by law, such as payment records.
+        We use essential cookies to keep the site working, for example to remember your cart or keep you signed in. We also remember which link or advert brought you to the
+        site, and we may use the Meta Pixel to measure how our Facebook and Instagram adverts perform (for example, whether someone who saw an advert later signed up). You can
+        limit this through your browser settings or your Meta ad preferences.
       </p>
 
-      <h2>7. Your rights</h2>
+      <h2>7. How long we keep it</h2>
       <p>
-        You can ask to access, correct, download, or delete your personal data, object to how we use it, or withdraw consent
-        where we rely on it. You can update most profile details yourself in Settings. For anything else, email us at{" "}
-        <a href={`mailto:${contact}`}>{contact}</a>. You may also complain to the Nigeria Data Protection Commission.
+        We keep personal information only as long as we reasonably need it for the purpose it was collected or for legal and business reasons, such as tax records. When it is no
+        longer needed, we delete it or make it anonymous.
       </p>
 
       <h2>8. Security</h2>
       <p>
-        We protect data with encryption in transit, hashed passwords, and access controls that limit who can see what. No
-        system is perfectly secure, so please use a strong password and keep it private.
+        We use reasonable safeguards to protect personal information, including encrypted connections, access limits and reputable providers. No system is completely secure, so
+        please contact us right away if you think your information has been put at risk.
       </p>
 
-      <h2>9. Children</h2>
+      <h2>9. Your rights</h2>
       <p>
-        {name} is not intended for children under 13. If you believe a child has given us personal data, contact us and we will
-        remove it.
+        You can ask to see the personal information we hold about you, ask us to correct it, or ask us to delete it where we are not required to keep it. We will respond within
+        the time Alberta law allows, normally 45 days. If you are not satisfied with our answer, you can contact the Office of the Information and Privacy Commissioner of
+        Alberta.
       </p>
 
-      <h2>10. Changes to this policy</h2>
+      <h2>10. Contact</h2>
       <p>
-        If we make significant changes, we will update the date above and let you know by email or on the site. Please also
-        read our <Link href="/terms">Terms of Service</Link>.
+        Questions or requests about privacy go to {name}, who is responsible for privacy at this business: <a href={`mailto:${contact}`}>{contact}</a> · {LEGAL_ADDRESS}.
       </p>
 
-      <h2>11. Contact</h2>
+      <h2>11. Changes</h2>
+      <p>If we make significant changes to this policy, we will update the date above and, where appropriate, let you know by email.</p>
+
       <p>
-        Questions about privacy? Email <a href={`mailto:${contact}`}>{contact}</a>.
+        See also our <Link href="/terms">Terms of Use</Link> and <Link href="/refund-policy">Refund Policy</Link>.
       </p>
     </article>
   );

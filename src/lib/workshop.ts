@@ -379,7 +379,7 @@ export function buildEmail(no: number, c: Contact, w: Workshop): Built | null {
           heading: "Rather have it done with you?",
           blocks: [
             { p: "Some owners told me they don't want another course. They want someone to set it up with them." },
-            { p: `That's the Client Engine Accelerator: 3 months, a done-with-you setup on FlatPurse Flow, and the guarantee: ${w.guarantee_count} new booked appointments in 30 days, or we keep working with you until you get them.` },
+            { p: `That's the Client Engine Accelerator: 3 months, a done-with-you setup of your client system, and the guarantee: ${w.guarantee_count} new booked appointments in 30 days, or we keep working with you until you get them.` },
             { p: "If that's you, book a free 30-minute strategy call. You'll leave with a game plan either way." },
             { p: "Not ready? No stress. I'll keep sending you one useful idea a week for filling your book." },
           ],

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getCE } from "@/lib/data/workshop";
+import { JsonLd, onlineEvent } from "@/lib/seo";
 import { Check, CeFoot, CeMark, Shield } from "./CeParts";
 import { LostSalesCalculator, RegisterForm } from "./CeForms";
 
@@ -21,6 +22,18 @@ export default async function ClientEnginePage() {
   const WHEN = [CE.date || "Date to be announced", CE.time && `${CE.time} MT`, "2 hours"].filter(Boolean) as string[];
   return (
     <>
+      {CE.startsAt && (
+        <JsonLd
+          data={onlineEvent({
+            name: "The Client Engine: free live workshop",
+            description: String(metadata.description),
+            startsAt: CE.startsAt,
+            minutes: 120,
+            path: "/client-engine",
+            image: "/client-engine/opengraph-image",
+          })}
+        />
+      )}
       <div className="ce-wrap ce-top">
         <CeMark />
         <a href="#form" className="ce-btn ce-btn-dark">
@@ -53,7 +66,7 @@ export default async function ClientEnginePage() {
             <div>
               Hosted by <b>George Ogunbande</b>
               <br />
-              Author of <i>Small Money Big Brand</i> · Founder of FlatPurse, AI software for small businesses
+              Author of <i>Small Money Big Brand</i> · Builder of AI client systems for small businesses
             </div>
           </div>
         </div>
@@ -66,7 +79,7 @@ export default async function ClientEnginePage() {
               <span key={w}>{w}</span>
             ))}
           </div>
-          <RegisterForm />
+          <RegisterForm dated={!!CE.date} />
         </div>
       </div>
 
@@ -164,12 +177,12 @@ export default async function ClientEnginePage() {
         <img src="/author/george-office.webp" alt="George Ogunbande at work" loading="lazy" />
         <div className="ce-about-copy">
           <div className="ce-eyebrow">Your host</div>
-          <h2>Yo, I&apos;m George.</h2>
+          <h2>Hey, I&apos;m George.</h2>
           <p>
-            I build client systems for owner-run small businesses. I wrote <i>Small Money Big Brand</i>, and I built <b>FlatPurse</b>, AI software that helps small businesses sell, book and follow up. The Client Engine is what I install for owners who are great at the work and tired of chasing sales.
+            I build client systems for owner-run small businesses. I wrote <i>Small Money Big Brand</i>, and I build the AI tools that help small businesses answer, book and follow up with every customer. The Client Engine is what I install for owners who are great at the work and tired of chasing sales.
           </p>
           <div className="ce-tags">
-            {["Founder, FlatPurse", "Author, Small Money Big Brand", "Edmonton, Alberta"].map((t) => (
+            {["Client systems builder", "Author, Small Money Big Brand", "Edmonton, Alberta"].map((t) => (
               <span key={t} className="ce-tag">
                 {t}
               </span>

@@ -77,6 +77,9 @@
 .ce-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
 .ce-form input, .ce-form select, .ce-form textarea { padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--ce-deep-line); background: var(--ce-deep); color: var(--ce-on-dark); font-size: 16px; }
 .ce-form-note { font-size: 13px; color: var(--ce-soft); text-align: center; }
+.ce-form-note a { color: inherit; text-decoration: underline; }
+.ce-form .ce-consent { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--ce-soft); cursor: pointer; }
+.ce-form .ce-consent input { width: 16px; height: 16px; margin: 2px 0 0; flex: none; accent-color: currentColor; }
 .ce-error { padding: 12px 14px; border-radius: 12px; background: #5a1d1d; color: #ffe3e3; font-size: 14px; }
 .ce-ok { padding: 18px; border-radius: 14px; background: var(--ce-deep); border: 1px solid var(--ce-deep-line); font-size: 16px; }
 .ce-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }

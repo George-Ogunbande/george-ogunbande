@@ -16,7 +16,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     name: brand.name,
     short_name: brand.name.slice(0, 12),
     description: brand.tagline,
-    start_url: "/welcome?source=app",
+    start_url: "/?source=app",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

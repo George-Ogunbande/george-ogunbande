@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 // Paragraphs whose words fill from grey to dark as they move up the screen. Each word is either fully grey or fully
 // dark (solid colours, no fades). With reduced motion on, everything shows dark straight away.
@@ -45,9 +45,12 @@ export function ScrollFillText({ paragraphs }: { paragraphs: string[] }) {
           {p.split(" ").map((w, k) => {
             const on = i++ < filled;
             return (
-              <span key={k} aria-hidden="true" className={on ? "is-on" : undefined}>
-                {w}{" "}
-              </span>
+              // The space sits between the spans, not inside them, so extracted page text keeps its word breaks.
+              <Fragment key={k}>
+                <span aria-hidden="true" className={on ? "is-on" : undefined}>
+                  {w}
+                </span>{" "}
+              </Fragment>
             );
           })}
         </p>

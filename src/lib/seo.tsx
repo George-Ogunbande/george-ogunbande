@@ -36,8 +36,35 @@ export const person = (p: { name: string; description: string; image?: string | 
   url: siteUrl(),
   description: p.description,
   image: abs(p.image),
-  jobTitle: "Author, HR professional and Founder & CEO of FlatPurse",
+  jobTitle: "Author, speaker and builder of client systems for owner-run businesses",
   sameAs: p.sameAs,
+});
+
+// Online event for the workshop page. Only used once a date is set, since Google requires a start time.
+export const onlineEvent = (e: { name: string; description: string; startsAt: string; minutes: number; path: string; image?: string }): Json => ({
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: e.name,
+  description: e.description,
+  startDate: e.startsAt,
+  endDate: new Date(new Date(e.startsAt).getTime() + e.minutes * 60_000).toISOString(),
+  eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+  eventStatus: "https://schema.org/EventScheduled",
+  location: { "@type": "VirtualLocation", url: `${siteUrl()}${e.path}` },
+  image: e.image ? [abs(e.image)] : undefined,
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: 0, priceCurrency: "CAD", availability: "https://schema.org/InStock", url: `${siteUrl()}${e.path}` },
+  organizer: { "@type": "Person", "@id": `${siteUrl()}/#george`, name: "George Ogunbande", url: siteUrl() },
+});
+
+export const book = (b: { name: string; description: string; image?: string; path: string }): Json => ({
+  "@context": "https://schema.org",
+  "@type": "Book",
+  name: b.name,
+  description: b.description,
+  image: b.image ? abs(b.image) : undefined,
+  url: `${siteUrl()}${b.path}`,
+  author: { "@type": "Person", "@id": `${siteUrl()}/#george`, name: "George Ogunbande" },
 });
 
 export const faqPage = (items: string[][]): Json => ({

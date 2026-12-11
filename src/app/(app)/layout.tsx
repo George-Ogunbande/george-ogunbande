@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 // The signed-in app behaves like a phone app: no pinch zoom (fields are 16px on phones, so iOS doesn't zoom on focus).
-export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -52,10 +52,10 @@ export function BlogIndex({ posts, categories, postCats, curated }: { posts: Pos
         <span className="et-cta-icon">
           <Newspaper size={22} />
         </span>
-        <h1>The blog is coming soon</h1>
-        <p>Guides, stories and career advice are on the way. Check back shortly.</p>
+        <h1>Insights are coming soon</h1>
+        <p>George&apos;s notes on getting and keeping clients, building a brand and leading a team are on the way.</p>
         <Link href="/" className="et-btn et-btn-primary">
-          Explore courses <ArrowRight size={15} />
+          Back to home <ArrowRight size={15} />
         </Link>
       </section>
     );

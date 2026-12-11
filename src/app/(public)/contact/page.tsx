@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, Mail, MessageCircle, MessagesSquare, Mic } from "lucide-react";
+import { BookOpen, Mail, MessageCircle, Mic } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { CONTACT_TOPICS } from "@/lib/help";
 import { getPlatformSettings, whatsappLink } from "@/lib/platform";
@@ -9,8 +9,8 @@ import { sendContactMessage } from "./actions";
 import { Select } from "@/components/dash/Select";
 
 export const metadata: Metadata = {
-  title: "Contact us",
-  description: "Questions about a course or a payment? Send us a message and the team will get back to you.",
+  title: "Get in touch",
+  description: "A question about the books, a talk for your team or help with your business? Send George a note and hear back within two working days.",
   alternates: { canonical: "/contact" },
 };
 
@@ -18,8 +18,8 @@ export default function ContactPage() {
   return (
     <div className="et-mkt">
       <section className="et-mkt-hero is-tight">
-        <h1>Contact us</h1>
-        <p>Questions about a course or a payment? Send us a message and we&apos;ll get back to you, usually within one working day.</p>
+        <h1>Get in touch</h1>
+        <p>A question about the books, a talk for your team or help with your business? Send George a note and you&apos;ll hear back within two working days.</p>
       </section>
 
       <div className="et-mkt-contact">
@@ -38,16 +38,12 @@ export default function ContactPage() {
                 <input id="c-email" name="email" type="email" required maxLength={200} autoComplete="email" />
               </div>
               <div className="et-field">
-                <label htmlFor="c-topic">Topic</label>
+                <label htmlFor="c-topic">What&apos;s this about?</label>
                 <Select id="c-topic" name="topic" defaultValue={CONTACT_TOPICS[0]}>
                   {CONTACT_TOPICS.map((t) => (
                     <option key={t}>{t}</option>
                   ))}
                 </Select>
-              </div>
-              <div className="et-field">
-                <label htmlFor="c-ref">Payment reference (optional)</label>
-                <input id="c-ref" name="reference" maxLength={80} placeholder="For payment questions, e.g. ET4F2A…" />
               </div>
               <div className="et-field et-field-wide">
                 <label htmlFor="c-message">Message</label>
@@ -59,6 +55,10 @@ export default function ContactPage() {
             <div>
               <SubmitButton pendingLabel="Sending…">Send message</SubmitButton>
             </div>
+            <p className="et-muted" style={{ fontSize: 13, margin: 0 }}>
+              Prefer email? Write to <a href="mailto:info@georgeogunbande.com">info@georgeogunbande.com</a>. Your details are only used to reply to you. See our{" "}
+              <Link href="/privacy">Privacy Policy</Link>.
+            </p>
           </ActionForm>
         </section>
 
@@ -66,13 +66,6 @@ export default function ContactPage() {
           <Suspense fallback={<div className="et-skel" style={{ height: 140 }} />}>
             <Channels />
           </Suspense>
-          <Link href="/support" className="et-card et-card-pad et-mkt-help-card">
-            <MessagesSquare size={20} />
-            <div>
-              <b>Chat with support</b>
-              <small>Signed in? Start a live chat with the team from your dashboard.</small>
-            </div>
-          </Link>
           <Link href="/book" className="et-card et-card-pad et-mkt-help-card">
             <Mic size={20} />
             <div>
@@ -83,8 +76,8 @@ export default function ContactPage() {
           <Link href="/help" className="et-card et-card-pad et-mkt-help-card">
             <BookOpen size={20} />
             <div>
-              <b>Help centre</b>
-              <small>Quick answers about payments, downloads and certificates.</small>
+              <b>Help</b>
+              <small>Quick answers about the free chapter, the workshop, courses and refunds.</small>
             </div>
           </Link>
         </aside>

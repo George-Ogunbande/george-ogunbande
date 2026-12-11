@@ -40,7 +40,7 @@ export default function ConsultingPage() {
         lead="Practical support at the intersection of people and business: the strategy, systems and conversations that help your organization move forward."
         actions={
           <>
-            <Link href="/consult" className="gx-btn gx-btn-gold">
+            <Link href="/book" className="gx-btn gx-btn-gold">
               Discuss your business <ArrowUpRight size={15} />
             </Link>
             <a href={mail("Consulting enquiry")} className="gx-btn gx-ab-ghost">

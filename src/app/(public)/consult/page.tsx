@@ -1,6 +1,6 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import { getBrand } from "@/lib/brand";
 import { getSchedulingSettings, getSessionTypes } from "@/lib/data/scheduling";
@@ -37,12 +37,8 @@ export default async function ConsultPage() {
 async function Picker() {
   await connection();
   const [types, settings] = await Promise.all([getSessionTypes(), getSchedulingSettings()]);
-  if (!types.length)
-    return (
-      <section className="et-card et-card-pad">
-        <p className="et-empty">Online booking isn&apos;t open yet. For speaking and workshops, <Link href="/book">send a request</Link> instead.</p>
-      </section>
-    );
+  // No bookable session types yet (Admin > Consulting > Session types): the request form on /book is the way in.
+  if (!types.length) redirect("/book");
   const today = localDate(Date.now(), settings.timezone);
   return (
     <SlotPicker

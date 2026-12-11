@@ -4,9 +4,9 @@ import { ArrowUpRight, BookOpen, Briefcase, Mic, Users } from "lucide-react";
 import { ClosingCta } from "../PageBits";
 
 export const metadata: Metadata = {
-  title: "About George Ogunbande",
+  title: { absolute: "About George Ogunbande | Author, Speaker, Client Systems" },
   description:
-    "Author, HR professional and Founder & CEO of FlatPurse. George helps founders and small business owners turn big ideas into clear decisions and practical next steps.",
+    "Author, HR professional and business strategist. George helps founders and small business owners turn big ideas into clear decisions and practical next steps.",
   alternates: { canonical: "/about" },
 };
 
@@ -19,7 +19,7 @@ const VALUES = [
 
 const WORK = [
   { icon: BookOpen, title: "Author", text: "Small Money Big Brand and Tales Told by an Idiot: practical frameworks and honest lessons for building a business.", href: "/books", cta: "See the books" },
-  { icon: Briefcase, title: "Founder & CEO, FlatPurse", text: "Building a company day to day, with the same decisions, trade-offs and team questions his readers face.", href: "/consulting", cta: "Consulting" },
+  { icon: Briefcase, title: "Founder & builder", text: "Building client systems and AI tools day to day, with the same decisions, trade-offs and team questions his readers face.", href: "/consulting", cta: "Consulting" },
   { icon: Users, title: "HR professional", text: "People strategy, performance and HR systems that help a growing team know its role and do its best work.", href: "/consulting", cta: "Business & HR help" },
   { icon: Mic, title: "Speaker", text: "Keynotes, panels and workshops on building on a small budget, execution, and people in the future of work.", href: "/speaking", cta: "Speaking topics" },
 ];
@@ -45,7 +45,7 @@ export default function AboutPage() {
               build a <em>business.</em>
             </h1>
             <p className="gx-ab-lead">
-              I’m George Ogunbande: author, HR professional, and Founder &amp; CEO of FlatPurse. I help founders and small business owners turn big ideas into clear decisions and practical next steps.
+              I’m George Ogunbande: author, HR professional and builder of client systems for small businesses. I help founders and small business owners turn big ideas into clear decisions and practical next steps.
             </p>
             <div className="gx-ab-actions">
               <Link href="/book" className="gx-btn gx-btn-gold">

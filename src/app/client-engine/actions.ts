@@ -11,7 +11,8 @@ import { AVERAGE_SALES, BIGGEST_LEAKS, CE, REVENUE_BANDS, WORKSHOP_BUSINESS_TYPE
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const text = (fd: FormData, key: string, max: number) => String(fd.get(key) ?? "").trim().slice(0, max);
-const pick = <T extends string>(list: readonly T[], value: FormDataEntryValue | null) => list.find((v) => v === value) ?? list[0];
+// The chosen option, or null when the visitor skipped the question (the selects start on a blank "Choose one").
+const pick = <T extends string>(list: readonly T[], value: FormDataEntryValue | null) => list.find((v) => v === value) ?? null;
 
 // Sends the lead's details to the support inbox, so nothing depends on the database being set up.
 async function notifyInbox(opts: { kind: string; subject: string; replyTo: string; rows: [string, string][]; message?: string }) {
@@ -43,28 +44,32 @@ export async function registerForWorkshop(_prev: FormState, fd: FormData): Promi
   const phone = text(fd, "phone", 30);
   const biz = pick(WORKSHOP_BUSINESS_TYPES, fd.get("biz"));
   const revenue = pick(REVENUE_BANDS, fd.get("revenue"));
+  // Two separate CASL opt-ins: text reminders (only meaningful with a number) and George's marketing emails.
+  const consent = fd.get("consent") === "on";
+  const sms = !!phone && fd.get("sms") === "on";
   if (first.length < 2) return { error: "Please tell us your first name." };
   if (!EMAIL.test(email)) return { error: "Please enter a valid email address so we can send your seat." };
+  if (!biz || !revenue) return { error: "Please choose your type of business and rough monthly revenue." };
   if (await sentRecently("workshop", email, 2)) redirect("/client-engine/thank-you");
 
   const db = createAdminClient();
   const { data: existing } = await db.from("subscribers").select("wants_updates").eq("email", email).maybeSingle();
   const { error: saveError } = await db
     .from("subscribers")
-    .upsert({ email, first_name: first, wants_updates: !!existing?.wants_updates, source: "client_engine" }, { onConflict: "email" });
+    .upsert({ email, first_name: first, wants_updates: consent || !!existing?.wants_updates, source: "client_engine" }, { onConflict: "email" });
   if (saveError) console.error("workshop sign-up not saved:", saveError.message);
 
   const notified = await notifyInbox({
     kind: "workshop",
     subject: `[Workshop] ${first}, ${biz}`,
     replyTo: email,
-    rows: [["First name", first], ["Email", email], ["Mobile", phone || "Not given"], ["Business", biz], ["Monthly revenue", revenue]],
+    rows: [["First name", first], ["Email", email], ["Mobile", phone || "Not given"], ["Business", biz], ["Monthly revenue", revenue], ["Text reminders", sms ? "Yes, opted in" : "No"], ["Emails from George", consent ? "Yes, opted in" : "No"]],
   });
   // Neither saved nor emailed: the sign-up would be lost, so say so.
   if (saveError && !notified) return { error: "We couldn't save your seat just now. Please try again in a moment." };
 
   // With a workshop set up in the admin, the sequence takes over: Email 1 goes out now, the rest on schedule.
-  if (await registerForCurrentWorkshop({ email, first, phone })) redirect("/client-engine/thank-you");
+  if (await registerForCurrentWorkshop({ email, first, phone: sms ? phone : "" })) redirect("/client-engine/thank-you");
 
   const brand = await getBrand();
   const when = [CE.date, CE.time && `${CE.time} MT`].filter(Boolean).join(" at ");
@@ -99,6 +104,7 @@ export async function applyForInstall(_prev: FormState, fd: FormData): Promise<F
   if (name.length < 2) return { error: "Please tell us your name." };
   if (!EMAIL.test(email)) return { error: "Please enter a valid email address so we can reply." };
   if (biz.length < 2) return { error: "Please tell us your business name and what you do." };
+  if (!avg || !revenue || !leak) return { error: "Please answer the average sale, revenue and biggest leak questions." };
   if (await sentRecently("application", email, 2)) return { error: "We have just received an application from you. Please wait a couple of minutes before sending another." };
 
   const notified = await notifyInbox({

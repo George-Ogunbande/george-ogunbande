@@ -5,8 +5,8 @@ import { HELP } from "@/lib/help";
 import { HelpCentre } from "./HelpCentre";
 
 export const metadata: Metadata = {
-  title: "Help centre",
-  description: "Answers about courses, certificates, payments and your account.",
+  title: "Help",
+  description: "Answers about the free chapter, books, the free workshop, courses, payments and refunds.",
   alternates: { canonical: "/help" },
 };
 
@@ -28,7 +28,7 @@ export default function HelpPage() {
           <MessageCircle size={20} />
           <div>
             <b>Still need help?</b>
-            <small>Send the team a message and we&apos;ll get back to you.</small>
+            <small>Send George a note and you&apos;ll hear back within two working days.</small>
           </div>
         </Link>
         <Link href="/refund-policy" className="et-card et-card-pad et-mkt-help-card">

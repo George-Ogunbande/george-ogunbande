@@ -27,7 +27,7 @@ export function HelpCentre({ topics }: { topics: HelpTopic[] }) {
         <p>Answers about courses, payments, downloads, teaching and your account.</p>
         <label className="et-mkt-search">
           <Search size={18} />
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search for an answer, like “refund” or “certificate”" aria-label="Search the help centre" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search for an answer, like “refund” or “workshop”" aria-label="Search help" />
         </label>
       </section>
 
