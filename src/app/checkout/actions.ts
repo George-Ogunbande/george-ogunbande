@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { sessionUser } from "@/lib/supabase/session";
-import { completeFreeOrder, createOrder, itemLabel, checkoutUrl, priceItems, type Billing, type CartRef, type PricedItem, type Shipping } from "@/lib/data/checkout";
+import { completeFreeOrder, createOrder, isPhysical, itemLabel, checkoutUrl, priceItems, type Billing, type CartRef, type PricedItem, type Shipping } from "@/lib/data/checkout";
 import { shippingFee } from "@/lib/data/books";
 import { accountIdByEmail, isEmail } from "@/lib/data/guest";
 import { paymentsReady } from "@/lib/payments";
@@ -79,13 +79,18 @@ export async function placeOrder(_prev: PlaceOrderState, fd: FormData): Promise<
 
   // Printed books need somewhere to go, and a delivery fee for that country.
   let shipping: Shipping | null = null;
-  if (items.some((i) => i.type === "print")) {
-    const address = str(fd, "address", 200);
-    const city = str(fd, "city", 80);
-    if (address.length < 5 || !city) return { error: "Please enter the delivery address and city for your printed books." };
-    const feeMinor = await shippingFee(billing.country);
-    if (feeMinor === null) return { error: `We can't deliver printed books to ${billing.country} yet. Choose the e-book instead, or contact us to arrange delivery.` };
-    shipping = { feeMinor, address, city, postcode: str(fd, "postcode", 20) };
+  if (items.some((i) => isPhysical(i.type))) {
+    if (str(fd, "delivery", 10) !== "ship") {
+      // Free pickup or drop-off in Edmonton; George arranges a time by email.
+      shipping = { feeMinor: 0, address: "Pickup or drop-off in Edmonton", city: "Edmonton", postcode: "", method: "pickup" };
+    } else {
+      const address = str(fd, "address", 200);
+      const city = str(fd, "city", 80);
+      if (address.length < 5 || !city) return { error: "Please enter the delivery address and city for your paperback." };
+      const feeMinor = await shippingFee(billing.country);
+      if (feeMinor === null) return { error: `We can't deliver printed books to ${billing.country} yet. Choose pickup in Edmonton, or contact us to arrange delivery.` };
+      shipping = { feeMinor, address, city, postcode: str(fd, "postcode", 20), method: "ship" };
+    }
   }
 
   // A coupon is checked again now: it may have run out or expired since it was applied.

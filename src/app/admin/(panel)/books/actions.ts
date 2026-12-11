@@ -22,6 +22,8 @@ export async function saveBook(_prev: FormState, fd: FormData): Promise<FormStat
   const print = fd.get("print_enabled") === "on";
   const digitalPrice = toMinor(str(fd, "digital_price", 20));
   const printPrice = toMinor(str(fd, "print_price", 20));
+  // Signed paperback: offered whenever printed copies are on and a price is set.
+  const signedPrice = toMinor(str(fd, "signed_price", 20));
   const stockText = str(fd, "stock", 10);
   const pagesText = str(fd, "pages", 10);
   const stock = stockText === "" ? null : Number(stockText);
@@ -65,6 +67,8 @@ export async function saveBook(_prev: FormState, fd: FormData): Promise<FormStat
     ...file,
     print_enabled: print,
     print_price_minor: printPrice,
+    signed_enabled: print && signedPrice > 0,
+    signed_price_minor: print ? signedPrice : 0,
     stock,
     pages,
     isbn: str(fd, "isbn", 30) || null,

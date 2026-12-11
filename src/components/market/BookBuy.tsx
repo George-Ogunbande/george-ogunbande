@@ -1,24 +1,26 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { BookText, Download, FileText, Truck } from "lucide-react";
+import { BookText, Download, FileText, PenLine, Truck } from "lucide-react";
 import { AddToCart } from "@/components/market/AddToCart";
 import { formatPrice } from "@/lib/format";
 
-type Edition = "ebook" | "print";
+type Edition = "ebook" | "print" | "signed";
 type Props = {
-  book: { id: string; slug: string; title: string; coverUrl: string | null; currency: string; ebookMinor: number | null; printMinor: number | null; stock: number | null };
+  book: { id: string; slug: string; title: string; coverUrl: string | null; currency: string; ebookMinor: number | null; printMinor: number | null; signedMinor?: number | null; stock: number | null };
   // The signed-in visitor already bought the e-book.
   ownsEbook: boolean;
 };
 
-// The buy box on a book's page: pick the e-book or the printed copy, then add it to the cart or buy now.
+// The buy box on a book's page: pick the e-book, the paperback or a signed paperback, then add it to the cart.
 export function BookBuy({ book, ownsEbook }: Props) {
-  const soldOut = book.printMinor !== null && book.stock !== null && book.stock <= 0;
+  const soldOut = book.stock !== null && book.stock <= 0;
+  const shipNote = soldOut ? "Out of stock" : book.stock !== null && book.stock <= 5 ? `Only ${book.stock} left` : "Free pickup in Edmonton, or delivered";
   const options: { key: Edition; label: string; note: string; price: number; icon: typeof FileText; disabled: boolean }[] = [];
   if (book.ebookMinor !== null) options.push({ key: "ebook", label: "E-book", note: ownsEbook ? "You own this" : "Download straight after payment", price: book.ebookMinor, icon: FileText, disabled: false });
   if (book.printMinor !== null)
-    options.push({ key: "print", label: "Printed copy", note: soldOut ? "Out of stock" : book.stock !== null && book.stock <= 5 ? `Only ${book.stock} left` : "Delivered to your address", price: book.printMinor, icon: BookText, disabled: soldOut });
+    options.push({ key: "print", label: "Paperback", note: shipNote, price: book.printMinor, icon: BookText, disabled: soldOut });
+  if (book.signedMinor != null) options.push({ key: "signed", label: "Signed paperback", note: soldOut ? "Out of stock" : "Signed by George", price: book.signedMinor, icon: PenLine, disabled: soldOut });
   const first = options.find((o) => !o.disabled && !(o.key === "ebook" && ownsEbook)) ?? options[0];
   const [edition, setEdition] = useState<Edition | undefined>(first?.key);
   const chosen = options.find((o) => o.key === edition);
@@ -49,9 +51,9 @@ export function BookBuy({ book, ownsEbook }: Props) {
           item={{ type: chosen.key, id: book.id, slug: book.slug, title: book.title, kind: chosen.key, priceMinor: chosen.price, currency: book.currency, coverUrl: book.coverUrl, qty: 1 }}
         />
       ) : null}
-      {chosen?.key === "print" && !chosen.disabled && (
+      {(chosen?.key === "print" || chosen?.key === "signed") && !chosen.disabled && (
         <p className="et-book-ship">
-          <Truck size={14} /> Delivery is added at checkout. You can change the number of copies in your cart.
+          <Truck size={14} /> Free pickup or drop-off in Edmonton. Delivery elsewhere in Canada is added at checkout. You can change the number of copies in your cart.
         </p>
       )}
     </div>

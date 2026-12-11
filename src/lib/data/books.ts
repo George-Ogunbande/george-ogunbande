@@ -16,6 +16,8 @@ export type BookCard = {
   // Price of each edition on sale, or null when that edition isn't sold.
   ebookMinor: number | null;
   printMinor: number | null;
+  // Signed paperback (shares printed stock).
+  signedMinor: number | null;
   // Printed copies left; null when stock isn't counted.
   stock: number | null;
 };
@@ -31,7 +33,7 @@ export type BookDetails = BookCard & {
   fileSize: number | null;
 };
 
-const CARD = "id, slug, title, subtitle, author, cover_url, currency, featured, digital_enabled, digital_price_minor, file_key, print_enabled, print_price_minor, stock";
+const CARD = "id, slug, title, subtitle, author, cover_url, currency, featured, digital_enabled, digital_price_minor, file_key, print_enabled, print_price_minor, signed_enabled, signed_price_minor, stock";
 const DETAILS = `${CARD}, description, pages, isbn, language, publisher, published_on, file_name, file_size`;
 
 type CardRow = {
@@ -48,6 +50,8 @@ type CardRow = {
   file_key: string | null;
   print_enabled: boolean;
   print_price_minor: number;
+  signed_enabled: boolean;
+  signed_price_minor: number;
   stock: number | null;
 };
 
@@ -62,6 +66,7 @@ const toCard = (b: CardRow): BookCard => ({
   featured: b.featured,
   ebookMinor: b.digital_enabled && b.file_key && b.digital_price_minor > 0 ? b.digital_price_minor : null,
   printMinor: b.print_enabled && b.print_price_minor > 0 ? b.print_price_minor : null,
+  signedMinor: b.signed_enabled && b.signed_price_minor > 0 ? b.signed_price_minor : null,
   stock: b.stock,
 });
 

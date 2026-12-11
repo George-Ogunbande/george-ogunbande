@@ -46,7 +46,7 @@ async function Orders({ searchParams }: Props) {
   query = show === "all" ? query.neq("fulfillment", "none") : query.eq("fulfillment", show);
   const { data: orders } = await query;
   const ids = (orders ?? []).map((o) => o.id);
-  const { data: lines } = ids.length ? await db.from("payments").select("order_id, quantity, book:books(title)").in("order_id", ids).eq("book_format", "print") : { data: [] };
+  const { data: lines } = ids.length ? await db.from("payments").select("order_id, quantity, book_format, book:books(title)").in("order_id", ids).in("book_format", ["print", "signed"]) : { data: [] };
 
   return (
     <section className="et-card">

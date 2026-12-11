@@ -8,7 +8,7 @@ import { useCartPrices } from "@/components/market/useCartPrices";
 import type { PricedItem } from "@/lib/data/checkout";
 
 const ICONS: Record<string, typeof BookOpen> = { course: BookOpen, template: LayoutTemplate, ebook: FileText, print: BookText, resource_pack: Package, bundle: Layers };
-const LABELS: Record<string, string> = { course: "Course", template: "Template", ebook: "E-book", print: "Printed copy", resource_pack: "Resource pack", bundle: "Bundle" };
+const LABELS: Record<string, string> = { course: "Course", template: "Template", ebook: "E-book", print: "Paperback", signed: "Signed paperback", resource_pack: "Resource pack", bundle: "Bundle" };
 const PROBLEMS: Record<NonNullable<PricedItem["problem"]>, string> = {
   owned: "You already have this. Remove it to continue.",
   unavailable: "No longer available. Remove it to continue.",
@@ -63,7 +63,7 @@ export function CartView() {
                   </Link>
                   {i.problem && <p className="et-cart-problem">{PROBLEMS[i.problem]}</p>}
                 </div>
-                {i.type === "print" && (
+                {(i.type === "print" || i.type === "signed") && (
                   <div className="et-qty" role="group" aria-label={`Copies of ${i.title}`}>
                     <button type="button" onClick={() => cart.setQty(cartKey(i), i.qty - 1)} disabled={i.qty <= 1} aria-label="One fewer copy">
                       <Minus size={14} />

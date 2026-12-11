@@ -39,9 +39,9 @@ export default function BooksPage() {
         lead="Practical books for founders and small business owners: frameworks for building on a small budget, and honest lessons from the mistakes along the way."
         actions={
           <>
-            <a href={AMAZON} target="_blank" rel="noopener noreferrer" className="gx-btn gx-btn-gold">
-              Buy on Amazon.ca <ArrowUpRight size={15} />
-            </a>
+            <Link href="/books/small-money-big-brand" className="gx-btn gx-btn-gold">
+              Buy Small Money Big Brand <ArrowUpRight size={15} />
+            </Link>
             <Link href="/#free-chapter" className="gx-btn gx-ab-ghost">
               Read a free chapter
             </Link>
@@ -82,12 +82,12 @@ export default function BooksPage() {
             ))}
           </ol>
           <div className="gx-ab-actions">
-            <a href={AMAZON} target="_blank" rel="noopener noreferrer" className="gx-btn gx-btn-navy">
-              Buy the book on Amazon.ca <ArrowUpRight size={15} />
-            </a>
-            <Link href="/free-chapter" className="gx-btn gx-cta-ghost">
-              Read the free chapter
+            <Link href="/books/small-money-big-brand" className="gx-btn gx-btn-navy">
+              Buy the book <ArrowUpRight size={15} />
             </Link>
+            <a href={AMAZON} target="_blank" rel="noopener noreferrer" className="gx-btn gx-cta-ghost">
+              Buy on Amazon.ca
+            </a>
           </div>
         </div>
       </section>
@@ -148,12 +148,12 @@ async function Bookshop() {
         <div>
           <p className="gx-eyebrow">The bookshop</p>
           <h2>
-            E-book or print.
+            E-book, paperback
             <br />
-            <em>Your choice.</em>
+            <em>or signed.</em>
           </h2>
         </div>
-        <p className="gx-aside">Read on your phone or laptop with the e-book, or have a printed copy delivered.</p>
+        <p className="gx-aside">Download the e-book straight away, or get a paperback: free pickup or drop-off in Edmonton, or delivered anywhere in Canada.</p>
       </div>
       <BookGrid books={books} />
     </section>

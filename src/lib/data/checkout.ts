@@ -16,7 +16,9 @@ import { siteUrl } from "@/lib/email/site";
 // webhook, whichever comes first) and the amount and currency match the order.
 
 // "ebook" and "print" are the two editions of a book; for both, `id` is the book's id.
-export type CartType = "course" | "ebook" | "print";
+export type CartType = "course" | "ebook" | "print" | "signed";
+// Paperback and signed paperback are both physical copies: they need delivery and share the printed stock.
+export const isPhysical = (t: string) => t === "print" || t === "signed";
 export type CartRef = { type: CartType; id: string; qty?: number };
 export type PricedItem = {
   type: CartType;
@@ -35,10 +37,11 @@ export type PricedItem = {
   problem: "unavailable" | "free" | "owned" | "soldout" | null;
 };
 
-const TYPES: CartType[] = ["course", "ebook", "print"];
+const TYPES: CartType[] = ["course", "ebook", "print", "signed"];
 export const MAX_COPIES = 10;
 // Item names for emails and the payment page, with the edition after a book's title.
-export const itemLabel = (i: Pick<PricedItem, "type" | "title" | "qty">) => (i.type === "ebook" ? `${i.title} (e-book)` : i.type === "print" ? `${i.title} (printed copy${i.qty > 1 ? ` x ${i.qty}` : ""})` : i.title);
+export const itemLabel = (i: Pick<PricedItem, "type" | "title" | "qty">) =>
+  i.type === "ebook" ? `${i.title} (e-book)` : i.type === "print" ? `${i.title} (paperback${i.qty > 1 ? ` x ${i.qty}` : ""})` : i.type === "signed" ? `${i.title} (signed paperback${i.qty > 1 ? ` x ${i.qty}` : ""})` : i.title;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const MAX_CART = 20;
@@ -59,7 +62,7 @@ export async function priceItems(refs: CartRef[], ownerId: string | null): Promi
     courseIds.length ? db.from("courses").select("id, slug, title, price_minor, currency, status, cover_url").in("id", courseIds) : none,
     ownerId && courseIds.length ? db.from("enrollments").select("course_id").eq("user_id", ownerId).in("course_id", courseIds).or(activeAccess()) : none,
     bookIds.length
-      ? db.from("books").select("id, slug, title, status, cover_url, currency, digital_enabled, digital_price_minor, file_key, print_enabled, print_price_minor, stock").in("id", bookIds)
+      ? db.from("books").select("id, slug, title, status, cover_url, currency, digital_enabled, digital_price_minor, file_key, print_enabled, print_price_minor, signed_enabled, signed_price_minor, stock").in("id", bookIds)
       : none,
     ownerId && bookIds.length ? db.from("payments").select("book_id").eq("user_id", ownerId).eq("status", "success").eq("book_format", "digital").in("book_id", bookIds) : none,
   ]);
@@ -86,10 +89,10 @@ export async function priceItems(refs: CartRef[], ownerId: string | null): Promi
     }
     const b = (books ?? []).find((x) => x.id === r.id);
     if (!b) return { type: r.type, id: r.id, slug: "", title: "This book is no longer available", kind: r.type, qty: 1, unitMinor: 0, priceMinor: 0, currency: "CAD", coverUrl: null, href: "/books", problem: "unavailable" };
-    const print = r.type === "print";
+    const print = isPhysical(r.type);
     const qty = print ? Math.min(MAX_COPIES, Math.max(1, Math.floor(Number(r.qty) || 1))) : 1;
-    const unit = print ? b.print_price_minor : b.digital_price_minor;
-    const onSale = b.status === "published" && (print ? b.print_enabled : b.digital_enabled && !!b.file_key);
+    const unit = r.type === "signed" ? b.signed_price_minor : print ? b.print_price_minor : b.digital_price_minor;
+    const onSale = b.status === "published" && (r.type === "signed" ? b.signed_enabled : print ? b.print_enabled : b.digital_enabled && !!b.file_key);
     return {
       type: r.type,
       id: r.id,
@@ -108,8 +111,9 @@ export async function priceItems(refs: CartRef[], ownerId: string | null): Promi
 }
 
 export type Billing = { firstName: string; lastName: string; email: string; phone: string; country: string; state: string };
-// Where printed books go, and what delivery costs. Only orders with a printed book have one.
-export type Shipping = { feeMinor: number; address: string; city: string; postcode: string };
+// Where printed books go, and what delivery costs. Only orders with a printed book have one. `method` pickup means
+// free pickup or drop-off in Edmonton.
+export type Shipping = { feeMinor: number; address: string; city: string; postcode: string; method?: "ship" | "pickup" };
 
 // Records a pending order and one pending payment row per item. Items must already be checked (no `problem`).
 // `coupon` takes its per-item discounts off first (each item is recorded at what the buyer pays for it).
@@ -142,7 +146,7 @@ export async function createOrder(
       coupon_id: coupon && discountMinor > 0 ? coupon.id : null,
       discount_minor: discountMinor,
       ...(shipping
-        ? { shipping_minor: shipping.feeMinor, shipping_address: shipping.address, shipping_city: shipping.city, shipping_postcode: shipping.postcode || null, fulfillment: "unfulfilled" }
+        ? { shipping_minor: shipping.feeMinor, shipping_address: shipping.address, shipping_city: shipping.city, shipping_postcode: shipping.postcode || null, fulfillment: "unfulfilled", delivery_method: shipping.method ?? "ship" }
         : {}),
     })
     .select("id, reference, total_minor, currency")
@@ -154,7 +158,7 @@ export async function createOrder(
       user_id: userId,
       course_id: item.type === "course" ? item.id : null,
       book_id: item.type === "course" ? null : item.id,
-      book_format: item.type === "course" ? null : item.type === "print" ? "print" : "digital",
+      book_format: item.type === "course" ? null : item.type === "print" ? "print" : item.type === "signed" ? "signed" : "digital",
       quantity: item.qty,
       amount_minor: item.priceMinor,
       discount_minor: discounts[i],
@@ -265,7 +269,7 @@ async function completeOrder(order: OrderRow, paidAt: string, destination: strin
     await flagOrder(order.id, "the item payments could not be recorded");
     return { ok: true, destination };
   }
-  const stock = await Promise.all((items ?? []).filter((i) => i.book_id && i.book_format === "print").map((i) => db.rpc("take_book_stock", { p_book: i.book_id!, p_qty: i.quantity })));
+  const stock = await Promise.all((items ?? []).filter((i) => i.book_id && (i.book_format === "print" || i.book_format === "signed")).map((i) => db.rpc("take_book_stock", { p_book: i.book_id!, p_qty: i.quantity })));
   if (stock.some((r) => r.error)) await flagOrder(order.id, "stock could not be reduced for a printed book");
   const courseIds = (items ?? []).flatMap((i) => (i.course_id ? [i.course_id] : []));
   if (courseIds.length) {

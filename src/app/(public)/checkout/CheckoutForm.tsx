@@ -13,7 +13,7 @@ import { useCartPrices } from "@/components/market/useCartPrices";
 
 export type Prefill = { firstName: string; lastName: string; email: string; country: string; state: string };
 
-const COUNTRIES = ["Nigeria", "Ghana", "Kenya", "South Africa", "Rwanda", "Uganda", "Tanzania", "Egypt", "Cameroon", "Côte d'Ivoire", "Senegal", "Ethiopia", "Zambia", "United Kingdom", "United States", "Canada", "Other"];
+const COUNTRIES = ["Canada", "United States", "United Kingdom", "Nigeria", "Ghana", "Kenya", "South Africa", "Other"];
 
 type Applied = Extract<CouponPreview, { ok: true }>;
 
@@ -34,7 +34,9 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
 
   // Printed books: the delivery fee depends on the country. `fee` is undefined while it's being looked up and
   // null when printed books can't be sent to that country.
-  const [country, setCountry] = useState(prefill?.country && COUNTRIES.includes(prefill.country) ? prefill.country : "Nigeria");
+  const [country, setCountry] = useState(prefill?.country && COUNTRIES.includes(prefill.country) ? prefill.country : "Canada");
+  // Paperbacks: free pickup or drop-off in Edmonton, or delivery (fee by country).
+  const [method, setMethod] = useState<"pickup" | "ship">("pickup");
   const [quote, setQuote] = useState<{ for: string; feeMinor: number | null } | null>(null);
   useEffect(() => {
     if (!needsShipping) return;
@@ -44,7 +46,7 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
       live = false;
     };
   }, [country, needsShipping]);
-  const fee = !needsShipping ? 0 : quote?.for === country ? quote.feeMinor : undefined;
+  const fee = !needsShipping || method === "pickup" ? 0 : quote?.for === country ? quote.feeMinor : undefined;
 
   function applyCoupon(code: string) {
     if (!code.trim()) return;
@@ -138,7 +140,7 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
           </div>
           <div className="et-field">
             <label htmlFor="co-phone">Phone number</label>
-            <input id="co-phone" name="phone" type="tel" required maxLength={30} autoComplete="tel" placeholder="+234 801 234 5678" />
+            <input id="co-phone" name="phone" type="tel" required maxLength={30} autoComplete="tel" placeholder="(780) 555-0123" />
           </div>
           <div className="et-field">
             <label htmlFor="co-country">Country</label>
@@ -149,17 +151,35 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
             </Select>
           </div>
           <div className="et-field et-field-wide">
-            <label htmlFor="co-state">State or city</label>
-            <input id="co-state" name="state" maxLength={60} autoComplete="address-level1" placeholder="e.g. Lagos" defaultValue={prefill?.state} />
+            <label htmlFor="co-state">Province or state</label>
+            <input id="co-state" name="state" maxLength={60} autoComplete="address-level1" placeholder="e.g. Alberta" defaultValue={prefill?.state} />
           </div>
         </div>
         {needsShipping && (
           <>
             <h2 className="et-ship-head">
-              <Truck size={18} /> Delivery address
+              <Truck size={18} /> Getting your paperback
             </h2>
-            <p className="et-muted et-checkout-who">Your printed books are sent here. E-books and courses are ready in your account straight after payment.</p>
-            {fee === null && <p className="et-flash et-flash-warn">We can&apos;t deliver printed books to {country} yet. Choose another country, or take the printed copy out of your cart.</p>}
+            <div className="et-ship-choice" role="radiogroup" aria-label="Delivery">
+              <label className={method === "pickup" ? "is-on" : undefined}>
+                <input type="radio" name="delivery" value="pickup" checked={method === "pickup"} onChange={() => setMethod("pickup")} />
+                <span>
+                  <b>Pickup or drop-off in Edmonton</b>
+                  <small>Free. George will email you to arrange a time.</small>
+                </span>
+              </label>
+              <label className={method === "ship" ? "is-on" : undefined}>
+                <input type="radio" name="delivery" value="ship" checked={method === "ship"} onChange={() => setMethod("ship")} />
+                <span>
+                  <b>Deliver to my address</b>
+                  <small>Delivery fee added below.</small>
+                </span>
+              </label>
+            </div>
+            {method === "ship" && fee === null && <p className="et-flash et-flash-warn">We can&apos;t deliver printed books to {country} yet. Choose pickup in Edmonton, or contact us to arrange delivery.</p>}
+            {method === "pickup" ? (
+              <p className="et-muted et-checkout-who">E-books and courses are ready in your account straight after payment.</p>
+            ) : (
             <div className="et-form-grid">
               <div className="et-field et-field-wide">
                 <label htmlFor="co-address">Street address</label>
@@ -174,6 +194,7 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
                 <input id="co-postcode" name="postcode" maxLength={20} autoComplete="postal-code" />
               </div>
             </div>
+            )}
           </>
         )}
       </section>
@@ -189,7 +210,7 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
               </span>
               <span>
                 {i.title}
-                {i.type !== "course" && !i.problem && <em>{i.type === "print" ? `Printed copy${i.qty > 1 ? ` x ${i.qty}` : ""}` : "E-book"}</em>}
+                {i.type !== "course" && !i.problem && <em>{i.type === "print" ? `Paperback${i.qty > 1 ? ` x ${i.qty}` : ""}` : i.type === "signed" ? `Signed paperback${i.qty > 1 ? ` x ${i.qty}` : ""}` : "E-book"}</em>}
                 {i.problem && <small>{i.problem === "owned" ? "Already yours" : i.problem === "soldout" ? "Not enough copies left" : "Not available"}</small>}
               </span>
               {coupon?.discounts[cartKey(i)] ? (
@@ -224,7 +245,7 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
           )}
           {needsShipping && items && (
             <div>
-              <dt>Delivery to {country}</dt>
+              <dt>{method === "pickup" ? "Pickup in Edmonton" : `Delivery to ${country}`}</dt>
               <dd>{fee === undefined ? "…" : fee === null ? "Not available" : fee === 0 ? "Free" : formatPrice(fee, currency)}</dd>
             </div>
           )}

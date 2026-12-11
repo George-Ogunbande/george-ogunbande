@@ -30,14 +30,14 @@ async function Book({ params, searchParams }: Props) {
   const [{ data: book }, { data: sales }] = await Promise.all([
     db
       .from("books")
-      .select("id, slug, title, subtitle, author, description, cover_url, status, featured, digital_enabled, digital_price_minor, file_name, print_enabled, print_price_minor, stock, pages, isbn, language, publisher, published_on")
+      .select("id, slug, title, subtitle, author, description, cover_url, status, featured, digital_enabled, digital_price_minor, file_name, print_enabled, print_price_minor, signed_enabled, signed_price_minor, stock, pages, isbn, language, publisher, published_on")
       .eq("id", id)
       .maybeSingle(),
     db.from("payments").select("amount_minor, quantity, book_format").eq("book_id", id).eq("status", "success"),
   ]);
   if (!book) notFound();
   const ebooks = (sales ?? []).filter((s) => s.book_format === "digital").length;
-  const copies = (sales ?? []).filter((s) => s.book_format === "print").reduce((n, s) => n + s.quantity, 0);
+  const copies = (sales ?? []).filter((s) => s.book_format === "print" || s.book_format === "signed").reduce((n, s) => n + s.quantity, 0);
   const earned = (sales ?? []).reduce((n, s) => n + s.amount_minor, 0);
 
   return (

@@ -112,8 +112,9 @@ export default function Home() {
               cover: "/author/smbb-hand.webp",
               coverAlt: "A hand holding a copy of Small Money Big Brand",
               photo: true,
-              primary: { label: "Buy the book", href: AMAZON, external: true },
+              primary: { label: "Buy the book", href: "/books/small-money-big-brand" },
               links: [
+                { label: "Buy on Amazon.ca", href: AMAZON, external: true },
                 { label: "Read the free chapter", href: "#free-chapter" },
               ],
             },

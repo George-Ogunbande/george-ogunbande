@@ -45,7 +45,7 @@ async function Book({ params }: Props) {
   await connection();
   const viewer = await sessionUser(await createClient());
   const ownsEbook = viewer ? (await ownedEbookIds(viewer.id)).has(book.id) : false;
-  const prices = [book.ebookMinor, book.printMinor].filter((p): p is number => p !== null);
+  const prices = [book.ebookMinor, book.printMinor, book.signedMinor].filter((p): p is number => p !== null);
 
   return (
     <>

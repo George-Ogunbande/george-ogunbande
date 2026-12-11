@@ -4,8 +4,8 @@ import { formatPrice } from "@/lib/format";
 import type { BookCard } from "@/lib/data/books";
 
 // What a book costs, from its cheapest edition on sale.
-export function bookPriceLabel(b: Pick<BookCard, "ebookMinor" | "printMinor" | "currency">) {
-  const prices = [b.ebookMinor, b.printMinor].filter((p): p is number => p !== null);
+export function bookPriceLabel(b: Pick<BookCard, "ebookMinor" | "printMinor" | "signedMinor" | "currency">) {
+  const prices = [b.ebookMinor, b.printMinor, b.signedMinor].filter((p): p is number => p !== null);
   if (!prices.length) return "Coming soon";
   const low = Math.min(...prices);
   return prices.length > 1 && prices[0] !== prices[1] ? `From ${formatPrice(low, b.currency)}` : formatPrice(low, b.currency);
@@ -34,7 +34,8 @@ export function BookGrid({ books, basePath = "/books", list = false }: { books: 
             {b.author && <p className="et-book-by">{b.author}</p>}
             <p className="et-book-formats">
               {b.ebookMinor !== null && <span>E-book</span>}
-              {b.printMinor !== null && <span>Printed copy</span>}
+              {b.printMinor !== null && <span>Paperback</span>}
+              {b.signedMinor !== null && <span>Signed</span>}
             </p>
             <b className="et-book-price">{bookPriceLabel(b)}</b>
           </div>

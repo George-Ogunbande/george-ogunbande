@@ -336,11 +336,11 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
                         <td data-main>
                           <b>{b.book?.title ?? "Removed book"}</b>
                           <small>
-                            {b.book_format === "print" ? `Printed copy${b.quantity > 1 ? ` x ${b.quantity}` : ""}` : "E-book"} · {b.paid_at ? formatDate(b.paid_at) : ""}
+                            {b.book_format === "print" ? `Paperback${b.quantity > 1 ? ` x ${b.quantity}` : ""}` : b.book_format === "signed" ? `Signed paperback${b.quantity > 1 ? ` x ${b.quantity}` : ""}` : "E-book"} · {b.paid_at ? formatDate(b.paid_at) : ""}
                           </small>
                         </td>
                         <td data-label="Delivery">
-                          {b.book_format === "print" ? (
+                          {b.book_format === "print" || b.book_format === "signed" ? (
                             <>
                               {b.order?.fulfillment === "shipped" ? "Sent" : b.order?.fulfillment === "delivered" ? "Delivered" : "To send"}
                               {b.order?.tracking ? ` · ${b.order.tracking}` : ""}

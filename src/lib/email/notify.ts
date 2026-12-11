@@ -123,7 +123,7 @@ async function orderSummary(orderId: string) {
   if (!order) return null;
   const rows = items ?? [];
   const titles = rows.map((r) =>
-    r.book_id ? `${r.book?.title ?? "Book"} (${r.book_format === "print" ? `printed copy${r.quantity > 1 ? ` x ${r.quantity}` : ""}` : "e-book"})` : (r.course?.title ?? "Course"),
+    r.book_id ? `${r.book?.title ?? "Book"} (${r.book_format === "print" ? `paperback${r.quantity > 1 ? ` x ${r.quantity}` : ""}` : r.book_format === "signed" ? `signed paperback${r.quantity > 1 ? ` x ${r.quantity}` : ""}` : "e-book"})` : (r.course?.title ?? "Course"),
   );
   // One course goes straight to it; anything else opens the dashboard.
   const onlyCourse = rows.length === 1 && rows[0].course_id ? rows[0].course_id : null;
@@ -155,7 +155,7 @@ export async function emailBookShipped(orderId: string) {
   const db = createAdminClient();
   const [{ data: o }, { data: rows }] = await Promise.all([
     db.from("orders").select("reference, user_id, email, first_name, shipping_address, shipping_city, state, country, tracking").eq("id", orderId).maybeSingle(),
-    db.from("payments").select("quantity, book:books(title)").eq("order_id", orderId).eq("book_format", "print"),
+    db.from("payments").select("quantity, book:books(title)").eq("order_id", orderId).in("book_format", ["print", "signed"]),
   ]);
   if (!o || !rows?.length) return;
   const mail = bookShippedEmail({

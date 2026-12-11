@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 
   const { data: rows } = await db.from("payments").select("course_id, book_id, book_format, quantity").eq("order_id", old.id);
   const refs: CartRef[] = (rows ?? []).flatMap((r): CartRef[] =>
-    r.course_id ? [{ type: "course", id: r.course_id }] : r.book_id ? [{ type: r.book_format === "print" ? "print" : "ebook", id: r.book_id, qty: r.quantity }] : [],
+    r.course_id ? [{ type: "course", id: r.course_id }] : r.book_id ? [{ type: r.book_format === "print" ? "print" : r.book_format === "signed" ? "signed" : "ebook", id: r.book_id, qty: r.quantity }] : [],
   );
   const items = (await priceItems(refs, old.user_id ?? (await accountIdByEmail(old.email)))).filter((i) => !i.problem);
   if (!items.length) return to("/courses?payment=nothing-left");
@@ -26,10 +26,14 @@ export async function GET(request: NextRequest) {
   const billing = { firstName: old.first_name, lastName: old.last_name, email: old.email, phone: old.phone ?? "", country: old.country ?? "", state: old.state ?? "" };
   // Printed books keep the address from the first try, at today's delivery fee.
   let shipping: Shipping | null = null;
-  if (items.some((i) => i.type === "print")) {
-    const feeMinor = await shippingFee(billing.country);
-    if (feeMinor === null || !old.shipping_address) return to("/cart?payment=error");
-    shipping = { feeMinor, address: old.shipping_address, city: old.shipping_city ?? "", postcode: old.shipping_postcode ?? "" };
+  if (items.some((i) => i.type === "print" || i.type === "signed")) {
+    if (old.delivery_method === "pickup") {
+      shipping = { feeMinor: 0, address: "Pickup or drop-off in Edmonton", city: "Edmonton", postcode: "", method: "pickup" };
+    } else {
+      const feeMinor = await shippingFee(billing.country);
+      if (feeMinor === null || !old.shipping_address) return to("/cart?payment=error");
+      shipping = { feeMinor, address: old.shipping_address, city: old.shipping_city ?? "", postcode: old.shipping_postcode ?? "", method: "ship" };
+    }
   }
   const order = await createOrder(old.user_id, billing, items, { shipping });
   if (!order) return to("/cart?payment=error");

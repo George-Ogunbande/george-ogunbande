@@ -37,7 +37,7 @@ async function Books() {
   for (const s of sales ?? []) {
     if (!s.book_id) continue;
     const t = stats.get(s.book_id) ?? { ebooks: 0, copies: 0, earned: 0 };
-    if (s.book_format === "print") t.copies += s.quantity;
+    if (s.book_format === "print" || s.book_format === "signed") t.copies += s.quantity;
     else t.ebooks += 1;
     t.earned += s.amount_minor;
     stats.set(s.book_id, t);

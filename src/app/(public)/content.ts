@@ -69,7 +69,7 @@ export const CONSULTING = [
 export const FAQ = [
   ["Which book should I start with?", "Start with Small Money Big Brand for six practical frameworks on building a business and brand on a tight budget. Tales Told by an Idiot explores sixteen business mistakes."],
   ["Do I need a business already to read Small Money Big Brand?", "No. It is written for people at the idea stage and for established owners who want more structure. The frameworks cover decisions, customers, systems, teams, visibility, and retention."],
-  ["Where can I buy the books?", "Small Money Big Brand is on Amazon.ca, and e-book and printed copies will be sold here too. Tales Told by an Idiot is coming soon; join the waitlist on the Books page. For signed or bulk copies, email George."],
+  ["Where can I buy the books?", "In the bookshop on this site, as an e-book, a paperback or a signed paperback. Small Money Big Brand is also on Amazon.ca. Tales Told by an Idiot is coming soon; join the waitlist on the Books page. For bulk copies, email George."],
   ["Can I read a sample first?", `Yes. Enter your email to get the free Small Money Big Brand chapter and growth checklist. First name and email updates are optional. You can also request the Tales Told by an Idiot sampler by emailing ${EMAIL}.`],
   ["What can I book George for?", "Keynotes, panel conversations, practical workshops, and business or HR consulting. Topics include building on a small budget, moving from ideas to execution, and people, AI, and the future of work."],
   ["Can a session be tailored to my team?", "Yes. Share who will be in the room, the challenge you want to address, and what a useful outcome would look like. George can then discuss the scope and format with you."],

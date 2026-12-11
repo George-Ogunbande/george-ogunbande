@@ -6,8 +6,8 @@ import { useSyncExternalStore } from "react";
 
 // A book can be in the cart twice: once as "ebook" and once as "print" (both use the book's id). `qty` is only
 // used for printed copies.
-export type CartItem = { type: "course" | "ebook" | "print"; id: string; slug: string; title: string; kind: string; priceMinor: number; currency: string; coverUrl: string | null; qty?: number };
-const TYPES = ["course", "ebook", "print"];
+export type CartItem = { type: "course" | "ebook" | "print" | "signed"; id: string; slug: string; title: string; kind: string; priceMinor: number; currency: string; coverUrl: string | null; qty?: number };
+const TYPES = ["course", "ebook", "print", "signed"];
 
 const KEY = "scolar-cart";
 const EVENT = "scolar-cart-change";

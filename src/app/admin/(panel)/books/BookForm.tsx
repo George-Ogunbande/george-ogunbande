@@ -23,6 +23,8 @@ export type BookFormValue = {
   file_name: string | null;
   print_enabled: boolean;
   print_price_minor: number;
+  signed_enabled: boolean;
+  signed_price_minor: number;
   stock: number | null;
   pages: number | null;
   isbn: string | null;
@@ -118,7 +120,15 @@ export function BookForm({ book, defaultAuthor }: { book: BookFormValue | null; 
                 <span>$</span>
                 <input id="bk-pprice" name="print_price" inputMode="decimal" defaultValue={dollars(book?.print_price_minor ?? 0)} placeholder="24.99" />
               </div>
-              <small>Delivery is charged on top, from Delivery fees.</small>
+              <small>Delivery is charged on top, from Delivery fees. Pickup in Edmonton is free.</small>
+            </div>
+            <div className="et-field">
+              <label htmlFor="bk-sprice">Signed paperback price (CAD)</label>
+              <div className="et-cp-affix">
+                <span>$</span>
+                <input id="bk-sprice" name="signed_price" inputMode="decimal" defaultValue={dollars(book?.signed_price_minor ?? 0)} placeholder="29.99" />
+              </div>
+              <small>Leave empty to not offer signed copies. Uses the same stock as paperbacks.</small>
             </div>
             <div className="et-field">
               <label htmlFor="bk-stock">Copies in stock</label>

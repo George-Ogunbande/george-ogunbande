@@ -851,6 +851,8 @@ export type Database = {
           print_price_minor: number
           published_on: string | null
           publisher: string | null
+          signed_enabled: boolean
+          signed_price_minor: number
           slug: string
           sort: number
           status: string
@@ -879,6 +881,8 @@ export type Database = {
           print_price_minor?: number
           published_on?: string | null
           publisher?: string | null
+          signed_enabled?: boolean
+          signed_price_minor?: number
           slug: string
           sort?: number
           status?: string
@@ -907,6 +911,8 @@ export type Database = {
           print_price_minor?: number
           published_on?: string | null
           publisher?: string | null
+          signed_enabled?: boolean
+          signed_price_minor?: number
           slug?: string
           sort?: number
           status?: string
@@ -1764,6 +1770,7 @@ export type Database = {
           coupon_id: string | null
           created_at: string
           currency: string
+          delivery_method: string | null
           discount_minor: number
           email: string
           first_name: string
@@ -1792,6 +1799,7 @@ export type Database = {
           coupon_id?: string | null
           created_at?: string
           currency?: string
+          delivery_method?: string | null
           discount_minor?: number
           email: string
           first_name: string
@@ -1820,6 +1828,7 @@ export type Database = {
           coupon_id?: string | null
           created_at?: string
           currency?: string
+          delivery_method?: string | null
           discount_minor?: number
           email?: string
           first_name?: string
