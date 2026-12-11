@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { formatDateTime } from "@/lib/format";
 import { loadAcademy } from "@/lib/academy/content";
+import { pageContent } from "@/lib/site-content/server";
 
 export const metadata = { title: "Sign-ups" };
 
@@ -14,7 +15,7 @@ export default function Signups() {
       <div className="et-page-head">
         <div>
           <h1>Sign-ups</h1>
-          <p className="et-muted">Newsletter and free chapter, Notify me and waitlists, and Pro feedback requests.</p>
+          <p className="et-muted">Newsletter and free chapter, Notify me and waitlists, Pro feedback requests and scorecard results.</p>
         </div>
       </div>
       <Suspense fallback={<div className="et-skel" style={{ height: 480 }} />}>
@@ -29,12 +30,21 @@ const SOURCE: Record<string, string> = { free_chapter: "Free chapter", footer: "
 async function Body() {
   await connection();
   const { db } = await requireAdmin("users");
-  const [{ data: subs }, { data: waits }, { data: feedback }, { courses }] = await Promise.all([
+  const [{ data: subs }, { data: waits }, { data: feedback }, { courses }, { data: scores }, areaNames] = await Promise.all([
     db.from("subscribers").select("email, first_name, wants_updates, source, created_at").order("created_at", { ascending: false }).limit(500),
     db.from("waitlist").select("email, list, created_at").order("created_at", { ascending: false }).limit(500),
     db.from("academy_feedback").select("id, user_id, course, lesson, body, created_at").order("created_at", { ascending: false }).limit(100),
     loadAcademy(),
+    db.from("scorecard_results").select("id, score, band, answers, created_at").order("created_at", { ascending: false }).limit(500),
+    pageContent("scorecard").then((c) => c.l("areas")),
   ]);
+  const results = scores ?? [];
+  const areaAvg = [0, 1, 2, 3, 4].map((i) => {
+    const vals = results.map((r) => ((r.answers as { areas?: number[] })?.areas ?? [])[i]).filter((v): v is number => typeof v === "number");
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  });
+  const avg = results.length ? results.reduce((n, r) => n + r.score, 0) / results.length : null;
+  const BAND: Record<string, string> = { strong: "Strong", solid: "Solid base", weak: "Leaking" };
   const listName = (l: string) =>
     l === "book:tales" ? "Tales Told by an Idiot" : l === "program" ? "Certificate / program" : (courses.find((c) => `course:${c.slug}` === l)?.title ?? l);
   const courseName = (slug: string) => courses.find((c) => c.slug === slug)?.title ?? slug;
@@ -95,6 +105,56 @@ async function Body() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="et-card">
+        <div className="et-card-head">
+          <h2>Scorecard results ({results.length})</h2>
+        </div>
+        <div className="et-card-pad">
+          {results.length ? (
+            <p style={{ margin: 0 }}>
+              Average score <b>{avg?.toFixed(1)}</b>. Average by area:{" "}
+              {areaAvg
+                .map((v, i) => (v === null ? null : `${areaNames[i] ?? `Course ${i + 1}`} ${v.toFixed(1)}`))
+                .filter(Boolean)
+                .join(" · ")}
+              . The lowest area is the course most visitors need first.
+            </p>
+          ) : (
+            <p className="et-muted" style={{ margin: 0 }}>
+              No one has finished the scorecard yet. Results are saved without names or emails.
+            </p>
+          )}
+        </div>
+        {results.length > 0 && (
+          <div className="et-table-wrap">
+            <table className="et-table">
+              <thead>
+                <tr>
+                  <th>Score</th>
+                  <th>Result</th>
+                  <th>Weakest area</th>
+                  <th>When</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.slice(0, 100).map((r) => {
+                  const areas = (r.answers as { areas?: number[] })?.areas ?? [];
+                  const low = areas.length ? areas.indexOf(Math.min(...areas)) : -1;
+                  return (
+                    <tr key={r.id}>
+                      <td>{r.score}</td>
+                      <td>{BAND[r.band] ?? r.band}</td>
+                      <td>{low >= 0 ? (areaNames[low] ?? `Course ${low + 1}`) : ""}</td>
+                      <td>{formatDateTime(r.created_at)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       <section className="et-card">

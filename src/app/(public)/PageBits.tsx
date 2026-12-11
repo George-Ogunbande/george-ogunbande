@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight, Check, Compass, Layers, Plus, Users } from "lucide-react";
 import { JsonLd, faqPage } from "@/lib/seo";
-import { CONSULTING, mail } from "./content";
+import { mail } from "./content";
+import { Rich } from "@/components/Rich";
+import { pageContent } from "@/lib/site-content/server";
+import { toLines, type Item } from "@/lib/site-content/fields";
 
 // Pieces shared by the home page and the inner pages (about, consulting, speaking, books).
 
@@ -26,27 +29,27 @@ export function FaqList({ items }: { items: string[][] }) {
 }
 
 // FAQ section: sticky intro and help card on the left, the questions on the right.
-export function FaqSection({ items, intro, id = "faq" }: { items: string[][]; intro: string; id?: string }) {
+export async function FaqSection({ items: list, intro, id = "faq" }: { items: string[][] | Item[]; intro: string; id?: string }) {
+  const c = await pageContent("shared");
+  const items = list.map((x) => (Array.isArray(x) ? x : [x.q ?? "", x.a ?? ""])).filter(([q]) => q);
   return (
     <section className="gx-sec gx-faq" id={id}>
       <JsonLd data={faqPage(items)} />
       <div className="gx-faq-side">
-        <p className="gx-eyebrow">Before we begin</p>
+        <p className="gx-eyebrow">{c.t("faqEyebrow")}</p>
         <h2>
-          A few good
-          <br />
-          <em>questions.</em>
+          <Rich text={c.t("faqTitle")} />
         </h2>
         <p className="gx-faq-intro">{intro}</p>
         <div className="gx-faq-help">
-          <b>Still have a question?</b>
-          <p>Send George a note and you will hear back directly.</p>
+          <b>{c.t("faqHelpTitle")}</b>
+          <p>{c.t("faqHelpText")}</p>
           <div className="gx-faq-help-actions">
             <a href={mail("A question from the website")} className="gx-btn gx-btn-gold">
-              Email George <ArrowUpRight size={15} />
+              {c.t("faqHelpButton")} <ArrowUpRight size={15} />
             </a>
             <Link href="/book" className="gx-faq-help-link">
-              Book a session
+              {c.t("faqHelpLink")}
             </Link>
           </div>
         </div>
@@ -57,7 +60,8 @@ export function FaqSection({ items, intro, id = "faq" }: { items: string[][]; in
 }
 
 // The gold closing card with the Think. Solve. Act. stamp.
-export function ClosingCta() {
+export async function ClosingCta() {
+  const c = await pageContent("shared");
   return (
     <section className="gx-cta-wrap">
       <div className="gx-cta-card">
@@ -68,19 +72,17 @@ export function ClosingCta() {
           <br />
           Act.
         </span>
-        <p className="gx-eyebrow">Let’s build something that matters</p>
+        <p className="gx-eyebrow">{c.t("ctaEyebrow")}</p>
         <h2>
-          Your next chapter
-          <br />
-          starts with a conversation.
+          <Rich text={c.t("ctaTitle")} />
         </h2>
-        <p>A talk for your team, help with your people and systems, or a sharper plan for your brand. It starts with one call.</p>
+        <p>{c.t("ctaText")}</p>
         <div className="gx-cta-actions">
           <Link href="/book" className="gx-btn gx-btn-navy">
-            Start a conversation <ArrowUpRight size={15} />
+            {c.t("ctaButton")} <ArrowUpRight size={15} />
           </Link>
           <a href={mail("Working with George")} className="gx-btn gx-cta-ghost">
-            Email George
+            {c.t("ctaButton2")}
           </a>
         </div>
       </div>
@@ -118,25 +120,26 @@ export function PageHero({
 }
 
 // The three consulting services as solid cards in a sand panel.
-export function ConsultingCards() {
+export async function ConsultingCards() {
+  const services = (await pageContent("shared")).i("services");
   return (
     <div className="gx-cs">
-      {CONSULTING.map((c, i) => {
-        const Icon = [Compass, Users, Layers][i];
+      {services.map((c, i) => {
+        const Icon = [Compass, Users, Layers][i % 3];
         return (
-          <div key={c.tag} className="gx-cs-card">
+          <div key={i} className="gx-cs-card">
             <div className="gx-cs-top">
               <span className="gx-cs-icon" aria-hidden="true">
                 <Icon size={20} />
               </span>
               <span className="gx-cs-tag">
-                0{i + 1} / {c.tag}
+                {String(i + 1).padStart(2, "0")} / {c.tag}
               </span>
             </div>
             <h3>{c.title}</h3>
             <p>{c.text}</p>
             <ul>
-              {c.points.map((pt) => (
+              {toLines(c.points).map((pt) => (
                 <li key={pt}>
                   <Check size={15} aria-hidden="true" />
                   {pt}
@@ -151,7 +154,7 @@ export function ConsultingCards() {
 }
 
 // Four numbered steps on a navy band with a dotted timeline.
-export function StepsBand({ eyebrow, title, aside, steps }: { eyebrow: string; title: React.ReactNode; aside: string; steps: { title: string; text: string }[] }) {
+export function StepsBand({ eyebrow, title, aside, steps }: { eyebrow: string; title: React.ReactNode; aside: string; steps: Item[] }) {
   return (
     <section className="gx-ab-approach">
       <div className="gx-ab-approach-card">
@@ -164,10 +167,10 @@ export function StepsBand({ eyebrow, title, aside, steps }: { eyebrow: string; t
         </div>
         <ol className="gx-ab-steps">
           {steps.map((s, i) => (
-            <li key={s.title}>
+            <li key={i}>
               <span className="gx-ab-step-dot" aria-hidden="true" />
               <div className="gx-ab-step-card">
-                <b>0{i + 1}</b>
+                <b>{String(i + 1).padStart(2, "0")}</b>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </div>
@@ -180,18 +183,21 @@ export function StepsBand({ eyebrow, title, aside, steps }: { eyebrow: string; t
 }
 
 // Plain cards with an icon, title and text (the about page's work cards, without a link).
-export function IconCards({ items }: { items: { icon: React.ComponentType<{ size?: number }>; title: string; text: string }[] }) {
+export function IconCards({ items, icons }: { items: Item[]; icons: React.ComponentType<{ size?: number }>[] }) {
   return (
     <div className="gx-ab-work-grid">
-      {items.map(({ icon: Icon, title, text }) => (
-        <div key={title} className="gx-ab-work-card is-static">
+      {items.map(({ title, text }, i) => {
+        const Icon = icons[i % icons.length];
+        return (
+        <div key={i} className="gx-ab-work-card is-static">
           <span className="gx-ab-work-icon" aria-hidden="true">
             <Icon size={20} />
           </span>
           <h3>{title}</h3>
           <p>{text}</p>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

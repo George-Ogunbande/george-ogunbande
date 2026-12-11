@@ -58,7 +58,9 @@ export function AuthorMark({ light = false }: { light?: boolean }) {
   );
 }
 
-export function PublicFrame({ children, footerLinks }: { children: React.ReactNode; footerLinks?: React.ReactNode }) {
+type FooterText = { tagline: string; chip1: React.ReactNode; chip2: string; chip3: string };
+
+export function PublicFrame({ children, footerLinks, footerText }: { children: React.ReactNode; footerLinks?: React.ReactNode; footerText: FooterText }) {
   const brand = useBrand();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -168,7 +170,7 @@ export function PublicFrame({ children, footerLinks }: { children: React.ReactNo
           <div className="gx-foot-cols">
             <div className="gx-foot-brand">
               <AuthorMark light />
-              <p>Better thinking. Stronger businesses. Ideas put into practice, through books, talks and hands-on consulting.</p>
+              <p>{footerText.tagline}</p>
               <div className="gx-foot-social">
                 <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="George on LinkedIn">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
@@ -224,13 +226,13 @@ export function PublicFrame({ children, footerLinks }: { children: React.ReactNo
           <div className="gx-foot-mid">
             <div className="gx-foot-chips">
               <span>
-                <BookOpen size={14} /> Author of <em>Small Money Big Brand</em>
+                <BookOpen size={14} /> {footerText.chip1}
               </span>
               <span>
-                <Briefcase size={14} /> Builds client systems for owner-run businesses
+                <Briefcase size={14} /> {footerText.chip2}
               </span>
               <span>
-                <MapPin size={14} /> Edmonton, Alberta, Canada
+                <MapPin size={14} /> {footerText.chip3}
               </span>
             </div>
             <FooterSubscribe />

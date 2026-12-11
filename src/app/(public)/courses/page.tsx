@@ -10,19 +10,21 @@ import { VideoEmbed } from "@/components/academy/VideoEmbed";
 import { WaitlistForm } from "../WaitlistForm";
 import { AllAccessCard, PurchaseTracker, ResumeCheckout } from "./AcademyClient";
 import { AcademyFooter, WorkshopBand } from "./AcademyBits";
+import { Rich } from "@/components/Rich";
+import { pageContent } from "@/lib/site-content/server";
 import "./academy.css";
 
-export const metadata: Metadata = {
-  title: "Free courses: Autopilot Academy",
-  description: "Short, practical courses for salons, barbers, spas, studios and other owner-run businesses. Every lesson is free. Go Pro for the workbook, templates and feedback.",
-  alternates: { canonical: "/courses" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await pageContent("courses");
+  return { title: c.t("metaTitle"), description: c.t("metaDescription"), alternates: { canonical: "/courses" } };
+}
 
 type Search = Promise<{ paid?: string; session_id?: string; buy?: string; interval?: string; checkout?: string }>;
 
 // Autopilot Academy course library (handoff page 1): hero, Program 1 grid, Free vs Pro pricing, workshop band.
 export default async function CoursesPage({ searchParams }: { searchParams: Search }) {
-  const { courses: ACADEMY_COURSES, prices: PRICES, videos: ACADEMY_VIDEOS, program: PROGRAM } = await getAcademy();
+  const [{ courses: ACADEMY_COURSES, prices: PRICES, videos: ACADEMY_VIDEOS, program: PROGRAM }, c] = await Promise.all([getAcademy(), pageContent("courses")]);
+  const picks = c.l("pickerQuestions");
   const live = ACADEMY_COURSES.filter(isLive);
   const first = live[0];
   const PICKS = ACADEMY_COURSES.filter((c) => c.no <= 3);
@@ -34,14 +36,12 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
 
       <section className="ga-hero">
         <div>
-          <p className="ga-eyebrow">Autopilot Academy · Free courses</p>
+          <p className="ga-eyebrow">{c.t("heroEyebrow")}</p>
           <h1>
-            Get more customers.
-            <br />
-            Learn it free. Build it this week.
+            <Rich text={c.t("heroTitle")} />
           </h1>
           <p className="ga-lead">
-            Short, practical courses for salons, barbers, spas, studios and other owner-run businesses. Every lesson is free. Go Pro when you want the workbook, templates and feedback to get it done.
+            <Rich text={c.t("heroLead")} />
           </p>
           <div className="ga-hero-ctas">
             {first ? (
@@ -54,22 +54,22 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
               </a>
             )}
             <Link href="/scorecard" className="ga-btn is-ghost">
-              Take the 3-minute scorecard
+              {c.t("heroScorecard")}
             </Link>
           </div>
-          <p className="ga-small">No card needed to start · Your progress is saved</p>
+          <p className="ga-small">{c.t("heroSmall")}</p>
         </div>
         {ACADEMY_VIDEOS.whyLearn ? (
           <VideoEmbed src={ACADEMY_VIDEOS.whyLearn} title="Why learn with George" />
         ) : (
           <div className="ga-picker">
             <p className="ga-eyebrow" style={{ margin: 0 }}>
-              Not sure where to start?
+              {c.t("pickerTitle")}
             </p>
-            {PICKS.map((c, i) => (
-              <p key={c.slug}>
-                <b>{["People don’t get what you do?", "Quotes and DMs that went quiet?", "Not showing up on Google?"][i]}</b>
-                <Link href={`/courses/${c.slug}`}>{c.title} →</Link>
+            {PICKS.map((p, i) => (
+              <p key={p.slug}>
+                {picks[i] && <b>{picks[i]}</b>}
+                <Link href={`/courses/${p.slug}`}>{p.title} →</Link>
               </p>
             ))}
           </div>
@@ -81,29 +81,29 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           <div>
             <p className="ga-eyebrow">Program {PROGRAM.no}</p>
             <h2>{PROGRAM.title}</h2>
-            <p>Five courses, in a suggested order. Start with any of them.</p>
+            <p>{c.t("programText")}</p>
           </div>
           <p className="ga-small">
             {live.length} open now · {ACADEMY_COURSES.length - live.length} coming soon
           </p>
         </div>
-        <Suspense fallback={<Grid progress={{}} courses={ACADEMY_COURSES} programNo={PROGRAM.no} />}>
-          <GridWithProgress courses={ACADEMY_COURSES} programNo={PROGRAM.no} />
+        <Suspense fallback={<Grid progress={{}} courses={ACADEMY_COURSES} cert={[c.t("certTitle"), c.t("certText")]} />}>
+          <GridWithProgress courses={ACADEMY_COURSES} cert={[c.t("certTitle"), c.t("certText")]} />
         </Suspense>
       </section>
 
       <section className="ga-sec ga-center" id="pricing">
-        <p className="ga-eyebrow">Free vs Pro</p>
-        <h2>Learn it free. Go Pro to get it done.</h2>
-        <p>Every lesson and video is free, forever. Pro is the doing part.</p>
+        <p className="ga-eyebrow">{c.t("pricingEyebrow")}</p>
+        <h2>{c.t("pricingTitle")}</h2>
+        <p>{c.t("pricingText")}</p>
         <div className="ga-prices">
           <div className="ga-price">
             <h3>Free</h3>
             <div className="ga-price-amt">$0</div>
             <ul>
-              <li>All lessons and videos</li>
-              <li>Do-it-now tasks</li>
-              <li>Progress saved</li>
+              {c.l("freeList").map((x) => (
+                <li key={x}>{x}</li>
+              ))}
             </ul>
             {first ? (
               <Link href={lessonPath(first.slug, 1)} className="ga-btn is-ghost is-wide">
@@ -116,15 +116,15 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             )}
           </div>
           <div className="ga-price">
-            <h3>Pro, one course</h3>
+            <h3>{c.t("proTitle")}</h3>
             <div className="ga-price-amt">
               {money(PRICES.pro)}
               <small>once</small>
             </div>
             <ul>
-              <li>Workbook and templates</li>
-              <li>Feedback from George on your work</li>
-              <li>Keep it forever</li>
+              {c.l("proList").map((x) => (
+                <li key={x}>{x}</li>
+              ))}
             </ul>
             <a href={first ? `/courses/${first.slug}#pro` : "#program"} className="ga-btn is-ghost is-wide">
               Go Pro
@@ -132,7 +132,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           </div>
           <AllAccessCard prices={PRICES} />
           <div className="ga-price">
-            <h3>Customer Growth Program</h3>
+            <h3>{c.t("programTitle")}</h3>
             <div className="ga-price-amt">
               {money(PRICES.program)}
               <small>once</small>
@@ -141,9 +141,9 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
               {programOpen(ACADEMY_COURSES) ? "All 5 courses are live" : "Opens when all 5 courses are live"}
             </p>
             <ul>
-              <li>Pro for all 5 courses</li>
-              <li>Live build day with George</li>
-              <li>Certificate in Customer Growth</li>
+              {c.l("programList").map((x) => (
+                <li key={x}>{x}</li>
+              ))}
             </ul>
             {programOpen(ACADEMY_COURSES) ? (
               <form action="/api/academy/checkout" method="post">
@@ -159,7 +159,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             )}
           </div>
         </div>
-        <p className="ga-note">Prices in Canadian dollars. 14-day refund on every paid option.</p>
+        <p className="ga-note">{c.t("pricingNote")}</p>
         <Suspense fallback={null}>
           <ManageSubscription />
         </Suspense>
@@ -171,21 +171,21 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
   );
 }
 
-async function GridWithProgress({ courses, programNo }: { courses: Course[]; programNo: number }) {
+async function GridWithProgress({ courses, cert }: { courses: Course[]; cert: string[] }) {
   await connection();
   const viewer = await getViewer();
-  return <Grid progress={await getAllProgress(viewer?.id)} courses={courses} programNo={programNo} />;
+  return <Grid progress={await getAllProgress(viewer?.id)} courses={courses} cert={cert} />;
 }
 
-function Grid({ progress, courses, programNo }: { progress: Record<string, number>; courses: Course[]; programNo: number }) {
+function Grid({ progress, courses, cert }: { progress: Record<string, number>; courses: Course[]; cert: string[] }) {
   return (
     <div className="ga-grid">
       {courses.map((c) => (
         <CourseCard key={c.slug} c={c} done={progress[c.slug] ?? 0} />
       ))}
       <div className="ga-card is-cert">
-        <h3>Certificate in Customer Growth</h3>
-        <p>Finish all 5 courses with Pro to earn it. Opens when Program {programNo} is complete.</p>
+        <h3>{cert[0]}</h3>
+        <p>{cert[1]}</p>
         <WaitlistForm list="program" button="Get notified" compact />
       </div>
     </div>

@@ -2606,6 +2606,36 @@ export type Database = {
         }
         Relationships: []
       }
+      scorecard_results: {
+        Row: {
+          answers: Json
+          band: string
+          created_at: string
+          email: string | null
+          first_name: string | null
+          id: string
+          score: number
+        }
+        Insert: {
+          answers?: Json
+          band: string
+          created_at?: string
+          email?: string | null
+          first_name?: string | null
+          id?: string
+          score: number
+        }
+        Update: {
+          answers?: Json
+          band?: string
+          created_at?: string
+          email?: string | null
+          first_name?: string | null
+          id?: string
+          score?: number
+        }
+        Relationships: []
+      }
       session_types: {
         Row: {
           active: boolean
@@ -2675,6 +2705,27 @@ export type Database = {
           currency?: string
           fee_minor?: number
           id?: string
+        }
+        Relationships: []
+      }
+      site_content: {
+        Row: {
+          data: Json
+          page: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          data?: Json
+          page: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          data?: Json
+          page?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }

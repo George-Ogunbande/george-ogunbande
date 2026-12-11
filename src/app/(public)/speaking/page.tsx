@@ -3,61 +3,44 @@ import Link from "next/link";
 import { ArrowUpRight, Briefcase, Mic, MessagesSquare, PenTool, Presentation, Users } from "lucide-react";
 import { TalkBands } from "../TalkBands";
 import { ClosingCta, FaqSection, IconCards, PageHero, StepsBand } from "../PageBits";
-import { FAQ, TALKS, mail } from "../content";
+import { mail } from "../content";
+import { Rich } from "@/components/Rich";
+import { pageContent } from "@/lib/site-content/server";
 
-export const metadata: Metadata = {
-  title: "Speaking & workshops",
-  description:
-    "Book George Ogunbande for keynotes, panel conversations and practical workshops on building on a small budget, moving from ideas to execution, and people, AI and the future of work.",
-  alternates: { canonical: "/speaking" },
-};
+const FORMAT_ICONS = [Mic, MessagesSquare, PenTool];
 
-const FORMATS = [
-  { icon: Mic, title: "Keynotes", text: "A focused talk that leaves the room with one clear idea and a next step to act on." },
-  { icon: MessagesSquare, title: "Panel conversations", text: "Honest, practical answers on building a business, leading people and handling change." },
-  { icon: PenTool, title: "Workshops", text: "Hands-on sessions where teams work through a real problem and leave with a plan." },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await pageContent("speaking");
+  return { title: c.t("metaTitle"), description: c.t("metaDescription"), alternates: { canonical: "/speaking" } };
+}
 
-const WHO = [
-  { icon: Briefcase, title: "Business associations", text: "Founders and small business owners who want ideas they can use on Monday." },
-  { icon: Presentation, title: "Conferences and events", text: "A practical voice on brand, execution and the future of work." },
-  { icon: Users, title: "Leadership and HR teams", text: "Sessions on role clarity, change, and bringing people along with new tools." },
-];
 
-const STEPS = [
-  { title: "Share the brief", text: "Your date, location, audience and what a useful outcome would look like." },
-  { title: "Shape the session", text: "Agree the format and tailor the talk to the people in the room." },
-  { title: "Deliver", text: "A practical, engaging session built around something the room can act on." },
-  { title: "Follow through", text: "Talk about next steps, from books for the team to a follow-up workshop." },
-];
 
-export default function SpeakingPage() {
+
+export default async function SpeakingPage() {
+  const [c, shared] = await Promise.all([pageContent("speaking"), pageContent("shared")]);
   return (
     <div className="gx-home gx-ab">
       <PageHero
-        eyebrow="Speaking & workshops"
-        title={
-          <>
-            Give the room
-            <br />
-            something to <em>act on.</em>
-          </>
-        }
-        lead="For founders, teams and organizations ready to turn a conversation into a practical next step. Keynotes, panels and workshops, tailored to your audience."
+        eyebrow={c.t("heroEyebrow")}
+        title={<Rich text={c.t("heroTitle")} />}
+        lead={<Rich text={c.t("heroLead")} />}
         actions={
           <>
             <Link href="/book" className="gx-btn gx-btn-gold">
-              Book George to speak <ArrowUpRight size={15} />
+              {c.t("heroCta1")} <ArrowUpRight size={15} />
             </Link>
             <a href={mail("Speaking enquiry")} className="gx-btn gx-ab-ghost">
-              Email George
+              {c.t("heroCta2")}
             </a>
           </>
         }
         aside={
           <ul className="gx-pg-formats">
-            {FORMATS.map(({ icon: Icon, title, text }) => (
-              <li key={title}>
+            {c.i("formats").map(({ title, text }, i) => {
+              const Icon = FORMAT_ICONS[i % FORMAT_ICONS.length];
+              return (
+              <li key={i}>
                 <span aria-hidden="true">
                   <Icon size={20} />
                 </span>
@@ -66,7 +49,8 @@ export default function SpeakingPage() {
                   {text}
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
         }
       />
@@ -74,47 +58,37 @@ export default function SpeakingPage() {
       <section className="gx-sec">
         <div className="gx-head">
           <div>
-            <p className="gx-eyebrow">Talks</p>
+            <p className="gx-eyebrow">{c.t("talksEyebrow")}</p>
             <h2>
-              Four talks.
-              <br />
-              <em>Each one tailored.</em>
+              <Rich text={c.t("talksTitle")} />
             </h2>
           </div>
-          <p className="gx-aside">Hover or tap a talk to see who it is for and what it covers. Each can run as a keynote, a panel or a workshop.</p>
+          <p className="gx-aside">{c.t("talksAside")}</p>
         </div>
-        <TalkBands talks={TALKS} />
+        <TalkBands talks={shared.i("talks").map((t) => [t.title, t.who, t.text])} />
       </section>
 
       <section className="gx-sec gx-pg-tight">
         <div className="gx-head">
           <div>
-            <p className="gx-eyebrow">Who books George</p>
+            <p className="gx-eyebrow">{c.t("whoEyebrow")}</p>
             <h2>
-              Rooms full of people
-              <br />
-              <em>building something.</em>
+              <Rich text={c.t("whoTitle")} />
             </h2>
           </div>
-          <p className="gx-aside">From a small association breakfast to a company-wide session, the goal is the same: a clear idea and a next step.</p>
+          <p className="gx-aside">{c.t("whoAside")}</p>
         </div>
-        <IconCards items={WHO} />
+        <IconCards items={c.i("who")} icons={[Briefcase, Presentation, Users]} />
       </section>
 
       <StepsBand
-        eyebrow="How it works"
-        title={
-          <>
-            From the brief
-            <br />
-            to the <em>room.</em>
-          </>
-        }
-        aside="Four steps from your first enquiry to the session itself."
-        steps={STEPS}
+        eyebrow={c.t("stepsEyebrow")}
+        title={<Rich text={c.t("stepsTitle")} />}
+        aside={c.t("stepsAside")}
+        steps={c.i("steps")}
       />
 
-      <FaqSection items={[FAQ[4], FAQ[5], FAQ[6]]} intro="Answers about formats, tailoring and booking George for your event." />
+      <FaqSection items={c.i("faq")} intro={c.t("faqIntro")} />
 
       <ClosingCta />
     </div>

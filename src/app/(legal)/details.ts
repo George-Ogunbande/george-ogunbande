@@ -4,8 +4,6 @@ import { getBrand } from "@/lib/brand";
 import { getPlatformSettings } from "@/lib/platform";
 import { siteHost } from "@/lib/email/site";
 
-// Shown at the top of each legal page. Change it whenever the wording changes.
-export const LEGAL_EFFECTIVE = "December 11, 2026";
 export { MAILING_ADDRESS as LEGAL_ADDRESS } from "@/lib/email/site";
 
 // Business name, web address and contact email for the legal pages.

@@ -3,29 +3,30 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, Mail, MessageCircle, Mic } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
-import { CONTACT_TOPICS } from "@/lib/help";
+import { pageContent } from "@/lib/site-content/server";
 import { getPlatformSettings, whatsappLink } from "@/lib/platform";
 import { sendContactMessage } from "./actions";
 import { Select } from "@/components/dash/Select";
 
-export const metadata: Metadata = {
-  title: "Get in touch",
-  description: "A question about the books, a talk for your team or help with your business? Send George a note and hear back within two working days.",
-  alternates: { canonical: "/contact" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await pageContent("contact");
+  return { title: c.t("metaTitle"), description: c.t("metaDescription"), alternates: { canonical: "/contact" } };
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const c = await pageContent("contact");
+  const topics = c.l("topics");
   return (
     <div className="et-mkt">
       <section className="et-mkt-hero is-tight">
-        <h1>Get in touch</h1>
-        <p>A question about the books, a talk for your team or help with your business? Send George a note and you&apos;ll hear back within two working days.</p>
+        <h1>{c.t("title")}</h1>
+        <p>{c.t("lead")}</p>
       </section>
 
       <div className="et-mkt-contact">
         <section className="et-card">
           <div className="et-card-head">
-            <h2>Send a message</h2>
+            <h2>{c.t("formTitle")}</h2>
           </div>
           <ActionForm action={sendContactMessage} className="et-form et-card-pad">
             <div className="et-form-grid">
@@ -39,8 +40,8 @@ export default function ContactPage() {
               </div>
               <div className="et-field">
                 <label htmlFor="c-topic">What&apos;s this about?</label>
-                <Select id="c-topic" name="topic" defaultValue={CONTACT_TOPICS[0]}>
-                  {CONTACT_TOPICS.map((t) => (
+                <Select id="c-topic" name="topic" defaultValue={topics[0]}>
+                  {topics.map((t) => (
                     <option key={t}>{t}</option>
                   ))}
                 </Select>
@@ -69,15 +70,15 @@ export default function ContactPage() {
           <Link href="/book" className="et-card et-card-pad et-mkt-help-card">
             <Mic size={20} />
             <div>
-              <b>Book George</b>
-              <small>Keynotes, workshops and consulting enquiries go through the booking page.</small>
+              <b>{c.t("bookTitle")}</b>
+              <small>{c.t("bookText")}</small>
             </div>
           </Link>
           <Link href="/help" className="et-card et-card-pad et-mkt-help-card">
             <BookOpen size={20} />
             <div>
-              <b>Help</b>
-              <small>Quick answers about the free chapter, the workshop, courses and refunds.</small>
+              <b>{c.t("helpTitle")}</b>
+              <small>{c.t("helpText")}</small>
             </div>
           </Link>
         </aside>

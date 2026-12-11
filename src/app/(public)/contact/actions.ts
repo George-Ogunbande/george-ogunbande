@@ -4,7 +4,7 @@ import { esc } from "@/lib/email/layout";
 import { sendEmail, sentRecently } from "@/lib/email/send";
 import { getPlatformSettings } from "@/lib/platform";
 import type { FormState } from "@/lib/form-state";
-import { CONTACT_TOPICS as TOPICS } from "@/lib/help";
+import { pageContent } from "@/lib/site-content/server";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -15,7 +15,8 @@ export async function sendContactMessage(_prev: FormState, fd: FormData): Promis
 
   const name = String(fd.get("name") ?? "").trim().slice(0, 100);
   const email = String(fd.get("email") ?? "").trim().toLowerCase().slice(0, 200);
-  const topic = TOPICS.find((t) => t === fd.get("topic")) ?? TOPICS[0];
+  const TOPICS = (await pageContent("contact")).l("topics");
+  const topic = TOPICS.find((t) => t === fd.get("topic")) ?? TOPICS[0] ?? "Something else";
   const reference = String(fd.get("reference") ?? "").trim().slice(0, 80);
   const message = String(fd.get("message") ?? "").trim().slice(0, 5000);
   if (name.length < 2) return { error: "Please tell us your name." };

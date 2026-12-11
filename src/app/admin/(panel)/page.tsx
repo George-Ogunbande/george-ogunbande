@@ -9,10 +9,8 @@ import {
   CheckCircle2,
   ExternalLink,
   MessagesSquare,
-  PenLine,
   Plus,
   Truck,
-  UserCheck,
   Users,
   Wallet,
   type LucideIcon,
@@ -46,7 +44,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const weekAgo = new Date(now.getTime() - 7 * DAY).toISOString();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
-  const [users, newUsers, published, drafts, openChats, reviews, scheduled, revenue, daily, recent, feed, books, bookDrafts, bookSales, toSend, newBookings, confirmedBookings, stuckOrders] =
+  const [users, newUsers, , , openChats, , scheduled, revenue, daily, recent, feed, books, bookDrafts, bookSales, toSend, newBookings, confirmedBookings, stuckOrders] =
     await Promise.all([
       db.from("profiles").select("id", count),
       db.from("profiles").select("id", count).gte("created_at", weekAgo),

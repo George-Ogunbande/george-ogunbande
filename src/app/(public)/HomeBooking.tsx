@@ -4,6 +4,7 @@ import { getSchedulingSettings, getSessionTypes } from "@/lib/data/scheduling";
 import { dateKey, localDate } from "@/lib/scheduling";
 import { formatPrice } from "@/lib/format";
 import { SlotPicker } from "./consult/SlotPicker";
+import { pageContent } from "@/lib/site-content/server";
 
 // The Calendly-style booking on the home page. Hidden until a session type is switched on in Admin > Consulting.
 export function HomeBooking() {
@@ -16,15 +17,15 @@ export function HomeBooking() {
 
 async function Picker() {
   await connection();
-  const [types, settings] = await Promise.all([getSessionTypes(), getSchedulingSettings()]);
+  const [types, settings, c] = await Promise.all([getSessionTypes(), getSchedulingSettings(), pageContent("home")]);
   if (!types.length) return null;
   const today = localDate(Date.now(), settings.timezone);
   return (
     <div className="gx-bc" id="book-call">
       <div className="gx-bc-head">
-        <p className="gx-eyebrow">02 / Book a call</p>
-        <h3>Pick a time that suits you</h3>
-        <p>Choose a session, see the open times in your own time zone and get a confirmation straight away.</p>
+        <p className="gx-eyebrow">{c.t("bookEyebrow")}</p>
+        <h3>{c.t("bookTitle")}</h3>
+        <p>{c.t("bookText")}</p>
       </div>
       <SlotPicker
         types={types.map((t) => ({ id: t.id, title: t.title, description: t.description, minutes: t.duration_minutes, note: t.location_note, price: t.price_minor > 0 ? formatPrice(t.price_minor, t.currency) : null }))}

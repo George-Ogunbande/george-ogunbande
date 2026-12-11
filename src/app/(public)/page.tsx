@@ -10,27 +10,33 @@ import { BookTabs } from "./BookTabs";
 import { HomeBooking } from "./HomeBooking";
 import { JsonLd, person } from "@/lib/seo";
 import { ClosingCta, ConsultingCards, FaqSection } from "./PageBits";
-import { AMAZON, INSTAGRAM, LINKEDIN, FAQ, FRAMEWORKS, TALKS, mail } from "./content";
+import { INSTAGRAM, LINKEDIN } from "./content";
+import { Paras, Rich, plain } from "@/components/Rich";
+import { pageContent } from "@/lib/site-content/server";
 
 // George's home page, built from the approved design. Copy lives here; the bookshop itself is /books (Admin > Books).
 
-export const metadata: Metadata = {
-  title: { absolute: "George Ogunbande | Author, Speaker & Business Strategist" },
-  description: "Author, speaker and business strategist. Books, talks and consulting that help owner-run businesses fill their calendar and keep clients coming back.",
-  alternates: { canonical: "/" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await pageContent("home");
+  return { title: { absolute: c.t("metaTitle") }, description: c.t("metaDescription"), alternates: { canonical: "/" } };
+}
+
+const external = (href: string) => /^https?:/i.test(href);
 
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return <p className={`gx-eyebrow${light ? " is-light" : ""}`}>{children}</p>;
 }
 
-export default function Home() {
+export default async function Home() {
+  const [c, shared] = await Promise.all([pageContent("home"), pageContent("shared")]);
+  const ideas = c.i("ideas");
+  const idea = (n: number) => ideas[n] ?? { tag: "", title: "", text: "", art: "" };
   return (
     <div className="gx-home">
       <JsonLd
         data={person({
           name: "George Ogunbande",
-          description: "Author, HR professional and business strategist. George helps founders and small business owners turn big ideas into clear decisions and practical next steps.",
+          description: plain(c.t("metaDescription")),
           image: "/author/cover-smbb.jpg",
           sameAs: [LINKEDIN, INSTAGRAM],
         })}
@@ -43,21 +49,19 @@ export default function Home() {
           <div className="gx-hero-body">
             <div className="gx-hero-main">
               <h1>
-                Fill your calendar.
-                <br />
-                <em>Keep clients coming back.</em>
+                <Rich text={c.t("heroTitle")} />
               </h1>
             </div>
             <div className="gx-hero-side">
               <p className="gx-lead">
-                I help owner-run service businesses get more clients and keep them, with simple systems and AI that work even when you&apos;re not. Through books, talks and hands-on help.
+                <Rich text={c.t("heroLead")} />
               </p>
               <div className="gx-row">
                 <Link href="/client-engine" className="gx-btn gx-btn-gold">
-                  Save my free workshop seat
+                  {c.t("heroCta1")}
                 </Link>
                 <Link href="/books" className="gx-btn gx-ab-ghost">
-                  Explore my books
+                  {c.t("heroCta2")}
                 </Link>
               </div>
             </div>
@@ -73,28 +77,25 @@ export default function Home() {
       {/* My story */}
       <section className="gx-story" id="work">
         <div className="gx-story-top">
-          <h2>My Story</h2>
+          <h2>{c.t("storyTitle")}</h2>
           <div className="gx-story-right">
-            <ScrollFillText
-              paragraphs={[
-                "I’m George Ogunbande: author, HR professional and builder of client systems for small businesses. I write and speak about the decisions behind a business: what to build, how to work, and who to bring along.",
-                "Building a business asks you to wear many hats. I start with the real problem, bring people along, and make the next step practical.",
-              ]}
-            />
+            <ScrollFillText paragraphs={c.l("storyParas")} />
           </div>
         </div>
         <InView className="gx-story-cards">
           <div className="gx-story-card is-dark">
-            <span>Books</span>
-            <CountUp to={2} />
+            <span>{c.t("stat1Label")}</span>
+            <CountUp to={Number(c.t("stat1Count")) || 0} />
             <p>
-              <em>Small Money Big Brand</em> and <em>Tales Told by an Idiot</em>
+              <Rich text={c.t("stat1Text")} />
             </p>
           </div>
           <div className="gx-story-card">
-            <span>Frameworks</span>
-            <CountUp to={6} />
-            <p>Practical tools inside Small Money Big Brand, from first idea to a team that lasts</p>
+            <span>{c.t("stat2Label")}</span>
+            <CountUp to={Number(c.t("stat2Count")) || 0} />
+            <p>
+              <Rich text={c.t("stat2Text")} />
+            </p>
           </div>
         </InView>
       </section>
@@ -102,48 +103,32 @@ export default function Home() {
       {/* Books */}
       <section className="gx-sec" id="books">
         <BookTabs
-          books={[
-            {
-              tab: "Small Money Big Brand",
-              eyebrow: "The books",
-              title: "Small Money Big Brand",
-              lead: "Build a powerful brand, win loyal customers, and create lasting impact, even on a tight budget.",
-              body: "For aspiring founders and small business owners. Six chapters connect how you think, understand customers, build systems, organize a team, show up, and keep the customers you earn.",
-              cover: "/author/smbb-hand.webp",
-              coverAlt: "A hand holding a copy of Small Money Big Brand",
-              photo: true,
-              primary: { label: "Buy the book", href: "/books/small-money-big-brand" },
-              links: [
-                { label: "Buy on Amazon.ca", href: AMAZON, external: true },
-                { label: "Read the free chapter", href: "#free-chapter" },
-              ],
-            },
-            {
-              tab: "Tales Told by an Idiot",
-              eyebrow: "Stories · Mistakes · Lessons",
-              title: "Tales Told by an Idiot",
-              lead: "Sixteen business mistakes and the lessons they leave behind.",
-              body: "Coming soon. Join the waitlist and you'll be first to know when copies are ready.",
-              cover: "/author/tales-hand.webp",
-              coverAlt: "A hand pulling Tales Told by an Idiot from a bookshelf",
-              photo: true,
-              primary: { label: "Join the waitlist", href: "/books#tales" },
-              links: [{ label: "Enquire about a direct order", href: mail("Direct order: Tales Told by an Idiot") }],
-            },
-          ]}
+          books={c.i("books").map((b) => ({
+            tab: b.tab,
+            eyebrow: b.eyebrow,
+            title: b.title,
+            lead: b.lead,
+            body: b.body,
+            cover: b.cover,
+            coverAlt: b.coverAlt,
+            photo: true,
+            primary: { label: b.primaryLabel, href: b.primaryHref || "/books", external: external(b.primaryHref) },
+            links: [
+              { label: b.link1Label, href: b.link1Href, external: external(b.link1Href) },
+              { label: b.link2Label, href: b.link2Href, external: external(b.link2Href) },
+            ].filter((l) => l.label && l.href),
+          }))}
         />
 
         <div className="gx-fw">
           <div className="gx-fw-head">
-            <Eyebrow>Inside Small Money Big Brand</Eyebrow>
+            <Eyebrow>{c.t("fwEyebrow")}</Eyebrow>
             <h2>
-              Six frameworks.
-              <br />
-              One business to build.
+              <Rich text={c.t("fwTitle")} />
             </h2>
-            <p>From the first idea to a team that lasts, each framework turns a big question into a practical next step.</p>
+            <p>{c.t("fwText")}</p>
           </div>
-          <FrameworkCards items={FRAMEWORKS} />
+          <FrameworkCards items={shared.i("frameworks").map((f) => ({ name: f.name, title: f.title, text: f.text }))} />
         </div>
 
       </section>
@@ -157,17 +142,13 @@ export default function Home() {
           </div>
           <div className="gx-meet-copy">
             <h2>
-              <span>Author &amp; founder</span>
-              <b>George</b>
-              <b>Ogunbande</b>
+              <span>{c.t("meetKicker")}</span>
+              <b>{c.t("meetFirst")}</b>
+              <b>{c.t("meetLast")}</b>
             </h2>
-            <p>I’m an author, founder, and HR professional. My work sits where people, strategy, and business growth meet.</p>
-            <p>Building a business asks you to wear many hats. My experience in human resources, entrepreneurship, and board governance shapes how I think about the work: start with the real problem, bring people along, and make the next step practical.</p>
-            <p>
-              I build simple client systems and AI tools for owner-run businesses, and I’m the author of <em>Small Money Big Brand</em> and <em>Tales Told by an Idiot</em>. Through my books, speaking, and consulting, I explore what it takes to turn ambition into something that works.
-            </p>
+            <Paras text={c.t("meetBody")} />
             <Link href="/about" className="gx-btn gx-btn-navy gx-meet-btn">
-              Read more <ArrowUpRight size={18} />
+              {c.t("meetButton")} <ArrowUpRight size={18} />
             </Link>
           </div>
         </div>
@@ -177,18 +158,15 @@ export default function Home() {
       <section className="gx-sec" id="consulting">
         <div className="gx-head">
           <div>
-            <Eyebrow>01 / Business &amp; HR consulting</Eyebrow>
+            <Eyebrow>{c.t("csEyebrow")}</Eyebrow>
             <h2>
-              Better business.
-              <br />
-              <em>Built around people.</em>
+              <Rich text={c.t("csTitle")} />
             </h2>
           </div>
           <div className="gx-aside">
-            <p>Practical support at the intersection of people and business: the strategy, systems, and conversations that help your organization move forward.</p>
-            <p>For business owners and people leaders facing unclear priorities, growing teams, or HR processes that need more structure.</p>
+            <Paras text={c.t("csAside")} />
             <Link href="/book" className="gx-btn gx-btn-navy">
-              Discuss your business <ArrowUpRight size={15} />
+              {c.t("csButton")} <ArrowUpRight size={15} />
             </Link>
           </div>
         </div>
@@ -201,16 +179,14 @@ export default function Home() {
         <div className="gx-sec">
           <div className="gx-head">
             <div>
-              <Eyebrow light>02 / Speaking &amp; workshops</Eyebrow>
+              <Eyebrow light>{c.t("spEyebrow")}</Eyebrow>
               <h2>
-                Give the room
-                <br />
-                <em>something to act on.</em>
+                <Rich text={c.t("spTitle")} />
               </h2>
             </div>
-            <p className="gx-aside">For founders, teams, and organizations ready to turn a conversation into a practical next step.</p>
+            <p className="gx-aside">{c.t("spAside")}</p>
           </div>
-          <TalkBands talks={TALKS} />
+          <TalkBands talks={shared.i("talks").map((t) => [t.title, t.who, t.text])} />
         </div>
       </section>
 
@@ -230,24 +206,29 @@ export default function Home() {
               </span>
             </div>
             <ul className="gx-chapter-tags">
-              <li>Chapter one</li>
-              <li>Growth checklist</li>
-              <li>Free</li>
+              {c.l("chTags").map((t) => (
+                <li key={t}>{t}</li>
+              ))}
             </ul>
           </div>
           <div className="gx-chapter-copy">
-            <Eyebrow light>Notes for your next move</Eyebrow>
+            <Eyebrow light>{c.t("chEyebrow")}</Eyebrow>
             <h2>
-              Keep good ideas
-              <br />
-              <em>close at hand.</em>
+              <Rich text={c.t("chTitle")} />
             </h2>
             <p className="gx-lead">
-              Start <em>Small Money Big Brand</em> today. Leave your email and the first chapter is yours, with a checklist to put it to work.
+              <Rich text={c.t("chLead")} />
             </p>
             <ul className="gx-chapter-list">
-              <li><span><BookOpen size={16} /></span><div><b>Chapter one</b>The opening chapter of the book, free to read today.</div></li>
-              <li><span><ListChecks size={16} /></span><div><b>The growth checklist</b>A short list to help you put the chapter to work in your business.</div></li>
+              {c.i("chItems").map((it, i) => (
+                <li key={i}>
+                  <span>{i % 2 ? <ListChecks size={16} /> : <BookOpen size={16} />}</span>
+                  <div>
+                    <b>{it.title}</b>
+                    {it.text}
+                  </div>
+                </li>
+              ))}
             </ul>
             <FreeChapterForm />
           </div>
@@ -258,17 +239,15 @@ export default function Home() {
       <section className="gx-sec" id="insights">
         <div className="gx-head">
           <div>
-            <Eyebrow>Ideas to put to work</Eyebrow>
+            <Eyebrow>{c.t("insEyebrow")}</Eyebrow>
             <h2>
-              A little clarity.
-              <br />
-              <em>A better next step.</em>
+              <Rich text={c.t("insTitle")} />
             </h2>
           </div>
           <div className="gx-aside gx-ins-aside">
-            <p>Short, practical prompts for how you build, lead, and execute.</p>
+            <p>{c.t("insAside")}</p>
             <Link href="/free-chapter" className="gx-btn gx-btn-navy">
-              Get the free chapter <ArrowUpRight size={15} />
+              {c.t("insButton")} <ArrowUpRight size={15} />
             </Link>
           </div>
         </div>
@@ -276,18 +255,14 @@ export default function Home() {
           <div className="gx-ins-card is-feature">
             <div className="gx-idea-art is-stone">
               <span>
-                Think.
-                <br />
-                <em>Solve.</em>
-                <br />
-                Act.
+                <Rich text={idea(0).art} />
               </span>
               <i>01</i>
             </div>
             <div className="gx-ins-body">
-              <span className="gx-ins-tag">Business strategy</span>
-              <h3>Before you spend, get clear.</h3>
-              <p>Three questions to ask before your next business investment.</p>
+              <span className="gx-ins-tag">{idea(0).tag}</span>
+              <h3>{idea(0).title}</h3>
+              <p>{idea(0).text}</p>
             </div>
           </div>
           <div className="gx-ins-side">
@@ -299,15 +274,13 @@ export default function Home() {
                   <circle cx="130" cy="40" r="30" />
                 </svg>
                 <small>
-                  People make
-                  <br />
-                  the difference.
+                  <Rich text={idea(1).art} />
                 </small>
               </div>
               <div className="gx-ins-body">
-                <span className="gx-ins-tag">People &amp; culture</span>
-                <h3>Make expectations a conversation.</h3>
-                <p>A simple starting point for a more useful performance check-in.</p>
+                <span className="gx-ins-tag">{idea(1).tag}</span>
+                <h3>{idea(1).title}</h3>
+                <p>{idea(1).text}</p>
               </div>
             </div>
             <div className="gx-ins-card">
@@ -318,15 +291,13 @@ export default function Home() {
                   <circle cx="116" cy="54" r="44" />
                 </svg>
                 <small>
-                  Make room
-                  <br />
-                  for better work.
+                  <Rich text={idea(2).art} />
                 </small>
               </div>
               <div className="gx-ins-body">
-                <span className="gx-ins-tag">Technology &amp; execution</span>
-                <h3>Give the tool a job.</h3>
-                <p>Start your next automation with the task, not the software.</p>
+                <span className="gx-ins-tag">{idea(2).tag}</span>
+                <h3>{idea(2).title}</h3>
+                <p>{idea(2).text}</p>
               </div>
             </div>
           </div>
@@ -334,7 +305,7 @@ export default function Home() {
       </section>
 
       {/* FAQ */}
-      <FaqSection items={FAQ} intro="Answers about the books, booking George and staying in touch." />
+      <FaqSection items={c.i("faq")} intro={c.t("faqIntro")} />
 
       {/* Closing call to action */}
       <ClosingCta />

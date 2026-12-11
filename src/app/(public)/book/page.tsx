@@ -3,40 +3,28 @@ import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { Select } from "@/components/dash/Select";
 import { BOOKING_FORMATS, BOOKING_TYPES } from "@/lib/booking";
-import { getBrand } from "@/lib/brand";
+import { pageContent } from "@/lib/site-content/server";
 import { sendBookingRequest } from "./actions";
 
-// The name comes from Admin > Settings > Branding; the first word is used as the short name ("George").
-const shortName = (name: string) => name.trim().split(/\s+/)[0] || name;
-
 export async function generateMetadata(): Promise<Metadata> {
-  const brand = await getBrand();
-  return {
-    title: `Book ${shortName(brand.name)}`,
-    description: `Invite ${brand.name} to speak, lead a workshop, or support your business. Tell us about your event and we will reply within two working days.`,
-    alternates: { canonical: "/book" },
-  };
+  const c = await pageContent("book");
+  return { title: c.t("metaTitle"), description: c.t("metaDescription"), alternates: { canonical: "/book" } };
 }
 
-const steps = (who: string) => [
-  ["Send your request", "Tell us what you have in mind. A few lines is enough."],
-  ["We reply in two working days", `We confirm ${who}'s availability and ask any questions.`],
-  ["A short call to shape it", "Together we agree the topic, format and logistics."],
-];
 
 export default async function BookPage() {
-  const who = shortName((await getBrand()).name);
+  const c = await pageContent("book");
   return (
     <div className="et-mkt">
       <section className="et-mkt-hero is-tight">
-        <h1>Book {who}</h1>
-        <p>Keynotes, panels, workshops and consulting. Tell us about your event or your business and we will reply within two working days.</p>
+        <h1>{c.t("title")}</h1>
+        <p>{c.t("lead")}</p>
       </section>
 
       <div className="et-mkt-contact">
         <section className="et-card">
           <div className="et-card-head">
-            <h2>Tell us about your event</h2>
+            <h2>{c.t("formTitle")}</h2>
           </div>
           <ActionForm action={sendBookingRequest} className="et-form et-card-pad">
             <div className="et-form-grid">
@@ -95,20 +83,20 @@ export default async function BookPage() {
 
         <aside className="et-mkt-channels">
           <section className="et-card et-card-pad">
-            <b>What happens next</b>
+            <b>{c.t("nextTitle")}</b>
             <ol>
-              {steps(who).map(([t, d]) => (
-                <li key={t}>
-                  <b>{t}</b>
-                  <small>{d}</small>
+              {c.i("steps").map((st, i) => (
+                <li key={i}>
+                  <b>{st.title}</b>
+                  <small>{st.text}</small>
                 </li>
               ))}
             </ol>
           </section>
           <Link href="/contact" className="et-card et-card-pad et-mkt-help-card">
             <div>
-              <b>Just have a question?</b>
-              <small>Questions about a book, a course or a payment go through the contact page.</small>
+              <b>{c.t("askTitle")}</b>
+              <small>{c.t("askText")}</small>
             </div>
           </Link>
         </aside>

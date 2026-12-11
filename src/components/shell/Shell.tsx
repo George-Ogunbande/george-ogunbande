@@ -122,6 +122,7 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
               { label: "Curated", href: "/admin/blog/curated" },
             ],
           },
+          { label: "Website pages", href: "/admin/pages", icon: Library, area: "pages" },
           { label: "Announcements", href: "/admin/announcements", icon: Megaphone, area: "announcements", feature: "announcements" },
           { label: "Documents", href: "/admin/documents", icon: FileText, area: "documents" },
           { label: "Team", href: "/admin/team", icon: ShieldCheck, area: "team" },

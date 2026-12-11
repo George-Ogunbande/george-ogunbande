@@ -4,11 +4,14 @@ import "../(app)/app.css";
 import { getPlatformSettings, whatsappLink } from "@/lib/platform";
 import { PublicFrame } from "./PublicFrame";
 import { getBrand } from "@/lib/brand";
+import { pageContent } from "@/lib/site-content/server";
+import { Rich } from "@/components/Rich";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const brand = await getBrand();
+  const [brand, c] = await Promise.all([getBrand(), pageContent("shared")]);
   return (
     <PublicFrame
+      footerText={{ tagline: c.t("footerTagline"), chip1: <Rich text={c.t("footerChip1")} />, chip2: c.t("footerChip2"), chip3: c.t("footerChip3") }}
       footerLinks={
         <Suspense fallback={null}>
           <FooterLinks />

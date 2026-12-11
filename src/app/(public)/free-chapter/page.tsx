@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { BookOpen, ListChecks } from "lucide-react";
 import { FreeChapterForm } from "../FreeChapterForm";
+import { Rich } from "@/components/Rich";
+import { pageContent } from "@/lib/site-content/server";
 
-export const metadata: Metadata = {
-  title: "Free chapter: Small Money Big Brand",
-  description:
-    "Read the first chapter of Small Money Big Brand by George Ogunbande, free, with a growth checklist to put it to work in your business.",
-  alternates: { canonical: "/free-chapter" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await pageContent("freeChapter");
+  return { title: c.t("metaTitle"), description: c.t("metaDescription"), alternates: { canonical: "/free-chapter" } };
+}
 
-export default function FreeChapterPage() {
+export default async function FreeChapterPage() {
+  const c = await pageContent("freeChapter");
   return (
     <div className="gx-home">
     <section className="gx-band is-navy">
@@ -20,24 +21,29 @@ export default function FreeChapterPage() {
             <img src="/author/cover-smbb.jpg" alt="Small Money Big Brand by George Ogunbande" />
           </div>
           <ul className="gx-chapter-tags">
-            <li>Chapter one</li>
-            <li>Growth checklist</li>
-            <li>Free</li>
+            {c.l("tags").map((t) => (
+              <li key={t}>{t}</li>
+            ))}
           </ul>
         </div>
         <div className="gx-chapter-copy">
-          <p className="gx-eyebrow is-light">Free chapter</p>
+          <p className="gx-eyebrow is-light">{c.t("eyebrow")}</p>
           <h1>
-            Read chapter one of
-            <br />
-            <em>Small Money Big Brand.</em>
+            <Rich text={c.t("title")} />
           </h1>
           <p className="gx-lead">
-            Leave your email and the first chapter is yours, with a short checklist to help you put it to work in your business.
+            <Rich text={c.t("lead")} />
           </p>
           <ul className="gx-chapter-list">
-            <li><span><BookOpen size={16} /></span><div><b>Chapter one</b>The opening chapter of the book, free to read today.</div></li>
-            <li><span><ListChecks size={16} /></span><div><b>The growth checklist</b>A short list to help you act on what you read.</div></li>
+            {c.i("items").map((it, i) => (
+              <li key={i}>
+                <span>{i % 2 ? <ListChecks size={16} /> : <BookOpen size={16} />}</span>
+                <div>
+                  <b>{it.title}</b>
+                  {it.text}
+                </div>
+              </li>
+            ))}
           </ul>
           <FreeChapterForm />
         </div>
