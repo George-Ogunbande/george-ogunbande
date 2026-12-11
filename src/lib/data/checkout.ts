@@ -173,6 +173,9 @@ export async function createOrder(
 
 // Marks a verified Paystack charge as paid and grants every item. Safe to call more than once: only the call that
 // flips the order from pending (or failed) to success does anything.
+// Where a buyer lands once paid: signed-in buyers stay inside their account, guests get the page that points them to their email.
+const doneUrl = (order: OrderRow) => (order.user_id ? `/library/checkout/complete?order=${order.reference}` : `/checkout/complete?order=${order.reference}&email=${encodeURIComponent(maskEmail(order.email))}`);
+
 export async function fulfillOrder(tx: VerifiedTransaction): Promise<{ ok: boolean; destination?: string; reason?: string }> {
   const db = createAdminClient();
   const { data: order } = await db
@@ -182,7 +185,7 @@ export async function fulfillOrder(tx: VerifiedTransaction): Promise<{ ok: boole
     .maybeSingle();
   if (!order) return { ok: false, reason: "unknown reference" };
   // Guests aren't signed in when they come back from Paystack, so the page tells them which inbox to check.
-  const destination = `/checkout/complete?order=${order.reference}${order.user_id ? "" : `&email=${encodeURIComponent(maskEmail(order.email))}`}`;
+  const destination = doneUrl(order);
   if (order.status === "success") return { ok: true, destination };
   if (tx.status !== "success") {
     // Only a definite failure closes it. "abandoned" or "ongoing" may still turn into a payment.
@@ -210,7 +213,7 @@ export async function completeFreeOrder(orderId: string) {
   const db = createAdminClient();
   const { data: order } = await db.from("orders").select(ORDER_COLUMNS).eq("id", orderId).maybeSingle();
   if (!order || order.total_minor !== 0) return { ok: false as const };
-  return completeOrder(order, new Date().toISOString(), `/checkout/complete?order=${order.reference}${order.user_id ? "" : `&email=${encodeURIComponent(maskEmail(order.email))}`}`);
+  return completeOrder(order, new Date().toISOString(), doneUrl(order));
 }
 
 // Writes a note on a paid order that needs a person to finish it. The dashboard counts these ("Paid, but ...").

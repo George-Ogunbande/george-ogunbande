@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { LINKEDIN, INSTAGRAM } from "./content";
 import { usePathname } from "next/navigation";
 import { ArrowRight, BookOpen, Briefcase, ChevronDown, Mail, MapPin, Menu, X } from "lucide-react";
 import { FooterSubscribe } from "./FooterSubscribe";
@@ -41,8 +42,6 @@ const WORK: NavLink[] = [
 ];
 
 export const CONTACT_EMAIL = "info@georgeogunbande.com";
-export const LINKEDIN = "https://www.linkedin.com/in/george-ogunbande-ahrp-66b03525/";
-export const INSTAGRAM = "https://www.instagram.com/georgerocker/";
 
 export function AuthorMark({ light = false }: { light?: boolean }) {
   const brand = useBrand();
@@ -109,8 +108,8 @@ export function PublicFrame({ children, footerLinks }: { children: React.ReactNo
             <Link href="/login" className="gx-login et-public-login">
               Log in
             </Link>
-            <Link href="/book" className="gx-btn gx-btn-navy gx-book">
-              Book a session
+            <Link href="/consult" className="gx-btn gx-btn-navy gx-book">
+              Book a call
             </Link>
             <button
               type="button"

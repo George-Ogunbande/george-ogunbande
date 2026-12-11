@@ -282,6 +282,9 @@
 .gx-splitbtn:hover .gx-split-label, .gx-splitbtn:hover .gx-split-icon { background: #0b161a; }
 .gx-bt-tabs { display: flex; flex-wrap: wrap; gap: 8px 32px; }
 .gx-bt-tabs button { padding: 0 0 2px; border: 0; border-bottom: 1.5px solid transparent; background: none; font: inherit; font-size: clamp(17px, 1.6vw, 22px); font-weight: 500; letter-spacing: -0.035em; color: #9aa5a3; cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+.gx-bt-tabs button { position: relative; }
+.gx-bt-tabs.is-auto button.is-active::after { content: ""; position: absolute; left: 0; bottom: -1.5px; height: 1.5px; width: 100%; background: var(--gx-gold); transform-origin: left; animation: gx-bt-bar var(--bt-ms) linear forwards; }
+@keyframes gx-bt-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .gx-bt-tabs button:hover { color: var(--gx-ink); }
 .gx-bt-tabs button.is-active { color: var(--gx-ink); border-bottom-color: var(--gx-ink); }
 .gx-bt-art { display: grid; place-items: center; min-height: 0; padding: 48px; border-radius: 20px; background: var(--gx-sand); overflow: hidden; }
@@ -717,3 +720,53 @@
 }
 @media (max-width: 1100px) { .gx-ab-work-grid:has(> :nth-child(3):last-child) { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .gx-pg-fw { grid-template-columns: 1fr; } }
+
+
+/* Home page: booking a call */
+.gx-bc{margin-top:56px;padding-top:40px;border-top:1px solid var(--gx-line)}
+.gx-bc-head{max-width:640px;margin:0 auto 24px;text-align:center}
+.gx-bc-head h3{font-size:clamp(24px,3.4vw,34px);line-height:1.15;letter-spacing:-.02em;margin:6px 0 10px}
+.gx-bc-head p:last-child{color:var(--gx-muted);line-height:1.6}
+.gx-bc-skel{height:420px;margin-top:56px;border-radius:16px}
+@media(max-width:640px){.gx-bc{margin-top:40px;padding-top:28px}}
+
+/* Everything on the public side follows the author site look: its palette, serif headings, pill buttons, rounded
+   fields. These rules cover the shared components (cards, buttons, fields, the booking calendar, the cart and checkout)
+   wherever they appear inside the public frame. */
+.gx .et-card { border: 1px solid var(--gx-line); border-radius: 14px; background: #ffffff; box-shadow: none; }
+.gx .et-card-head { border-bottom: 1px solid var(--gx-line); }
+.gx .et-card-head h2, .gx .et-cart-summary h2, .gx .et-cart-empty h2 { font-family: var(--gx-serif); font-weight: 400; font-size: 22px; letter-spacing: -0.01em; color: var(--gx-ink); }
+.gx .et-muted, .gx .et-consult-summary, .gx .et-consult-type span, .gx .et-consult-type small { color: var(--gx-muted); }
+.gx .et-consult-type { border: 1px solid var(--gx-line); border-radius: 14px; background: #ffffff; }
+.gx .et-consult-type:hover { border-color: var(--gx-navy); }
+.gx .et-consult-type.is-on { border-color: var(--gx-navy); background: var(--gx-sand); box-shadow: inset 0 0 0 1px var(--gx-navy); }
+.gx .et-cal-day { border-radius: 999px; }
+.gx .et-cal-day.is-open { background: var(--gx-sand); color: var(--gx-ink); }
+.gx .et-cal-day.is-open:hover { background: var(--gx-gold); }
+.gx .et-cal-day.is-on { background: var(--gx-navy); color: #ffffff; }
+.gx .et-consult-time { border: 1px solid var(--gx-line); border-radius: 999px; background: #ffffff; color: var(--gx-ink); }
+.gx .et-consult-time:hover { border-color: var(--gx-navy); }
+.gx .et-consult-time.is-on { background: var(--gx-navy); border-color: var(--gx-navy); color: #ffffff; }
+.gx .et-icon-btn { border-radius: 999px; }
+.gx .et-btn { height: 44px; padding: 0 22px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.gx .et-btn-sm { height: 36px; padding: 0 16px; }
+.gx .et-btn-primary { background: var(--gx-navy); color: #ffffff; border: 0; }
+.gx .et-btn-primary:hover:not(:disabled) { background: #0b161a; filter: none; }
+.gx .et-btn-ghost { border: 1px solid var(--gx-line); background: #ffffff; color: var(--gx-ink); }
+.gx .et-btn-ghost:hover:not(:disabled) { border-color: var(--gx-navy); }
+.gx .et-field label { font-size: 12.5px; font-weight: 600; color: var(--gx-ink); }
+.gx .et-field input, .gx .et-field textarea, .gx .et-field select { border: 1px solid var(--gx-line); border-radius: 14px; background: #ffffff; color: var(--gx-ink); font: inherit; font-size: 14px; }
+.gx .et-field input, .gx .et-field select { height: 46px; padding: 0 16px; border-radius: 999px; }
+.gx .et-field textarea { padding: 12px 16px; }
+.gx .et-field input:focus, .gx .et-field textarea:focus, .gx .et-field select:focus { outline: none; border-color: var(--gx-navy); box-shadow: 0 0 0 2px var(--gx-sand); }
+.gx .et-flash-err { border-radius: 14px; }
+.gx .et-cart-thumb { background: var(--gx-sand); color: var(--gx-navy); }
+.gx .et-cart-main small { color: var(--gx-gold-ink); }
+.gx .et-cart-summary dl .is-total { border-top-color: var(--gx-line); }
+
+/* Home page: the booking block sits on the page background, so its cards need no outline. */
+.gx-bc { border-top-color: var(--gx-line); }
+.gx-bc-head h3 { font-family: var(--gx-serif); font-weight: 400; color: var(--gx-ink); }
+.gx-bc-head p:last-child { color: var(--gx-muted); }
+.gx-bc .et-card { border: 0; }
+.gx-bc-skel { background: #ffffff; }

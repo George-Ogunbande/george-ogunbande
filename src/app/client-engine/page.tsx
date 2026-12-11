@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CE } from "@/lib/client-engine";
+import { getCE } from "@/lib/data/workshop";
 import { Check, CeFoot, CeMark, Shield } from "./CeParts";
 import { LostSalesCalculator, RegisterForm } from "./CeForms";
 
@@ -9,8 +9,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/client-engine" },
 };
 
-const WHEN = [CE.date || "Date to be announced", CE.time && `${CE.time} MT`, "2 hours"].filter(Boolean) as string[];
-
 const FAQ = [
   ["Is the workshop really free?", "Yes. You'll get the full system in 2 hours. At the end I'll share how to work with me if you want it installed in your business, with no pressure."],
   ["Is this for my kind of business?", "If customers call, book or ask you for a quote, it fits. It works best when one customer is worth $300 or more: contractors, home services, clinics, cleaners, coaches and studios."],
@@ -18,7 +16,9 @@ const FAQ = [
   ["What if I can't make it live?", "Register anyway. Everyone who signs up gets the replay for 72 hours. Live attendees get a bonus only shared on the call."],
 ];
 
-export default function ClientEnginePage() {
+export default async function ClientEnginePage() {
+  const CE = await getCE();
+  const WHEN = [CE.date || "Date to be announced", CE.time && `${CE.time} MT`, "2 hours"].filter(Boolean) as string[];
   return (
     <>
       <div className="ce-wrap ce-top">

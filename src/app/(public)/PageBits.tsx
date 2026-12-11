@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Check, Compass, Layers, Plus, Users } from "lucide-react";
+import { JsonLd, faqPage } from "@/lib/seo";
 import { CONSULTING, mail } from "./content";
 
 // Pieces shared by the home page and the inner pages (about, consulting, speaking, books).
@@ -28,6 +29,7 @@ export function FaqList({ items }: { items: string[][] }) {
 export function FaqSection({ items, intro, id = "faq" }: { items: string[][]; intro: string; id?: string }) {
   return (
     <section className="gx-sec gx-faq" id={id}>
+      <JsonLd data={faqPage(items)} />
       <div className="gx-faq-side">
         <p className="gx-eyebrow">Before we begin</p>
         <h2>

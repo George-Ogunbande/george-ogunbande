@@ -27,6 +27,25 @@ export const organization = (o: { name: string; logo?: string | null; email?: st
   email: o.email || undefined,
 });
 
+// George as an author: who he is, where he works and where else he appears online.
+export const person = (p: { name: string; description: string; image?: string | null; sameAs: string[] }): Json => ({
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": `${siteUrl()}/#george`,
+  name: p.name,
+  url: siteUrl(),
+  description: p.description,
+  image: abs(p.image),
+  jobTitle: "Author, HR professional and Founder & CEO of FlatPurse",
+  sameAs: p.sameAs,
+});
+
+export const faqPage = (items: string[][]): Json => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+});
+
 export const website = (name: string): Json => ({
   "@context": "https://schema.org",
   "@type": "WebSite",

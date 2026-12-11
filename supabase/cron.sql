@@ -47,3 +47,15 @@ select cron.schedule(
   );
   $$
 );
+
+-- Client Engine workshop emails (reminders, offer, replay), every 10 minutes.
+select cron.schedule(
+  'workshop-emails',
+  '*/10 * * * *',
+  $$
+  select net.http_get(
+    url := 'https://YOUR-DOMAIN/api/cron/workshop-emails',
+    headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret'))
+  );
+  $$
+);

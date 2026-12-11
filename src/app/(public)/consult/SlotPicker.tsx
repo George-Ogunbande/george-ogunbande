@@ -5,7 +5,7 @@ import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { minutesLabel } from "@/lib/scheduling";
 import { bookAppointment, loadSlots } from "./actions";
 
-type Type = { id: string; title: string; description: string | null; minutes: number; note: string | null };
+type Type = { id: string; title: string; description: string | null; minutes: number; note: string | null; price: string | null };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -88,6 +88,7 @@ export function SlotPicker({ types, ownerTimezone, todayKey, days }: { types: Ty
               <small>
                 <Clock size={12} /> {minutesLabel(t.minutes)}
                 {t.note ? ` · ${t.note}` : ""}
+                {` · ${t.price ?? "Free"}`}
               </small>
               {t.description && <span>{t.description}</span>}
             </button>
@@ -199,7 +200,8 @@ export function SlotPicker({ types, ownerTimezone, todayKey, days }: { types: Ty
             {/* Hidden from people; bots fill it in. */}
             <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="et-hp" />
             <div>
-              <SubmitButton pendingLabel="Booking…">Confirm booking</SubmitButton>
+              <SubmitButton pendingLabel={type.price ? "Opening payment…" : "Booking…"}>{type.price ? `Continue to pay ${type.price}` : "Confirm booking"}</SubmitButton>
+              {type.price && <p className="et-muted" style={{ fontSize: 12.5, marginTop: 8 }}>Your time is held while you pay on Paystack. You will be brought back here to see your booking.</p>}
             </div>
           </ActionForm>
         </section>

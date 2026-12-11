@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookOpen, Lock, Mail, ShieldCheck, ShoppingCart, Tag, Truck, X } from "lucide-react";
 import { placeOrder, previewCoupon, quoteShipping, type CouponPreview, type PlaceOrderState } from "@/app/checkout/actions";
 import { cartKey } from "@/lib/cart";
+import { useShop } from "@/lib/shop-paths";
 import { formatPrice } from "@/lib/format";
 import { Select } from "@/components/dash/Select";
 import { PaymentNotice } from "@/components/market/PaymentNotice";
@@ -18,6 +19,7 @@ type Applied = Extract<CouponPreview, { ok: true }>;
 
 export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill | null; initialCoupon?: string }) {
   const { cart, items, total, currency, blocked, needsShipping } = useCartPrices();
+  const shop = useShop();
   const [coupon, setCoupon] = useState<Applied | null>(null);
   // If the server turns the coupon down at payment (expired, used up), drop it so the buyer sees the full price.
   const [state, action] = useActionState<PlaceOrderState, FormData>(async (prev, fd) => {
@@ -90,7 +92,7 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
         </span>
         <h2>Your cart is empty</h2>
         <p>Add something to your cart to check out.</p>
-        <Link href="/books" className="et-btn et-btn-primary">
+        <Link href={shop.books} className="et-btn et-btn-primary">
           Browse books
         </Link>
       </section>
@@ -233,7 +235,7 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
         </dl>
         {blocked.length > 0 && (
           <p className="et-flash et-flash-warn">
-            Remove the flagged {blocked.length === 1 ? "item" : "items"} from your <Link href="/cart">cart</Link> to continue.
+            Remove the flagged {blocked.length === 1 ? "item" : "items"} from your <Link href={shop.cart}>cart</Link> to continue.
           </p>
         )}
         <PayButton ready={ready && !applying} label={!items ? "Pay" : toPay > 0 ? `Pay ${formatPrice(toPay, currency)}` : "Get it free"} />

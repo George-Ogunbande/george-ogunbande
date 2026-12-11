@@ -34,6 +34,17 @@ export async function updateAppointment(_prev: FormState, fd: FormData): Promise
   return { ok: "Saved." };
 }
 
+// After refunding a paid call in Paystack, mark it here so it stops showing as "refund due".
+export async function markRefunded(fd: FormData) {
+  const { admin, db } = await requireAdmin("bookings");
+  const id = text(fd.get("id"), 40);
+  if (!isUuid(id)) return;
+  const { data } = await db.from("appointments").update({ refunded_at: new Date().toISOString() }).eq("id", id).not("paid_at", "is", null).is("refunded_at", null).in("status", ["cancelled", "expired"]).select("id");
+  if (!data?.length) return;
+  await audit(admin.id, "appointment.refunded", { type: "appointment", id });
+  refresh();
+}
+
 // Cancel a call on the host's side. The slot is freed and the booker is emailed.
 export async function cancelAppointment(fd: FormData) {
   const { admin } = await requireAdmin("bookings");

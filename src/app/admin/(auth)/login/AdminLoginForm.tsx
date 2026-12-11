@@ -49,7 +49,7 @@ export function AdminLoginForm() {
       <form onSubmit={onSubmit}>
         <label>
           Email
-          <input name="email" type="email" autoComplete="email" placeholder="you@yourschool.com" required />
+          <input name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
         </label>
         <label>
           Password

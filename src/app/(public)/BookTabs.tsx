@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
@@ -17,13 +17,25 @@ export type BookTab = {
   links: { label: string; href: string; external?: boolean }[];
 };
 
+const AUTO_MS = 6000;
+
 // The books section: copy on the left, the selected book's cover on the right, numbered tabs along the bottom.
 export function BookTabs({ books }: { books: BookTab[] }) {
   const [active, setActive] = useState(0);
+  // Slides on its own so visitors see there is a second book. Stops once someone picks a book, hovers or focuses it.
+  const [auto, setAuto] = useState(books.length > 1);
+  const [paused, setPaused] = useState(false);
   const b = books[active];
 
+  useEffect(() => {
+    if (!auto || paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setTimeout(() => setActive((i) => (i + 1) % books.length), AUTO_MS);
+    return () => clearTimeout(t);
+  }, [auto, paused, active, books.length]);
+
   return (
-    <div className="gx-bt">
+    <div className="gx-bt" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <div className="gx-bt-copy">
         <div className="gx-bt-text" key={active}>
           <p className="gx-bt-eyebrow">{b.eyebrow}</p>
@@ -31,7 +43,7 @@ export function BookTabs({ books }: { books: BookTab[] }) {
           <p className="gx-bt-lead">{b.lead}</p>
           <SplitButton {...b.primary} />
         </div>
-        <div className="gx-bt-tabs" role="tablist" aria-label="Books">
+        <div className={`gx-bt-tabs${auto && !paused ? " is-auto" : ""}`} style={{ "--bt-ms": `${AUTO_MS}ms` } as React.CSSProperties} role="tablist" aria-label="Books">
           {books.map((bk, i) => (
             <button
               key={bk.tab}
@@ -39,7 +51,10 @@ export function BookTabs({ books }: { books: BookTab[] }) {
               role="tab"
               aria-selected={i === active}
               className={i === active ? "is-active" : undefined}
-              onClick={() => setActive(i)}
+              onClick={() => {
+                setAuto(false);
+                setActive(i);
+              }}
             >
               {i + 1} - {bk.tab},
             </button>

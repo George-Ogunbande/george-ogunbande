@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CE } from "@/lib/client-engine";
+import { getCE } from "@/lib/data/workshop";
 import { CeFoot, CeMark } from "../CeParts";
 
 export const metadata: Metadata = {
@@ -15,9 +15,9 @@ const VIP = [
   ["Small Money Big Brand ebook", "$20", "George's book on turning a small budget into a brand customers choose.", false],
 ] as const;
 
-const when = [CE.date, CE.time && `${CE.time} MT`].filter(Boolean).join(" at ");
-
-export default function ThankYouPage() {
+export default async function ThankYouPage() {
+  const CE = await getCE();
+  const when = [CE.date, CE.time && `${CE.time} MT`].filter(Boolean).join(" at ");
   return (
     <>
       <div className="ce-wrap ce-top" style={{ gap: 16 }}>

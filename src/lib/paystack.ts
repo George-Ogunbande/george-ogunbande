@@ -24,7 +24,7 @@ export function initializeTransaction(input: { email: string; amountMinor: numbe
   });
 }
 
-export type VerifiedTransaction = { status: string; reference: string; amount: number; currency: string; paid_at: string | null; channel: string; customer: { email: string } };
+export type VerifiedTransaction = { status: string; reference: string; amount: number; currency: string; paid_at: string | null; channel: string; customer: { email: string }; metadata?: { appointment_id?: unknown } | null };
 
 export function verifyTransaction(reference: string) {
   return call<VerifiedTransaction>(`/transaction/verify/${encodeURIComponent(reference)}`);

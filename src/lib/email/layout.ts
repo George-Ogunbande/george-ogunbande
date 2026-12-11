@@ -6,7 +6,7 @@ import { assetUrl, siteUrl } from "./site";
 
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-type Block = { p: string } | { quote: string } | { list: string[] };
+type Block = { p: string } | { quote: string } | { list: string[] } | { links: { label: string; url: string }[] };
 
 export type EmailContent = {
   // Inbox preview line.
@@ -16,6 +16,12 @@ export type EmailContent = {
   heading: string;
   // First name for "Hi Ada,". Left out for emails to an address we don't have a name for.
   greeting?: string;
+  // Opening word before the first name; "Hi" when left out.
+  greetingWord?: string;
+  // Replaces "Regards, The team" with a personal sign-off, e.g. "George".
+  signoff?: string;
+  // Marketing emails: a one-click opt-out link shown in the footer.
+  unsubscribeUrl?: string;
   // Plain strings; they are escaped here.
   blocks: Block[];
   // Highlighted details box, e.g. the course or certificate.
@@ -35,6 +41,8 @@ const LINE = "#e6e9f0";
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 function blockHtml(b: Block) {
+  if ("links" in b)
+    return `<p style="margin:0 0 16px;font-size:15px;line-height:1.9;color:${BODY}">${b.links.map((l) => `<b style="color:${INK}">${esc(l.label)}:</b> <a href="${esc(l.url)}" style="color:${BLUE}">${esc(l.url)}</a>`).join("<br>")}</p>`;
   if ("p" in b) return `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:${BODY}">${esc(b.p)}</p>`;
   if ("quote" in b)
     return `<div style="margin:4px 0 20px;padding:16px 18px;background:#f6f8fc;border:1px solid ${LINE};border-left:4px solid ${BLUE};border-radius:8px;font-size:15px;line-height:1.65;color:${INK};white-space:pre-line">${esc(b.quote)}</div>`;
@@ -60,7 +68,7 @@ ${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0
 </td></tr></table>`;
 }
 
-const blockText = (b: Block) => ("p" in b ? b.p : "quote" in b ? b.quote.split("\n").map((l) => `> ${l}`).join("\n") : b.list.map((i) => `- ${i}`).join("\n"));
+const blockText = (b: Block) => ("links" in b ? b.links.map((l) => `${l.label}: ${l.url}`).join("\n") : "p" in b ? b.p : "quote" in b ? b.quote.split("\n").map((l) => `> ${l}`).join("\n") : b.list.map((i) => `- ${i}`).join("\n"));
 
 export function render(c: EmailContent) {
   const site = siteUrl();
@@ -76,7 +84,7 @@ export function render(c: EmailContent) {
 <tr><td style="padding:0;line-height:0"><img src="${assetUrl()}/email/${c.banner}.png" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>
 <tr><td style="padding:34px 40px 8px">
 <h1 style="margin:0 0 20px;font-size:24px;line-height:1.3;font-weight:700;color:${INK}">${esc(c.heading)}</h1>
-${c.greeting ? `<p style="margin:0 0 14px;font-size:16px;font-weight:600;color:${INK}">Hi ${esc(c.greeting)},</p>` : ""}
+${c.greeting ? `<p style="margin:0 0 14px;font-size:16px;font-weight:600;color:${INK}">${esc(c.greetingWord ?? "Hi")} ${esc(c.greeting)},</p>` : ""}
 ${c.blocks.map(blockHtml).join("\n")}
 ${c.info ? infoHtml(c.info) : ""}
 ${
@@ -84,9 +92,9 @@ ${
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 26px"><tr><td style="border-radius:8px;background:${BLUE}"><a href="${esc(c.cta.url)}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:600;color:{{brand_fg}};text-decoration:none;border-radius:8px">${esc(c.cta.label)}</a></td></tr></table>`
     : ""
 }
-<p style="margin:0 0 30px;font-size:15px;line-height:1.6;color:${BODY}">Regards,<br><b style="color:${INK}">The {{brand}} team</b></p>
+<p style="margin:0 0 30px;font-size:15px;line-height:1.6;color:${BODY}">${c.signoff ? `<b style="color:${INK}">${esc(c.signoff)}</b>` : `Regards,<br><b style="color:${INK}">The {{brand}} team</b>`}</p>
 </td></tr>
-<tr><td style="padding:20px 40px 24px;border-top:1px solid ${LINE};background:#fafbfd;font-size:12.5px;line-height:1.6;color:${MUTED}">${esc(c.reason)}${manage ? `<br>${manage}` : ""}</td></tr>
+<tr><td style="padding:20px 40px 24px;border-top:1px solid ${LINE};background:#fafbfd;font-size:12.5px;line-height:1.6;color:${MUTED}">${esc(c.reason)}${manage ? `<br>${manage}` : ""}${c.unsubscribeUrl ? `<br><a href="${esc(c.unsubscribeUrl)}" style="color:${MUTED};text-decoration:underline">Unsubscribe</a>` : ""}</td></tr>
 </table>
 <p style="margin:18px 0 0;font-size:12px;color:${MUTED}">{{brand}} &middot; <a href="${site}" style="color:${MUTED}">${site.replace(/^https?:\/\//, "")}</a></p>
 </td></tr></table>
@@ -95,17 +103,18 @@ ${
   const text = [
     c.heading,
     "",
-    c.greeting ? `Hi ${c.greeting},` : "",
+    c.greeting ? `${c.greetingWord ?? "Hi"} ${c.greeting},` : "",
     ...c.blocks.map(blockText).flatMap((t) => [t, ""]),
     info,
     "",
     c.cta ? `${c.cta.label}: ${c.cta.url}` : "",
     "",
-    "Regards,\nThe {{brand}} team",
+    c.signoff ?? "Regards,\nThe {{brand}} team",
     "",
     "--",
     c.reason,
     c.manageLink ? `Manage email preferences: ${site}/settings/notifications` : "",
+    c.unsubscribeUrl ? `Unsubscribe: ${c.unsubscribeUrl}` : "",
     `{{brand}} · ${site.replace(/^https?:\/\//, "")}`,
   ]
     .join("\n")

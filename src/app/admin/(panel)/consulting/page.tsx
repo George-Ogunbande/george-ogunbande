@@ -9,7 +9,8 @@ import { APPOINTMENT_COLUMNS, type AppointmentRow } from "@/lib/data/appointment
 import { getSchedulingSettings } from "@/lib/data/scheduling";
 import { formatWhen, minutesLabel } from "@/lib/scheduling";
 import { CopyLink } from "@/components/dash/CopyLink";
-import { cancelAppointment, updateAppointment } from "./actions";
+import { formatPrice } from "@/lib/format";
+import { cancelAppointment, markRefunded, updateAppointment } from "./actions";
 
 export const metadata = { title: "Calls" };
 
@@ -40,8 +41,9 @@ async function Calls({ searchParams }: Props) {
 
   let query = db.from("appointments").select(APPOINTMENT_COLUMNS);
   if (show === "upcoming") query = query.eq("status", "confirmed").gt("ends_at", now).order("starts_at");
-  else if (show === "cancelled") query = query.eq("status", "cancelled").order("starts_at", { ascending: false });
-  else query = query.neq("status", "cancelled").or(`status.neq.confirmed,ends_at.lte.${now}`).order("starts_at", { ascending: false });
+  // Cancelled also lists paid bookings that never confirmed, so a payment that needs refunding is never hidden.
+  else if (show === "cancelled") query = query.or("status.eq.cancelled,and(status.eq.expired,paid_at.not.is.null)").order("starts_at", { ascending: false });
+  else query = query.not("status", "in", "(cancelled,pending_payment,expired)").or(`status.neq.confirmed,ends_at.lte.${now}`).order("starts_at", { ascending: false });
   const [{ data }, settings, { data: types }] = await Promise.all([query.limit(100), getSchedulingSettings(), db.from("session_types").select("id, title")]);
   const rows: AppointmentRow[] = data ?? [];
   const titles = new Map((types ?? []).map((t) => [t.id, t.title]));
@@ -82,6 +84,20 @@ async function Calls({ searchParams }: Props) {
                   <b>{a.name}</b> · <a href={`mailto:${a.email}`}>{a.email}</a>
                   {a.phone ? ` · ${a.phone}` : ""}
                 </p>
+                {a.amount_minor > 0 && a.paid_at && (
+                  <p style={{ margin: "8px 0 0" }}>
+                    <span className="et-status et-status-green">Paid {formatPrice(a.amount_minor, a.currency)}</span>
+                    {a.refunded_at ? <span className="et-status et-status-grey" style={{ marginLeft: 6 }}>Refunded</span> : ["cancelled", "expired"].includes(a.status) && <span className="et-status et-status-amber" style={{ marginLeft: 6 }}>Refund due</span>}
+                  </p>
+                )}
+                {a.paid_at && !a.refunded_at && ["cancelled", "expired"].includes(a.status) && (
+                  <form action={markRefunded} style={{ marginTop: 8 }}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <button type="submit" className="et-btn et-btn-sm" data-tip="Refund it in Paystack first, then mark it here">
+                      Mark as refunded
+                    </button>
+                  </form>
+                )}
                 {a.notes && <p className="et-consult-note">{a.notes}</p>}
                 {a.meeting_link && open && (
                   <p style={{ margin: "8px 0 0" }}>
@@ -90,7 +106,7 @@ async function Calls({ searchParams }: Props) {
                     </a>
                   </p>
                 )}
-                {a.status !== "cancelled" && (
+                {a.status !== "cancelled" && a.status !== "expired" && (
                   <details className="et-more">
                     <summary>Mark as held or add a note</summary>
                   <ActionForm action={updateAppointment} className="et-form et-consult-edit">

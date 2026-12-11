@@ -7,8 +7,10 @@ import { CountUp, InView } from "./InView";
 import { FrameworkCards } from "./FrameworkCards";
 import { TalkBands } from "./TalkBands";
 import { BookTabs } from "./BookTabs";
+import { HomeBooking } from "./HomeBooking";
+import { JsonLd, person } from "@/lib/seo";
 import { ClosingCta, ConsultingCards, FaqSection } from "./PageBits";
-import { AMAZON, FAQ, FRAMEWORKS, TALES_PREORDER, TALKS, mail } from "./content";
+import { AMAZON, INSTAGRAM, LINKEDIN, FAQ, FRAMEWORKS, TALES_PREORDER, TALKS, mail } from "./content";
 
 // George's home page, built from the approved design. Copy lives here; the bookshop itself is /books (Admin > Books).
 
@@ -25,6 +27,14 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
 export default function Home() {
   return (
     <div className="gx-home">
+      <JsonLd
+        data={person({
+          name: "George Ogunbande",
+          description: "Author, HR professional and Founder & CEO of FlatPurse. George helps founders and small business owners turn big ideas into clear decisions and practical next steps.",
+          image: "/author/cover-smbb.jpg",
+          sameAs: [LINKEDIN, INSTAGRAM],
+        })}
+      />
       {/* Hero */}
       <section className="gx-hero" id="home">
         <div className="gx-hero-card">
@@ -180,6 +190,7 @@ export default function Home() {
           </div>
         </div>
         <ConsultingCards />
+        <HomeBooking />
       </section>
 
       {/* Speaking */}
