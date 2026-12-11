@@ -2067,6 +2067,8 @@ export type Database = {
       }
       payments: {
         Row: {
+          academy_course: string | null
+          academy_plan: string | null
           amount_minor: number
           book_format: string | null
           book_id: string | null
@@ -2076,6 +2078,7 @@ export type Database = {
           discount_minor: number
           id: string
           instructor_id: string | null
+          item_label: string | null
           note: string | null
           order_id: string | null
           paid_at: string | null
@@ -2086,6 +2089,8 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          academy_course?: string | null
+          academy_plan?: string | null
           amount_minor: number
           book_format?: string | null
           book_id?: string | null
@@ -2095,6 +2100,7 @@ export type Database = {
           discount_minor?: number
           id?: string
           instructor_id?: string | null
+          item_label?: string | null
           note?: string | null
           order_id?: string | null
           paid_at?: string | null
@@ -2105,6 +2111,8 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          academy_course?: string | null
+          academy_plan?: string | null
           amount_minor?: number
           book_format?: string | null
           book_id?: string | null
@@ -2114,6 +2122,7 @@ export type Database = {
           discount_minor?: number
           id?: string
           instructor_id?: string | null
+          item_label?: string | null
           note?: string | null
           order_id?: string | null
           paid_at?: string | null
@@ -2124,6 +2133,13 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "payments_academy_course_fkey"
+            columns: ["academy_course"]
+            isOneToOne: false
+            referencedRelation: "academy_courses"
+            referencedColumns: ["slug"]
+          },
           {
             foreignKeyName: "payments_book_id_fkey"
             columns: ["book_id"]

@@ -21,7 +21,7 @@ export default async function Payments({ searchParams }: { searchParams: Promise
 
   let query = db
     .from("payments")
-    .select("id, amount_minor, currency, discount_minor, status, provider, reference, note, paid_at, created_at, user_id, buyer:profiles!payments_user_id_fkey(full_name), course:courses(title), book:books(title)")
+    .select("id, amount_minor, currency, discount_minor, status, provider, reference, note, paid_at, created_at, user_id, buyer:profiles!payments_user_id_fkey(full_name), course:courses(title), book:books(title), item_label")
     .order("created_at", { ascending: false })
     .limit(200);
   if (status) query = query.eq("status", status);
@@ -82,7 +82,7 @@ export default async function Payments({ searchParams }: { searchParams: Promise
                           <b>Deleted user</b>
                         )}
                         <small>
-                          {p.course?.title ?? p.book?.title ?? "Sale"} · {p.provider} · {p.reference}
+                          {p.item_label ?? p.course?.title ?? p.book?.title ?? "Sale"} · {p.provider} · {p.reference}
                         </small>
                       </td>
                       <td className="et-td-right et-money" data-label="Amount">{formatMoney(p.amount_minor, p.currency)}</td>

@@ -52,7 +52,7 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
     db.from("courses").select("id, title, status, created_at").eq("instructor_id", id).order("created_at", { ascending: false }),
     db
       .from("payments")
-      .select("id, amount_minor, currency, status, reference, paid_at, created_at, course:courses(title), book:books(title)")
+      .select("id, amount_minor, currency, status, reference, paid_at, created_at, course:courses(title), book:books(title), item_label")
       .eq("user_id", id)
       .order("created_at", { ascending: false })
       .limit(20),
@@ -238,7 +238,7 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
                         .map((p) => (
                           <tr key={p.id}>
                             <td data-main>
-                              <b>{p.course?.title ?? p.book?.title ?? "Item"}</b>
+                              <b>{p.item_label ?? p.course?.title ?? p.book?.title ?? "Item"}</b>
                               <small>{p.paid_at ? formatDate(p.paid_at) : formatDate(p.created_at)}</small>
                             </td>
                             <td data-label="Paid" className="et-td-right">
@@ -439,7 +439,7 @@ export default async function UserDetail({ params, searchParams }: { params: Pro
                   {payments.data.map((p) => (
                     <tr key={p.id}>
                       <td>
-                        <b>{p.course?.title ?? p.book?.title ?? "Course"}</b>
+                        <b>{p.item_label ?? p.course?.title ?? p.book?.title ?? "Course"}</b>
                         <small>{p.reference}</small>
                       </td>
                       <td className="et-money">{formatMoney(p.amount_minor, p.currency)}</td>

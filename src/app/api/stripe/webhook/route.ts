@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
-import { markRefunded, recordCheckout, stripe, syncSubscription } from "@/lib/stripe";
+import { markRefunded, recordCheckout, recordRenewal, stripe, syncSubscription } from "@/lib/stripe";
 import { transactionFromSession } from "@/lib/payments";
 import { fulfillOrder } from "@/lib/data/checkout";
 import { CALL_REF, fulfillAppointment } from "@/lib/data/appointment-payments";
 
 // Stripe webhook for every payment on the site: academy purchases, book orders and paid consulting calls. In the
 // Stripe dashboard, point an endpoint at /api/stripe/webhook with the events
-// checkout.session.completed, customer.subscription.updated, customer.subscription.deleted and charge.refunded,
+// checkout.session.completed, invoice.paid, customer.subscription.updated, customer.subscription.deleted and charge.refunded,
 // and put its signing secret in STRIPE_WEBHOOK_SECRET.
 export async function POST(req: NextRequest) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -33,6 +33,9 @@ export async function POST(req: NextRequest) {
         } else await recordCheckout(event.data.object);
         break;
       }
+      case "invoice.paid":
+        await recordRenewal(event.data.object);
+        break;
       case "customer.subscription.updated":
       case "customer.subscription.deleted":
         await syncSubscription(event.data.object);

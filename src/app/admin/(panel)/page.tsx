@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { isLive } from "@/lib/academy/catalog";
+import { loadAcademy } from "@/lib/academy/content";
 import {
   BookOpen,
   BookText,
@@ -53,7 +55,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       db.from("support_threads").select("id", count).neq("status", "closed"),
       db.from("course_reviews").select("id", count).eq("approved", false),
       db.from("announcements").select("id", count).eq("status", "scheduled").gt("scheduled_at", now.toISOString()),
-      db.from("payments").select("amount_minor, course_id, book_id").eq("status", "success").gte("paid_at", monthStart),
+      db.from("payments").select("amount_minor, course_id, book_id, academy_plan").eq("status", "success").gte("paid_at", monthStart),
       db.rpc("admin_daily_activity", { p_days: 14 }),
       db
         .from("profiles")
@@ -71,24 +73,23 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       db.from("orders").select("id", count).eq("status", "success").like("note", "Paid, but%"),
     ]);
 
+  const academy = await loadAcademy();
   const n = (r: { count: number | null }) => r.count ?? 0;
   const paid = revenue.data ?? [];
   const monthRevenue = paid.reduce((sum, p) => sum + p.amount_minor, 0);
   const bookRevenue = paid.filter((p) => p.book_id).reduce((sum, p) => sum + p.amount_minor, 0);
-  const courseRevenue = paid.filter((p) => p.course_id).reduce((sum, p) => sum + p.amount_minor, 0);
+  const courseRevenue = paid.filter((p) => p.course_id || p.academy_plan).reduce((sum, p) => sum + p.amount_minor, 0);
   const booksSold = (bookSales.data ?? []).reduce((sum, p) => sum + p.quantity, 0);
   const signups = (daily.data ?? []).map((d) => ({ label: dayLabel(d.day), value: d.signups }));
   const signupTotal = signups.reduce((sum, d) => sum + d.value, 0);
   const first = (admin.name || "there").split(" ")[0];
-  const today = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
+  const today = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "America/Edmonton" });
 
   const attention: { icon: LucideIcon; label: string; count: number; href: string }[] = [
     { icon: Wallet, label: "Paid orders that need finishing", count: n(stuckOrders), href: "/admin/financials" },
     { icon: CalendarCheck, label: "New consulting requests", count: n(newBookings), href: "/admin/consulting/requests" },
     { icon: Truck, label: "Printed orders to send", count: n(toSend), href: "/admin/books/orders" },
-    { icon: UserCheck, label: "Course reviews to approve", count: n(reviews), href: "/admin/courses/reviews" },
     ...(chatsOn ? [{ icon: MessagesSquare, label: "Open support chats", count: n(openChats), href: "/admin/chats" }] : []),
-    { icon: PenLine, label: "Draft courses", count: n(drafts), href: "/admin/courses?status=draft" },
     ...(flags.announcements ? [{ icon: CalendarClock, label: "Scheduled announcements", count: n(scheduled), href: "/admin/announcements" }] : []),
   ];
   const pending = attention.filter((a) => a.count > 0);
@@ -123,7 +124,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         items={[
           { label: "Revenue this month", value: compactMoney(monthRevenue), icon: Wallet, href: "/admin/financials", hint: "All successful payments" },
           { label: "Book sales", value: compactMoney(bookRevenue), icon: BookText, href: "/admin/books/orders", hint: `${booksSold} sold in total` },
-          { label: "Course sales", value: compactMoney(courseRevenue), icon: BookOpen, href: "/admin/courses", hint: `${n(published)} live` },
+          { label: "Course sales", value: compactMoney(courseRevenue), icon: BookOpen, href: "/admin/courses", hint: `${academy.courses.filter(isLive).length} courses live` },
           { label: "Consulting requests", value: n(newBookings), icon: CalendarCheck, href: "/admin/consulting/requests", hint: `${n(confirmedBookings)} confirmed` },
         ]}
       />
@@ -131,7 +132,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         items={[
           { label: "Users", value: n(users), icon: Users, href: "/admin/users", hint: n(newUsers) ? `+${n(newUsers)} this week` : "No new users this week" },
           { label: "Books on sale", value: n(books), icon: BookText, href: "/admin/books", hint: `${n(bookDrafts)} in draft` },
-          { label: "Live courses", value: n(published), icon: BookOpen, href: "/admin/courses?status=published", hint: `${n(drafts)} in draft` },
+          { label: "Live courses", value: academy.courses.filter(isLive).length, icon: BookOpen, href: "/admin/courses", hint: `${academy.courses.filter((c) => !isLive(c)).length} coming soon` },
           chatsOn
             ? { label: "Open chats", value: n(openChats), icon: MessagesSquare, href: "/admin/chats", hint: n(openChats) ? "Customers waiting" : "Inbox clear" }
             : { label: "Printed orders to send", value: n(toSend), icon: Truck, href: "/admin/books/orders", hint: n(toSend) ? "Waiting to ship" : "Nothing to send" },

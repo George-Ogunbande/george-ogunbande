@@ -12,11 +12,11 @@ export default async function Financials() {
   const { db } = await requireAdmin("financials");
   // The database returns at most 1,000 rows a request, so read the payments in pages to keep the totals exact.
   const readTotals = async () => {
-    const rows: { amount_minor: number; discount_minor: number; status: string; course_id: string | null; book_id: string | null; course: { title: string } | null; book: { title: string } | null }[] = [];
+    const rows: { amount_minor: number; discount_minor: number; status: string; course_id: string | null; book_id: string | null; academy_course: string | null; academy_plan: string | null; item_label: string | null; course: { title: string } | null; book: { title: string } | null }[] = [];
     for (let from = 0; ; from += 1000) {
       const { data } = await db
         .from("payments")
-        .select("amount_minor, discount_minor, status, course_id, book_id, course:courses(title), book:books(title)")
+        .select("amount_minor, discount_minor, status, course_id, book_id, academy_course, academy_plan, item_label, course:courses(title), book:books(title)")
         .order("created_at")
         .range(from, from + 999);
       rows.push(...(data ?? []));
@@ -28,7 +28,7 @@ export default async function Financials() {
     readTotals(),
     db
       .from("payments")
-      .select("id, amount_minor, currency, status, provider, reference, paid_at, created_at, buyer:profiles!payments_user_id_fkey(full_name), course:courses(title), book:books(title)")
+      .select("id, amount_minor, currency, status, provider, reference, paid_at, created_at, buyer:profiles!payments_user_id_fkey(full_name), course:courses(title), book:books(title), item_label")
       .order("created_at", { ascending: false })
       .limit(8),
   ]);
@@ -43,9 +43,12 @@ export default async function Financials() {
   // Best sellers by revenue, courses and books together.
   const byCourse = new Map<string, { title: string; sales: number; revenue: number; href: string }>();
   for (const p of ok) {
-    const id = p.course_id ?? p.book_id;
+    // Course purchases group by course (Pro) or by plan (All-Access, program).
+    const id = p.course_id ?? p.book_id ?? (p.academy_plan ? (p.academy_course ?? p.academy_plan) : null);
     if (!id) continue;
-    const row = byCourse.get(id) ?? { title: p.course?.title ?? p.book?.title ?? "Item", sales: 0, revenue: 0, href: p.course_id ? `/admin/courses/${id}` : `/admin/books/${id}` };
+    const title = p.academy_plan ? (p.academy_plan === "pro" ? (p.item_label ?? "Pro") : p.academy_plan === "program" ? "Customer Growth Program" : "All-Access") : (p.course?.title ?? p.book?.title ?? "Item");
+    const href = p.book_id ? `/admin/books/${id}` : p.academy_course ? `/admin/courses/${p.academy_course}` : "/admin/courses/academy";
+    const row = byCourse.get(id) ?? { title, sales: 0, revenue: 0, href };
     row.sales += 1;
     row.revenue += p.amount_minor;
     byCourse.set(id, row);
@@ -96,7 +99,7 @@ export default async function Financials() {
                   <tr key={p.id}>
                     <td>
                       <b>{p.buyer?.full_name || "Unknown buyer"}</b>
-                      <small>{p.course?.title ?? p.book?.title ?? "Sale"}</small>
+                      <small>{p.item_label ?? p.course?.title ?? p.book?.title ?? "Sale"}</small>
                     </td>
                     <td className="et-money et-td-right">{formatMoney(p.amount_minor, p.currency)}</td>
                     <td>
