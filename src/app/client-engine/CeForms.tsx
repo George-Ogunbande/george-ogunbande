@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/lib/form-state";
+import { MAILING_ADDRESS } from "@/lib/email/site";
 import { AVERAGE_SALES, BIGGEST_LEAKS, REVENUE_BANDS, WORKSHOP_BUSINESS_TYPES } from "@/lib/client-engine";
 import { applyForInstall, registerForWorkshop } from "./actions";
 
@@ -79,7 +80,7 @@ export function RegisterForm({ dated = true }: { dated?: boolean }) {
         {dated ? "Save my free seat →" : "Join the waitlist →"}
       </Submit>
       <div className="ce-form-note">
-        Sent by George Ogunbande, Edmonton, AB · info@georgeogunbande.com. You can unsubscribe at any time. See our{" "}
+        Sent by George Ogunbande, {MAILING_ADDRESS} · info@georgeogunbande.com. You can unsubscribe at any time. See our{" "}
         <a href="/privacy" target="_blank" rel="noopener noreferrer">
           Privacy Policy
         </a>

@@ -8,6 +8,10 @@ export const siteUrl = () => {
   return url.replace(/\/$/, "");
 };
 
+// George's business mailing address. Canada's anti-spam law (CASL) needs it on every consent request and every
+// marketing email, so it's in the footer of every email, the workshop consent line and the legal pages.
+export const MAILING_ADDRESS = "2415 Chokecherry Link SW, Edmonton, AB T6X 2M8, Canada";
+
 // The site address without https://, for showing links like yourschool.com/@ada.
 export const siteHost = () => siteUrl().replace(/^https?:\/\//, "");
 

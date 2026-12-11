@@ -1,4 +1,4 @@
-import { assetUrl, siteUrl } from "./site";
+import { MAILING_ADDRESS, assetUrl, siteUrl } from "./site";
 
 // One branded layout for every email, modelled on Tutor LMS: logo bar, illustrated banner, heading, greeting, body,
 // an info box, one button, a sign-off, and the footer inside the card. Table-based with inline styles so it holds up
@@ -96,7 +96,7 @@ ${
 </td></tr>
 <tr><td style="padding:20px 40px 24px;border-top:1px solid ${LINE};background:#fafbfd;font-size:12.5px;line-height:1.6;color:${MUTED}">${esc(c.reason)}${manage ? `<br>${manage}` : ""}${c.unsubscribeUrl ? `<br><a href="${esc(c.unsubscribeUrl)}" style="color:${MUTED};text-decoration:underline">Unsubscribe</a>` : ""}</td></tr>
 </table>
-<p style="margin:18px 0 0;font-size:12px;color:${MUTED}">{{brand}} &middot; <a href="${site}" style="color:${MUTED}">${site.replace(/^https?:\/\//, "")}</a></p>
+<p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">{{brand}} &middot; ${esc(MAILING_ADDRESS)}<br><a href="${site}" style="color:${MUTED}">${site.replace(/^https?:\/\//, "")}</a></p>
 </td></tr></table>
 </body></html>`;
   const info = c.info ? [c.info.title, ...c.info.rows.map(([k, v]) => `${k}: ${v}`)].join("\n") : "";
@@ -115,7 +115,8 @@ ${
     c.reason,
     c.manageLink ? `Manage email preferences: ${site}/settings/notifications` : "",
     c.unsubscribeUrl ? `Unsubscribe: ${c.unsubscribeUrl}` : "",
-    `{{brand}} · ${site.replace(/^https?:\/\//, "")}`,
+    `{{brand}} · ${MAILING_ADDRESS}`,
+    site.replace(/^https?:\/\//, ""),
   ]
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
