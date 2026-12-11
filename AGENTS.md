@@ -27,3 +27,11 @@ Scolar is a white-label e-learning template. Each client gets a copy. Setup step
   - Solid fills only, no translucent tints.
   - Full-width layouts.
   - No em-dashes in copy, UI text or comments.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
