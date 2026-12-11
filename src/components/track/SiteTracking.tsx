@@ -1,0 +1,32 @@
+"use client";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import Script from "next/script";
+import { captureUtm } from "@/lib/academy/track";
+
+const PIXEL = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+
+// Site-wide: remembers first-touch UTM tags and, when NEXT_PUBLIC_META_PIXEL_ID is set, loads the Meta Pixel and
+// sends a PageView on every client-side navigation. Lead and Purchase events are sent by the pages that earn them.
+export function SiteTracking() {
+  const path = usePathname();
+  const first = useRef(true);
+  useEffect(() => {
+    captureUtm();
+  }, []);
+  useEffect(() => {
+    // The first PageView is sent by the init script below; this covers later navigations.
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const fbq = (window as unknown as { fbq?: (c: string, e: string) => void }).fbq;
+    if (PIXEL && fbq) fbq("track", "PageView");
+  }, [path]);
+  if (!PIXEL || !/^\d{6,20}$/.test(PIXEL)) return null;
+  return (
+    <Script id="meta-pixel" strategy="afterInteractive">
+      {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${PIXEL}');fbq('track','PageView');`}
+    </Script>
+  );
+}

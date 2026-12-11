@@ -14,6 +14,111 @@ export type Database = {
   }
   public: {
     Tables: {
+      academy_access: {
+        Row: {
+          amount_minor: number | null
+          course: string | null
+          created_at: string
+          currency: string | null
+          current_period_end: string | null
+          id: string
+          interval: string | null
+          plan: string
+          refunded_at: string | null
+          status: string
+          stripe_customer: string | null
+          stripe_session: string | null
+          stripe_subscription: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_minor?: number | null
+          course?: string | null
+          created_at?: string
+          currency?: string | null
+          current_period_end?: string | null
+          id?: string
+          interval?: string | null
+          plan: string
+          refunded_at?: string | null
+          status?: string
+          stripe_customer?: string | null
+          stripe_session?: string | null
+          stripe_subscription?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_minor?: number | null
+          course?: string | null
+          created_at?: string
+          currency?: string | null
+          current_period_end?: string | null
+          id?: string
+          interval?: string | null
+          plan?: string
+          refunded_at?: string | null
+          status?: string
+          stripe_customer?: string | null
+          stripe_session?: string | null
+          stripe_subscription?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      academy_feedback: {
+        Row: {
+          body: string
+          course: string
+          created_at: string
+          id: string
+          lesson: number | null
+          replied_at: string | null
+          user_id: string
+        }
+        Insert: {
+          body: string
+          course: string
+          created_at?: string
+          id?: string
+          lesson?: number | null
+          replied_at?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          course?: string
+          created_at?: string
+          id?: string
+          lesson?: number | null
+          replied_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      academy_progress: {
+        Row: {
+          completed_at: string
+          course: string
+          lesson: number
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          course: string
+          lesson: number
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          course?: string
+          lesson?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       activity_events: {
         Row: {
           course_id: string | null
@@ -214,6 +319,149 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      appointments: {
+        Row: {
+          amount_minor: number
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          currency: string
+          email: string
+          ends_at: string
+          hold_until: string | null
+          id: string
+          manage_token: string
+          meeting_link: string | null
+          name: string
+          notes: string | null
+          paid_at: string | null
+          payment_reference: string | null
+          phone: string | null
+          refunded_at: string | null
+          reminder_day_sent_at: string | null
+          reminder_hour_sent_at: string | null
+          session_type_id: string
+          staff_notes: string | null
+          starts_at: string
+          status: string
+          updated_at: string
+          user_id: string | null
+          visitor_timezone: string | null
+        }
+        Insert: {
+          amount_minor?: number
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          currency?: string
+          email: string
+          ends_at: string
+          hold_until?: string | null
+          id?: string
+          manage_token?: string
+          meeting_link?: string | null
+          name: string
+          notes?: string | null
+          paid_at?: string | null
+          payment_reference?: string | null
+          phone?: string | null
+          refunded_at?: string | null
+          reminder_day_sent_at?: string | null
+          reminder_hour_sent_at?: string | null
+          session_type_id: string
+          staff_notes?: string | null
+          starts_at: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          visitor_timezone?: string | null
+        }
+        Update: {
+          amount_minor?: number
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          currency?: string
+          email?: string
+          ends_at?: string
+          hold_until?: string | null
+          id?: string
+          manage_token?: string
+          meeting_link?: string | null
+          name?: string
+          notes?: string | null
+          paid_at?: string | null
+          payment_reference?: string | null
+          phone?: string | null
+          refunded_at?: string | null
+          reminder_day_sent_at?: string | null
+          reminder_hour_sent_at?: string | null
+          session_type_id?: string
+          staff_notes?: string | null
+          starts_at?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          visitor_timezone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_session_type_id_fkey"
+            columns: ["session_type_id"]
+            isOneToOne: false
+            referencedRelation: "session_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      availability_exceptions: {
+        Row: {
+          created_at: string
+          ends_at: string
+          id: string
+          reason: string | null
+          starts_at: string
+        }
+        Insert: {
+          created_at?: string
+          ends_at: string
+          id?: string
+          reason?: string | null
+          starts_at: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          id?: string
+          reason?: string | null
+          starts_at?: string
+        }
+        Relationships: []
+      }
+      availability_rules: {
+        Row: {
+          created_at: string
+          end_minute: number
+          id: string
+          start_minute: number
+          weekday: number
+        }
+        Insert: {
+          created_at?: string
+          end_minute: number
+          id?: string
+          start_minute: number
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          end_minute?: number
+          id?: string
+          start_minute?: number
+          weekday?: number
+        }
+        Relationships: []
       }
       billing_details: {
         Row: {
@@ -530,219 +778,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      appointments: {
-        Row: {
-          amount_minor: number
-          currency: string
-          hold_until: string | null
-          paid_at: string | null
-          payment_reference: string | null
-          refunded_at: string | null
-          cancelled_at: string | null
-          cancelled_by: string | null
-          created_at: string
-          email: string
-          ends_at: string
-          id: string
-          manage_token: string
-          meeting_link: string | null
-          name: string
-          notes: string | null
-          phone: string | null
-          reminder_day_sent_at: string | null
-          reminder_hour_sent_at: string | null
-          session_type_id: string
-          staff_notes: string | null
-          starts_at: string
-          status: string
-          updated_at: string
-          user_id: string | null
-          visitor_timezone: string | null
-        }
-        Insert: {
-          amount_minor?: number
-          currency?: string
-          hold_until?: string | null
-          paid_at?: string | null
-          payment_reference?: string | null
-          refunded_at?: string | null
-          cancelled_at?: string | null
-          cancelled_by?: string | null
-          created_at?: string
-          email: string
-          ends_at: string
-          id?: string
-          manage_token?: string
-          meeting_link?: string | null
-          name: string
-          notes?: string | null
-          phone?: string | null
-          reminder_day_sent_at?: string | null
-          reminder_hour_sent_at?: string | null
-          session_type_id: string
-          staff_notes?: string | null
-          starts_at: string
-          status?: string
-          updated_at?: string
-          user_id?: string | null
-          visitor_timezone?: string | null
-        }
-        Update: {
-          amount_minor?: number
-          currency?: string
-          hold_until?: string | null
-          paid_at?: string | null
-          payment_reference?: string | null
-          refunded_at?: string | null
-          cancelled_at?: string | null
-          cancelled_by?: string | null
-          created_at?: string
-          email?: string
-          ends_at?: string
-          id?: string
-          manage_token?: string
-          meeting_link?: string | null
-          name?: string
-          notes?: string | null
-          phone?: string | null
-          reminder_day_sent_at?: string | null
-          reminder_hour_sent_at?: string | null
-          session_type_id?: string
-          staff_notes?: string | null
-          starts_at?: string
-          status?: string
-          updated_at?: string
-          user_id?: string | null
-          visitor_timezone?: string | null
-        }
-        Relationships: []
-      }
-      availability_exceptions: {
-        Row: {
-          created_at: string
-          ends_at: string
-          id: string
-          reason: string | null
-          starts_at: string
-        }
-        Insert: {
-          created_at?: string
-          ends_at: string
-          id?: string
-          reason?: string | null
-          starts_at: string
-        }
-        Update: {
-          created_at?: string
-          ends_at?: string
-          id?: string
-          reason?: string | null
-          starts_at?: string
-        }
-        Relationships: []
-      }
-      availability_rules: {
-        Row: {
-          created_at: string
-          end_minute: number
-          id: string
-          start_minute: number
-          weekday: number
-        }
-        Insert: {
-          created_at?: string
-          end_minute: number
-          id?: string
-          start_minute: number
-          weekday: number
-        }
-        Update: {
-          created_at?: string
-          end_minute?: number
-          id?: string
-          start_minute?: number
-          weekday?: number
-        }
-        Relationships: []
-      }
-      scheduling_settings: {
-        Row: {
-          cancel_window_hours: number
-          id: boolean
-          max_days_ahead: number
-          min_notice_hours: number
-          slot_step_minutes: number
-          timezone: string
-          updated_at: string
-        }
-        Insert: {
-          cancel_window_hours?: number
-          id?: boolean
-          max_days_ahead?: number
-          min_notice_hours?: number
-          slot_step_minutes?: number
-          timezone?: string
-          updated_at?: string
-        }
-        Update: {
-          cancel_window_hours?: number
-          id?: boolean
-          max_days_ahead?: number
-          min_notice_hours?: number
-          slot_step_minutes?: number
-          timezone?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      session_types: {
-        Row: {
-          active: boolean
-          buffer_minutes: number
-          created_at: string
-          currency: string
-          description: string | null
-          duration_minutes: number
-          id: string
-          location_note: string | null
-          meeting_link: string | null
-          position: number
-          price_minor: number
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          active?: boolean
-          buffer_minutes?: number
-          created_at?: string
-          currency?: string
-          description?: string | null
-          duration_minutes: number
-          id?: string
-          location_note?: string | null
-          meeting_link?: string | null
-          position?: number
-          price_minor?: number
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          active?: boolean
-          buffer_minutes?: number
-          created_at?: string
-          currency?: string
-          description?: string | null
-          duration_minutes?: number
-          id?: string
-          location_note?: string | null
-          meeting_link?: string | null
-          position?: number
-          price_minor?: number
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
       }
       bookings: {
         Row: {
@@ -1973,10 +2008,9 @@ export type Database = {
       }
       platform_settings: {
         Row: {
+          accent_2: string
           accent_color: string
           accent_fg: string
-          accent_2: string
-          surface_color: string
           announcement_active: boolean
           announcement_link: string | null
           announcement_text: string | null
@@ -2000,16 +2034,16 @@ export type Database = {
           social_youtube: string | null
           support_email: string | null
           support_whatsapp: string | null
+          surface_color: string
           tagline: string | null
           theme_default: string
           updated_at: string
           updated_by: string | null
         }
         Insert: {
+          accent_2?: string
           accent_color?: string
           accent_fg?: string
-          accent_2?: string
-          surface_color?: string
           announcement_active?: boolean
           announcement_link?: string | null
           announcement_text?: string | null
@@ -2033,16 +2067,16 @@ export type Database = {
           social_youtube?: string | null
           support_email?: string | null
           support_whatsapp?: string | null
+          surface_color?: string
           tagline?: string | null
           theme_default?: string
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
+          accent_2?: string
           accent_color?: string
           accent_fg?: string
-          accent_2?: string
-          surface_color?: string
           announcement_active?: boolean
           announcement_link?: string | null
           announcement_text?: string | null
@@ -2066,6 +2100,7 @@ export type Database = {
           social_youtube?: string | null
           support_email?: string | null
           support_whatsapp?: string | null
+          surface_color?: string
           tagline?: string | null
           theme_default?: string
           updated_at?: string
@@ -2370,6 +2405,84 @@ export type Database = {
           },
         ]
       }
+      scheduling_settings: {
+        Row: {
+          cancel_window_hours: number
+          id: boolean
+          max_days_ahead: number
+          min_notice_hours: number
+          slot_step_minutes: number
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          cancel_window_hours?: number
+          id?: boolean
+          max_days_ahead?: number
+          min_notice_hours?: number
+          slot_step_minutes?: number
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          cancel_window_hours?: number
+          id?: boolean
+          max_days_ahead?: number
+          min_notice_hours?: number
+          slot_step_minutes?: number
+          timezone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      session_types: {
+        Row: {
+          active: boolean
+          buffer_minutes: number
+          created_at: string
+          currency: string
+          description: string | null
+          duration_minutes: number
+          id: string
+          location_note: string | null
+          meeting_link: string | null
+          position: number
+          price_minor: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          buffer_minutes?: number
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_minutes: number
+          id?: string
+          location_note?: string | null
+          meeting_link?: string | null
+          position?: number
+          price_minor?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          buffer_minutes?: number
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_minutes?: number
+          id?: string
+          location_note?: string | null
+          meeting_link?: string | null
+          position?: number
+          price_minor?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       shipping_rates: {
         Row: {
           country: string
@@ -2664,6 +2777,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      waitlist: {
+        Row: {
+          created_at: string
+          email: string
+          first_name: string | null
+          id: string
+          list: string
+          notified_at: string | null
+          utm: Json | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          first_name?: string | null
+          id?: string
+          list: string
+          notified_at?: string | null
+          utm?: Json | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          first_name?: string | null
+          id?: string
+          list?: string
+          notified_at?: string | null
+          utm?: Json | null
+        }
+        Relationships: []
       }
       workshop_contacts: {
         Row: {
@@ -3003,6 +3146,10 @@ export type Database = {
       renew_enrollments: {
         Args: { p_user_id: string; p_course_ids: string[] }
         Returns: undefined
+      }
+      rls_auto_enable: {
+        Args: never
+        Returns: unknown
       }
       take_book_stock: {
         Args: { p_book: string; p_qty: number }

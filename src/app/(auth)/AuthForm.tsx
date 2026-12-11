@@ -2,6 +2,7 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { readUtm, track } from "@/lib/academy/track";
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -129,13 +130,15 @@ export function AuthForm({ mode }: { mode: Mode }) {
       email,
       password,
       options: {
-        data: { full_name: String(fd.get("name") ?? "").trim(), ref: referralCode() },
-        emailRedirectTo: callbackUrl("/library"),
+        // utm: which reel or ad brought them (first touch), for the academy sign-up reports.
+        data: { full_name: String(fd.get("name") ?? "").trim(), ref: referralCode(), utm: readUtm() },
+        emailRedirectTo: callbackUrl(nextPath()),
       },
     });
     if (error) return fail(error.message);
+    track("Lead", { content_name: "free_account" });
     if (data.session) {
-      router.replace("/library");
+      router.replace(nextPath());
       router.refresh();
       return;
     }

@@ -70,6 +70,7 @@ const adminNav = (roles: AppRole[], badges: Record<string, number>): Group[] =>
             area: "courses",
             badge: badges.reviews,
             children: [
+              { label: "Academy numbers", href: "/admin/courses/academy" },
               { label: "All courses", href: "/admin/courses" },
               { label: "New course", href: "/admin/courses/new" },
               { label: "Categories", href: "/admin/courses/categories", feature: "course_categories" },

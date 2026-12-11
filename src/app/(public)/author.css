@@ -82,6 +82,9 @@
 .gx-btn-gold:hover { background: #fbf3df; }
 .gx-btn:disabled { opacity: 0.7; cursor: wait; }
 .gx-book { height: 40px; }
+/* Header "Free workshop" button: the academy orange from the course handoff, square corners. */
+.gx .gx-btn.gx-workshop { background: #c13908; color: #ffffff; border-radius: 2px; }
+.gx .gx-btn.gx-workshop:hover { background: #a33006; }
 .gx .gx-link { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--gx-sand); font-size: 13px; font-weight: 600; color: var(--gx-ink); width: max-content; transition: background-color 0.2s ease; }
 .gx .gx-link:hover { background: #e3ebe9; }
 .gx .gx-link.is-gold { background: var(--gx-navy); color: #ffffff; }
@@ -489,7 +492,6 @@
 .gx-ins { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
 .gx-ins-side { display: grid; grid-template-rows: 1fr 1fr; gap: 20px; }
 .gx .gx-ins-card { display: flex; flex-direction: column; gap: 0; padding: 12px; border-radius: 22px; background: var(--gx-sand); color: var(--gx-ink); transition: background-color 0.25s ease; }
-.gx .gx-ins-card:hover { background: #e7eeec; }
 .gx-ins-card .gx-idea-art { aspect-ratio: auto; border-radius: 14px; }
 .gx-ins-card.is-feature .gx-idea-art { flex: 1; min-height: 320px; padding: 36px; }
 .gx-ins-card.is-feature .gx-idea-art.is-stone span { font-size: clamp(40px, 4vw, 64px); }
@@ -770,3 +772,16 @@
 .gx-bc-head p:last-child { color: var(--gx-muted); }
 .gx-bc .et-card { border: 0; }
 .gx-bc-skel { background: #ffffff; }
+
+/* Waitlist / "Notify me" form (WaitlistForm.tsx): one email field and a button, plus an optional updates box. */
+.gx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gx-wait { display: grid; gap: 10px; max-width: 520px; }
+.gx-wait-row { display: flex; gap: 8px; }
+.gx-wait-row input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border: 1px solid var(--gx-line, #e4e2dc); border-radius: 2px; background: #ffffff; font: inherit; font-size: 15px; color: var(--gx-ink, #142329); }
+.gx-wait-row .gx-btn { flex: none; }
+.gx-wait .gx-check { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--gx-muted, #5f686c); }
+.gx-wait .gx-check input { accent-color: var(--gx-navy, #142329); }
+.gx-wait.is-compact .gx-wait-row input { min-height: 40px; font-size: 14px; }
+.gx-wait.is-compact .gx-btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.gx-wait-done { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: #2f7a4a; }
+@media (max-width: 520px) { .gx-wait-row { flex-direction: column; } }

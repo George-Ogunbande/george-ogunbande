@@ -1,4 +1,9 @@
 "use client";
+import { useSyncExternalStore } from "react";
+
+const noop = () => () => {};
+import { ACADEMY_VIDEOS } from "@/lib/academy/catalog";
+import { VideoEmbed } from "@/components/academy/VideoEmbed";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,8 +17,8 @@ const FACES = ["/avatars/02.svg", "/avatars/08.svg", "/avatars/05.svg", "/avatar
 
 export function AuthFrame({
   children,
-  title = "Learn the skills that move you forward.",
-  body = "Courses built for how you actually learn, with certificates you can share.",
+  title = "Get more customers. Learn it free.",
+  body = "Short, practical courses for owner-run businesses. Every lesson is free, and your progress is saved.",
   badge,
 }: {
   children: React.ReactNode;
@@ -25,6 +30,14 @@ export function AuthFrame({
   const brand = useBrand();
   const pathname = usePathname();
   const compact = COMPACT.includes(pathname);
+  // Carries ?next= between sign-in and sign-up, so a learner who switches still lands back on their lesson.
+  const search = useSyncExternalStore(
+    noop,
+    () => window.location.search,
+    () => "",
+  );
+  const nextParam = new URLSearchParams(search).get("next");
+  const keep = nextParam ? `?next=${encodeURIComponent(nextParam)}` : "";
   return (
     <div className={`et-auth${light ? " is-light" : ""}${compact ? " is-compact" : ""}`}>
       <aside className="et-auth-hero">
@@ -33,6 +46,7 @@ export function AuthFrame({
           <div className="et-auth-caption">
             <h2>{title}</h2>
             <p>{body}</p>
+            {ACADEMY_VIDEOS.welcome && !badge && <VideoEmbed src={ACADEMY_VIDEOS.welcome} title="Welcome from George" className="et-auth-video" />}
           </div>
         </div>
       </aside>
@@ -65,11 +79,11 @@ export function AuthFrame({
           </button>
           {pathname === "/login" ? (
             <p className="et-auth-switch">
-              New to {brand.name}? <Link href="/signup">Create an account</Link>
+              New to {brand.name}? <Link href={`/signup${keep}`}>Create an account</Link>
             </p>
           ) : pathname === "/signup" ? (
             <p className="et-auth-switch">
-              Already have an account? <Link href="/login">Sign in</Link>
+              Already have an account? <Link href={`/login${keep}`}>Sign in</Link>
             </p>
           ) : (
             badge && (
@@ -85,11 +99,11 @@ export function AuthFrame({
           <p className="et-auth-malt">
             {pathname === "/login" ? (
               <>
-                New to {brand.name}? <Link href="/signup">Create an account</Link>
+                New to {brand.name}? <Link href={`/signup${keep}`}>Create an account</Link>
               </>
             ) : (
               <>
-                Already have an account? <Link href="/login">Sign in</Link>
+                Already have an account? <Link href={`/login${keep}`}>Sign in</Link>
               </>
             )}
           </p>

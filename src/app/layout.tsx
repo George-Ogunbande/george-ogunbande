@@ -5,6 +5,7 @@ import { VisitTracker } from "@/components/analytics/VisitTracker";
 import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 import { DialogHost } from "@/components/dash/dialogs";
 import { MenuCloser } from "@/components/dash/MenuCloser";
+import { SiteTracking } from "@/components/track/SiteTracking";
 import { BrandProvider } from "@/components/brand/BrandProvider";
 import { currentYear, getBrand } from "@/lib/brand";
 import { brandCss } from "@/lib/brand-shared";
@@ -74,6 +75,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <MenuCloser />
           <Suspense fallback={null}>
             <VisitTracker />
+          </Suspense>
+          <Suspense fallback={null}>
+            <SiteTracking />
           </Suspense>
         </BrandProvider>
       </body>

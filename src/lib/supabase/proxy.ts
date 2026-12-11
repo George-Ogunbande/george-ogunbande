@@ -54,7 +54,7 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isApp = APP_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
   // The app's start screen counts as an auth page: signed-in people go straight to the dashboard.
-  const isAuthPage = path === "/login" || path === "/signup" || path === "/welcome";
+  const isAuthPage = path === "/login" || path === "/signup";
   const isAdmin = (path === "/admin" || path.startsWith("/admin/")) && path !== "/admin/login";
 
   if (!user && isAdmin) {
@@ -98,9 +98,13 @@ export async function updateSession(request: NextRequest) {
     return redirectWithCookies(url, response);
   }
   if (user && isAuthPage) {
+    // Already signed in: go where the link was heading (e.g. a lesson), or the dashboard.
+    const next = request.nextUrl.searchParams.get("next") ?? "";
+    const safe = next.startsWith("/") && !next.startsWith("//") ? next : "/library";
+    const target = new URL(safe, request.nextUrl.origin);
     const url = request.nextUrl.clone();
-    url.pathname = "/library";
-    url.search = "";
+    url.pathname = target.pathname;
+    url.search = target.search;
     return redirectWithCookies(url, response);
   }
 

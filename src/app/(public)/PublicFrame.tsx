@@ -14,25 +14,25 @@ import "./author.css";
 type NavLink = { href: string; label: string };
 type NavItem = NavLink | { label: string; children: NavLink[] };
 
-const BOOKING: NavLink[] = [
+const WORK_WITH_ME: NavLink[] = [
   { href: "/consulting", label: "Consulting" },
   { href: "/speaking", label: "Speaking" },
-  { href: "/books", label: "Books" },
+  { href: "/consult", label: "Book a call" },
 ];
 
+// Insights (/blog) stays out of the menus until it has posts.
 const NAV: NavItem[] = [
-  { href: "/", label: "Home" },
+  { href: "/courses", label: "Free courses" },
+  { href: "/books", label: "Books" },
+  { label: "Work with me", children: WORK_WITH_ME },
   { href: "/about", label: "About" },
-  { href: "/courses", label: "Courses" },
-  { href: "/blog", label: "Insights" },
-  { label: "Booking", children: BOOKING },
 ];
 
 const EXPLORE: NavLink[] = [
   { href: "/about", label: "About George" },
   { href: "/books", label: "Bookshop" },
-  { href: "/courses", label: "Courses" },
-  { href: "/blog", label: "Insights" },
+  { href: "/courses", label: "Free courses" },
+  { href: "/client-engine", label: "Free workshop" },
 ];
 
 const WORK: NavLink[] = [
@@ -108,8 +108,8 @@ export function PublicFrame({ children, footerLinks }: { children: React.ReactNo
             <Link href="/login" className="gx-login et-public-login">
               Log in
             </Link>
-            <Link href="/consult" className="gx-btn gx-btn-navy gx-book">
-              Book a call
+            <Link href="/client-engine" className="gx-btn gx-btn-navy gx-book gx-workshop">
+              Free workshop
             </Link>
             <button
               type="button"
@@ -150,7 +150,7 @@ export function PublicFrame({ children, footerLinks }: { children: React.ReactNo
                 ),
               )}
               <span className="et-public-menu-label">Account</span>
-              {[{ href: "/book", label: "Book a session" }, { href: "/login", label: "Log in" }].map((l) => (
+              {[{ href: "/client-engine", label: "Free workshop" }, { href: "/login", label: "Log in" }].map((l) => (
                 <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
                   {l.label} <ArrowRight size={15} aria-hidden="true" />
                 </Link>
@@ -226,7 +226,7 @@ export function PublicFrame({ children, footerLinks }: { children: React.ReactNo
                 <BookOpen size={14} /> Author of <em>Small Money Big Brand</em>
               </span>
               <span>
-                <Briefcase size={14} /> Founder &amp; CEO, FlatPurse
+                <Briefcase size={14} /> Builds client systems for owner-run businesses
               </span>
               <span>
                 <MapPin size={14} /> Edmonton, Alberta, Canada
