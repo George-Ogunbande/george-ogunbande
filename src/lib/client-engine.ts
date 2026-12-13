@@ -23,3 +23,7 @@ export const WORKSHOP_BUSINESS_TYPES = ["Contractor or trades", "Home services",
 export const REVENUE_BANDS = ["Under $10K", "$10K–$30K", "$30K–$100K", "$100K+"] as const;
 export const AVERAGE_SALES = ["Under $300", "$300–$1,000", "$1,000–$5,000", "$5,000+"] as const;
 export const BIGGEST_LEAKS = ["Missed calls and slow replies", "Quotes that go cold", "Past customers never come back", "Not sure yet"] as const;
+
+// "Apply for a founding spot" form on /client-engine.
+export const INSTALL_BUSINESS_TYPES = ["Contractor or trades", "Home services", "Clinic, dental or med spa", "Cleaning company", "Coach or consultant", "Studio, salon or spa", "Other small business"] as const;
+export const INSTALL_LEAKS = ["Missed calls", "Cold quotes", "Past customers", "Not sure"] as const;

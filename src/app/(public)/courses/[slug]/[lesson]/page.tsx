@@ -209,7 +209,7 @@ function Player({ c, n, lesson, done, pro, signedIn, prices: PRICES }: { prices:
                 <h2>Fix all three leaks.</h2>
                 <p>You&apos;ve finished the course. Save a seat at the free Client Engine workshop and build the whole system live with George.</p>
                 <div>
-                  <Link href="/client-engine" className="ga-btn">
+                  <Link href="/client-engine/workshop" className="ga-btn">
                     Save my free seat
                   </Link>
                 </div>

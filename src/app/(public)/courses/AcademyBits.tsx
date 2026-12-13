@@ -12,7 +12,7 @@ export async function WorkshopBand() {
           <h2>{c.t("bandTitle")}</h2>
           <p>{c.t("bandText")}</p>
         </div>
-        <Link href="/client-engine" className="ga-btn">
+        <Link href="/client-engine/workshop" className="ga-btn">
           {c.t("bandButton")}
         </Link>
       </div>

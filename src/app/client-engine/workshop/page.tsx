@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { getCE } from "@/lib/data/workshop";
 import { JsonLd, onlineEvent } from "@/lib/seo";
-import { Check, CeFoot, CeMark, Shield } from "./CeParts";
-import { LostSalesCalculator, RegisterForm } from "./CeForms";
+import { Check, CeFoot, CeMark, Shield } from "../CeParts";
+import { LostSalesCalculator, RegisterForm } from "../CeForms";
 
 export const metadata: Metadata = {
   title: "The Client Engine: Free Live Workshop for Small Business Owners",
   description: "A free 2-hour live workshop for owner-run small businesses. Answer every lead, follow up every quote and bring past customers back, with AI doing the chasing.",
-  alternates: { canonical: "/client-engine" },
+  alternates: { canonical: "/client-engine/workshop" },
 };
 
 const FAQ = [
@@ -29,8 +29,8 @@ export default async function ClientEnginePage() {
             description: String(metadata.description),
             startsAt: CE.startsAt,
             minutes: 120,
-            path: "/client-engine",
-            image: "/client-engine/opengraph-image",
+            path: "/client-engine/workshop",
+            image: "/client-engine/workshop/opengraph-image",
           })}
         />
       )}

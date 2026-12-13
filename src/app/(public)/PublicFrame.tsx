@@ -11,19 +11,21 @@ import "./author.css";
 
 // Public pages: George's author site. The design is fixed to its cream, navy and gold palette (author.css), so the
 // public side has no light/dark switch. Home-page sections are linked with /#anchors so they work from any page.
-type NavLink = { href: string; label: string };
+type NavLink = { href: string; label: string; note?: string; rule?: boolean };
 type NavItem = NavLink | { label: string; children: NavLink[] };
 
+// "rule" draws a divider above the link in the desktop dropdown.
 const WORK_WITH_ME: NavLink[] = [
-  { href: "/consulting", label: "Consulting" },
+  { href: "/client-engine#install", label: "Client Engine Install", note: "Your client system, built with you in 4 weeks" },
+  { href: "/leak-audit", label: "Free leak audit", note: "15 minutes to find your biggest leak" },
+  { href: "/consulting", label: "Consulting", rule: true },
   { href: "/speaking", label: "Speaking" },
-  { href: "/consult", label: "Book a call" },
 ];
 
 // Insights (/blog) stays out of the menus until it has posts.
 const NAV: NavItem[] = [
+  { href: "/client-engine", label: "Client Engine" },
   { href: "/courses", label: "Free courses" },
-  { href: "/scorecard", label: "Scorecard" },
   { href: "/books", label: "Books" },
   { label: "Work with me", children: WORK_WITH_ME },
   { href: "/about", label: "About" },
@@ -33,13 +35,15 @@ const EXPLORE: NavLink[] = [
   { href: "/about", label: "About George" },
   { href: "/books", label: "Bookshop" },
   { href: "/courses", label: "Free courses" },
-  { href: "/client-engine", label: "Free workshop" },
+  { href: "/client-engine", label: "Client Engine" },
+  { href: "/scorecard", label: "Scorecard" },
 ];
 
 const WORK: NavLink[] = [
+  { href: "/client-engine#install", label: "Client Engine Install" },
+  { href: "/leak-audit", label: "Free leak audit" },
   { href: "/consulting", label: "Business & HR consulting" },
   { href: "/speaking", label: "Speaking & workshops" },
-  { href: "/book", label: "Book a session" },
 ];
 
 export const CONTACT_EMAIL = "info@georgeogunbande.com";
@@ -111,9 +115,9 @@ export function PublicFrame({ children, footerLinks, footerText }: { children: R
             <Link href="/login" className="gx-login et-public-login">
               Log in
             </Link>
-            <Link href="/client-engine" className="gx-btn gx-btn-navy gx-book gx-workshop">
-              Free workshop
-            </Link>
+            <Suspense fallback={<HeaderCta />}>
+              <ActiveHeaderCta />
+            </Suspense>
             <button
               type="button"
               className="et-icon-btn et-public-burger"
@@ -135,29 +139,34 @@ export function PublicFrame({ children, footerLinks, footerText }: { children: R
                 if (!header.current?.contains(e.relatedTarget)) setOpen(false);
               }}
             >
+              <Link href="/scorecard" className="gx-menu-cta" onClick={() => setOpen(false)}>
+                Take the free scorecard
+              </Link>
+              <p className="gx-menu-cta-note">12 questions · 2 minutes · free</p>
               <span className="et-public-menu-label">Menu</span>
-              {NAV.map((item) =>
-                "children" in item ? (
-                  <div key={item.label} className="gx-menu-group">
-                    <span className="et-public-menu-label">{item.label}</span>
-                    {item.children.map((l) => (
-                      <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
-                        {l.label} <ArrowRight size={15} aria-hidden="true" />
-                      </Link>
-                    ))}
-                  </div>
-                ) : (
-                  <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
-                    {item.label} <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                ),
+              {NAV.flatMap((item) =>
+                "children" in item
+                  ? []
+                  : [
+                      <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
+                        {item.label} <ArrowRight size={15} aria-hidden="true" />
+                      </Link>,
+                    ],
               )}
-              <span className="et-public-menu-label">Account</span>
-              {[{ href: "/client-engine", label: "Free workshop" }, { href: "/login", label: "Log in" }].map((l) => (
-                <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
-                  {l.label} <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              ))}
+              {NAV.flatMap((item) =>
+                "children" in item
+                  ? [
+                      <div key={item.label} className="gx-menu-group">
+                        <span className="et-public-menu-label">{item.label}</span>
+                        {item.children.map((l) => (
+                          <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
+                            {l.label} <ArrowRight size={15} aria-hidden="true" />
+                          </Link>
+                        ))}
+                      </div>,
+                    ]
+                  : [],
+              )}
             </nav>
           )}
         </div>
@@ -167,6 +176,12 @@ export function PublicFrame({ children, footerLinks, footerText }: { children: R
       </main>
       <footer className="gx-foot">
         <div className="gx-foot-card">
+          <div className="gx-foot-cta">
+            <span>Find your weakest system in 2 minutes.</span>
+            <Link href="/scorecard" className="gx-btn gx-workshop">
+              Take the free scorecard
+            </Link>
+          </div>
           <div className="gx-foot-cols">
             <div className="gx-foot-brand">
               <AuthorMark light />
@@ -310,8 +325,21 @@ function NavDropdown({ label, links, pathname }: { label: string; links: NavLink
         {links.map((l) => {
           const on = isActive(l.href, pathname);
           return (
-            <Link key={l.href} href={l.href} className={on ? "is-active" : undefined} aria-current={on ? "page" : undefined} onClick={() => setOpen(false)}>
-              {l.label}
+            <Link
+              key={l.href}
+              href={l.href}
+              className={[on && "is-active", l.rule && "has-rule", l.note && "has-note"].filter(Boolean).join(" ") || undefined}
+              aria-current={on ? "page" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {l.note ? (
+                <span>
+                  <b>{l.label}</b>
+                  <small>{l.note}</small>
+                </span>
+              ) : (
+                l.label
+              )}
             </Link>
           );
         })}
@@ -322,4 +350,18 @@ function NavDropdown({ label, links, pathname }: { label: string; links: NavLink
 
 function ActiveNavLinks() {
   return <NavLinks pathname={usePathname()} />;
+}
+
+// On the scorecard the red button points on to the leak audit; everywhere else it starts the scorecard.
+function HeaderCta({ pathname }: { pathname?: string }) {
+  const cta = pathname === "/scorecard" ? { href: "/leak-audit", label: "Book a free leak audit" } : { href: "/scorecard", label: "Take the free scorecard" };
+  return (
+    <Link href={cta.href} className="gx-btn gx-btn-navy gx-book gx-workshop">
+      {cta.label}
+    </Link>
+  );
+}
+
+function ActiveHeaderCta() {
+  return <HeaderCta pathname={usePathname()} />;
 }

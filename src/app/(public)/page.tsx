@@ -57,7 +57,7 @@ export default async function Home() {
                 <Rich text={c.t("heroLead")} />
               </p>
               <div className="gx-row">
-                <Link href="/client-engine" className="gx-btn gx-btn-gold">
+                <Link href="/scorecard" className="gx-btn gx-btn-gold">
                   {c.t("heroCta1")}
                 </Link>
                 <Link href="/books" className="gx-btn gx-ab-ghost">

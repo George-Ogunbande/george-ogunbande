@@ -12,7 +12,7 @@ export default function Image() {
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#0f2a22", color: "#ffffff", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", padding: "10px 20px", background: "#d9901a", color: "#0f2a22", fontSize: 24, fontWeight: 700 }}>FREE 2-HOUR LIVE WORKSHOP</div>
-          <div style={{ display: "flex", fontSize: 24, color: "#a8c2b6" }}>{siteHost()}/client-engine</div>
+          <div style={{ display: "flex", fontSize: 24, color: "#a8c2b6" }}>{siteHost()}/client-engine/workshop</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ display: "flex", fontSize: 84, fontWeight: 800, lineHeight: 1.02, letterSpacing: -3 }}>Costs are up.</div>

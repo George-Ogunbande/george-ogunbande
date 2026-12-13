@@ -785,3 +785,20 @@
 .gx-wait.is-compact .gx-btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
 .gx-wait-done { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: #2f7a4a; }
 @media (max-width: 520px) { .gx-wait-row { flex-direction: column; } }
+
+/* Client Engine menu (Site menu artboards): dropdown links with a one-line note, a divider, the scorecard CTA in
+   the phone menu and the scorecard row at the top of the footer card. */
+.gx-drop-panel { min-width: 300px; }
+.gx-drop-panel a.has-note { min-height: 0; padding: 10px 12px; white-space: normal; }
+.gx-drop-panel a.has-note span { display: flex; flex-direction: column; gap: 2px; }
+.gx-drop-panel a.has-note b { font-size: 13.5px; font-weight: 600; }
+.gx-drop-panel a.has-note small { font-size: 12.5px; font-weight: 400; color: var(--gx-muted); }
+.gx-drop-panel a.is-active.has-note small { color: #e8ecec; }
+.gx-drop-panel a.has-rule { position: relative; margin-top: 13px; }
+.gx-drop-panel a.has-rule::before { content: ""; position: absolute; left: 8px; right: 8px; top: -7px; height: 1px; background: var(--gx-line); }
+.gx .et-public-menu a.gx-menu-cta { justify-content: center; min-height: 48px; border-radius: 2px; background: #c13908; color: #ffffff; font-size: 14px; }
+.gx .et-public-menu a.gx-menu-cta:hover { background: #9a2d05; color: #ffffff; }
+.gx-menu-cta-note { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--gx-muted); }
+.gx-foot-cta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid #2b3d44; }
+.gx-foot-cta span { font-size: 15px; color: #e8ecec; }
+.gx-foot-cta .gx-btn { height: 42px; padding: 0 20px; font-size: 13px; }

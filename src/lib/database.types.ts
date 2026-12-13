@@ -1713,6 +1713,27 @@ export type Database = {
           },
         ]
       }
+      funnel_events: {
+        Row: {
+          created_at: string
+          event: string
+          id: number
+          props: Json
+        }
+        Insert: {
+          created_at?: string
+          event: string
+          id?: never
+          props?: Json
+        }
+        Update: {
+          created_at?: string
+          event?: string
+          id?: never
+          props?: Json
+        }
+        Relationships: []
+      }
       lesson_notes: {
         Row: {
           body: string
@@ -2610,29 +2631,53 @@ export type Database = {
         Row: {
           answers: Json
           band: string
+          business_type: string | null
+          consent_at: string | null
           created_at: string
           email: string | null
           first_name: string | null
           id: string
+          marketing_consent: boolean
           score: number
+          score_follow: number | null
+          score_get: number | null
+          score_keep: number | null
+          utm: Json | null
+          weakest: string | null
         }
         Insert: {
           answers?: Json
           band: string
+          business_type?: string | null
+          consent_at?: string | null
           created_at?: string
           email?: string | null
           first_name?: string | null
           id?: string
+          marketing_consent?: boolean
           score: number
+          score_follow?: number | null
+          score_get?: number | null
+          score_keep?: number | null
+          utm?: Json | null
+          weakest?: string | null
         }
         Update: {
           answers?: Json
           band?: string
+          business_type?: string | null
+          consent_at?: string | null
           created_at?: string
           email?: string | null
           first_name?: string | null
           id?: string
+          marketing_consent?: boolean
           score?: number
+          score_follow?: number | null
+          score_get?: number | null
+          score_keep?: number | null
+          utm?: Json | null
+          weakest?: string | null
         }
         Relationships: []
       }
@@ -2736,6 +2781,7 @@ export type Database = {
           first_name: string | null
           id: string
           source: string
+          tags: string[]
           updated_at: string
           wants_updates: boolean
         }
@@ -2745,6 +2791,7 @@ export type Database = {
           first_name?: string | null
           id?: string
           source?: string
+          tags?: string[]
           updated_at?: string
           wants_updates?: boolean
         }
@@ -2754,6 +2801,7 @@ export type Database = {
           first_name?: string | null
           id?: string
           source?: string
+          tags?: string[]
           updated_at?: string
           wants_updates?: boolean
         }

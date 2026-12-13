@@ -110,6 +110,13 @@ export async function bookAppointment(_prev: FormState, fd: FormData): Promise<F
   }
 
   after(async () => emailAppointmentBooked(await mailFor(data, type.title)));
+  // Bookings made from the leak audit page land on its own confirmation and count in the funnel numbers.
+  if (fd.get("after") === "leak-audit") {
+    after(async () => {
+      await createAdminClient().from("funnel_events").insert({ event: "leak_audit_booked", props: {} });
+    });
+    redirect(`/leak-audit/booked/${data.manage_token}`);
+  }
   redirect(`/consult/manage/${data.manage_token}?new=1`);
 }
 

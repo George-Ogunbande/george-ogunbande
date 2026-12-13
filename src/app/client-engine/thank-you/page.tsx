@@ -1,149 +1,95 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Inter, Montserrat, Playfair_Display } from "next/font/google";
 import { getCE } from "@/lib/data/workshop";
-import { CeFoot, CeMark } from "../CeParts";
+import { pageContent } from "@/lib/site-content/server";
+import { VipOffer } from "./VipOffer";
+import "./ty.css";
+
+const head = Montserrat({ variable: "--ty-head", subsets: ["latin"], weight: ["700", "800"], preload: false });
+const body = Inter({ variable: "--ty-body", subsets: ["latin"], weight: ["400", "500", "600", "700"], preload: false });
+const serif = Playfair_Display({ variable: "--ty-serif", subsets: ["latin"], weight: ["600"], style: ["italic"], preload: false });
 
 export const metadata: Metadata = {
   title: "You're in: Client Engine Workshop",
   robots: { index: false, follow: false },
 };
 
-const VIP = [
-  ["Keep the recording + slides forever", "$97", "Free replay disappears after 72 hours. Yours stays, so you can rewatch every time you add a new piece.", true],
-  ["VIP hot seat with George", "$297", "A 30-minute VIP-only live call right after the workshop. Bring your numbers and your follow-up setup; I review as many businesses as time allows.", true],
-  ["The Client Engine Script Kit", "$97", "Copy-paste messages: missed-call text-back, 4-step quote follow-up, a 3-message win-back and replies that turn \"how much?\" into a booked call.", false],
-  ["Small Money Big Brand ebook", "$20", "George's book on turning a small budget into a brand customers choose.", false],
-] as const;
+// Google Calendar link for the workshop (2 hours from the start time set in Admin > Workshop).
+function googleCalendar(startsAt: string, title: string) {
+  const s = new Date(startsAt);
+  const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const e = new Date(s.getTime() + 2 * 3_600_000);
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${f(s)}/${f(e)}&details=${encodeURIComponent("Your Zoom link is in your inbox from info@georgeogunbande.com.")}`;
+}
 
+// Workshop thank-you page with the one-time VIP Pass offer ("Workshop thank-you + VIP Pass" artboard). Wording is in
+// Admin > Website pages > Workshop thank-you.
 export default async function ThankYouPage() {
-  const CE = await getCE();
-  const when = [CE.date, CE.time && `${CE.time} MT`].filter(Boolean).join(" at ");
+  const [CE, c] = await Promise.all([getCE(), pageContent("workshopThanks")]);
+  const when = [CE.date, CE.time && `${CE.time} MT`].filter(Boolean).join(" · ");
   return (
-    <>
-      <div className="ce-wrap ce-top" style={{ gap: 16 }}>
-        <CeMark />
-        <div className="ce-progress">
-          <div>
-            <span>Step 1: Seat saved ✓</span>
-            <span>Step 2: Go VIP</span>
-          </div>
-          <div className="ce-bar">
-            <i />
-          </div>
-        </div>
+    <div className={`ty ${head.variable} ${body.variable} ${serif.variable}`}>
+      <div className="ty-top">
+        <Link href="/">
+          <span className="ty-logo">GO</span>
+          George Ogunbande
+        </Link>
       </div>
 
-      <div className="ce-wrap ce-hero ce-thanks" style={{ alignItems: "center", paddingTop: 48, paddingBottom: 64 }}>
-        <div className="ce-hero-copy" style={{ gap: 20 }}>
-          <div className="ce-confirm">
-            <span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1205" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 12l5 5L20 7" />
-              </svg>
-            </span>
-            Registration confirmed
+      <section className="ty-hero">
+        <span className="ty-tick" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12l5 5L20 7" />
+          </svg>
+        </span>
+        <h1>{c.t("title")}</h1>
+        <p className="ty-when">
+          {c.t("event")} · <b>{when || "Date to be announced"}</b> · {c.t("where")}
+        </p>
+        {CE.startsAt && (
+          <div className="ty-cal">
+            <a href={googleCalendar(CE.startsAt, c.t("event"))} target="_blank" rel="noopener noreferrer">
+              Add to Google Calendar
+            </a>
+            <a href="/api/workshop/ics">Add to Apple or Outlook</a>
           </div>
-          <h1>
-            You&apos;re in. <span>Your seat is saved.</span>
-          </h1>
-          <p className="ce-lead" style={{ maxWidth: "32em" }}>
-            Your Zoom link is on its way to your inbox. Before you go, one quick question: do you want the system <b>applied to your own business</b>?
-          </p>
-          <a href="#vip" className="ce-btn" style={{ alignSelf: "flex-start" }}>
-            See the VIP upgrade ↓
-          </a>
-        </div>
-        <div className="ce-video">
-          <div>
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="#1a1205" aria-hidden="true">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </div>
-          <b>A quick welcome from George</b>
-          <span className="ce-mono" style={{ fontSize: 12 }}>
-            Welcome video coming soon
-          </span>
-        </div>
-      </div>
-
-      <div id="vip" className="ce-vip">
-        <div className="ce-wrap">
-          <div className="ce-vip-badges">
-            <span>VIP Pass</span>
-            <span>Only offered on this page</span>
-          </div>
-          <h2>
-            Free gets you the workshop. <span>VIP gets you the results.</span>
-          </h2>
-          <div className="ce-vip-body">
-            <div className="ce-vip-items">
-              {VIP.map(([title, price, desc, filled], i) => (
-                <div key={title} className={`ce-vip-item${filled ? " is-filled" : ""}`}>
-                  <small>0{i + 1}</small>
-                  <div>
-                    <div>
-                      <b>{title}</b>
-                      <em>{price}</em>
-                    </div>
-                    <p>{desc}</p>
-                  </div>
-                </div>
-              ))}
+        )}
+        <div className="ty-steps">
+          {c.i("steps").map((s) => (
+            <div key={s.title}>
+              <b>{s.title}</b>
+              <span>{s.text}</span>
             </div>
-            <div className="ce-pass">
-              <small>CLIENT ENGINE VIP PASS</small>
-              <div className="ce-pass-value">
-                <span>Total value</span>
-                <s>$511</s>
-              </div>
-              <div className="ce-price">
-                <b>$37</b>
-                <span>CAD · one time</span>
-              </div>
-              <p>Less than a tank of gas. One saved customer pays for it many times over.</p>
-              <a href={CE.vipUrl} className="ce-btn ce-btn-lg">
-                Yes, upgrade me to VIP →
-              </a>
-              <a href="#steps" className="ce-skip">
-                No thanks, I&apos;ll take the free seat only
-              </a>
-              <div className="ce-fine">
-                Bonus: your $37 is credited toward any Client Engine program you join within 48 hours of the workshop.
-                <br />
-                Secure card checkout · <Link href="/refund-policy">Refund policy</Link>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
-      </div>
+      </section>
 
-      <div id="steps" className="ce-wrap ce-steps">
-        <div className="ce-eyebrow">Before the workshop</div>
-        <h2>Three things to do now.</h2>
-        <div className="ce-grid">
-          <div className="ce-step">
-            <small>STEP 01</small>
-            <h3>Find the email</h3>
-            <p>Look for &quot;Your Client Engine seat&quot; in your inbox. Not there in 5 minutes? Check Promotions or Spam and move it to your inbox.</p>
-          </div>
-          <div className="ce-step">
-            <small>STEP 02</small>
-            <h3>Block the time</h3>
-            <p>{when ? `${when}. ` : "We will email the date and time. "}Live attendees get a bonus that&apos;s only shared on the call.</p>
-            {CE.calendarUrl && (
-              <a href={CE.calendarUrl} className="ce-btn ce-btn-line">
-                Add to my calendar
-              </a>
-            )}
-          </div>
-          <div className="ce-step">
-            <small>STEP 03</small>
-            <h3>Bring two numbers</h3>
-            <p>Roughly how many customers you lost last month (missed calls, cold quotes, no repeat), and your average sale. We&apos;ll find your leak together, live.</p>
-          </div>
-        </div>
-      </div>
-      <CeFoot />
-    </>
+      <section className="ty-offer-wrap">
+        <VipOffer
+          vipUrl={CE.vipUrl}
+          t={{
+            banner: c.t("banner"),
+            vipTitle: c.t("vipTitle"),
+            vipLead: c.t("vipLead"),
+            vipItems: c.i("vipItems").map((i) => ({ title: i.title, text: i.text })),
+            price: c.t("price"),
+            priceNote: c.t("priceNote"),
+            buy: c.t("buy"),
+            skip: c.t("skip"),
+            fine: c.t("fine"),
+            skippedTitle: c.t("skippedTitle"),
+            skippedText: c.t("skippedText"),
+          }}
+        />
+      </section>
+
+      <footer className="ty-foot">
+        <span>© 2026 George Ogunbande · Edmonton, Alberta</span>
+        <span>
+          <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/refund-policy">Refunds</Link>
+        </span>
+      </footer>
+    </div>
   );
 }

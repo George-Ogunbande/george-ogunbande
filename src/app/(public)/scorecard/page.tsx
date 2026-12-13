@@ -1,39 +1,43 @@
 import type { Metadata } from "next";
-import { isLive } from "@/lib/academy/catalog";
-import { getAcademy } from "@/lib/academy/content";
-import { AcademyFooter, WorkshopBand } from "../courses/AcademyBits";
-import { Scorecard } from "./Scorecard";
+import { Scorecard, type ScorecardText } from "./Scorecard";
 import { pageContent } from "@/lib/site-content/server";
-import "../courses/academy.css";
+import { QUESTION_COUNT } from "@/lib/scorecard";
+import { PAGES } from "@/lib/site-content/pages";
+import "../engine.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const c = await pageContent("scorecard");
-  return { title: c.t("metaTitle"), description: c.t("metaDescription"), alternates: { canonical: "/scorecard" } };
+  return {
+    title: c.t("metaTitle"),
+    description: c.t("metaDescription"),
+    alternates: { canonical: "/scorecard" },
+    openGraph: { title: `${c.t("metaTitle")} | George Ogunbande`, description: c.t("metaDescription") },
+  };
 }
 
-// The 3-minute scorecard linked from the menu and the course library: ten statements, a score, and the free course
-// for the weakest area.
+const KEYS = [
+  "eyebrow", "title", "lead", "startButton", "startNote", "footLead", "footLink",
+  "gateEyebrow", "gateTitle", "gateText", "consent", "gateButton", "gateNote",
+  "weakLabel", "aheadLabel", "fixLabel", "ctaTitle", "ctaText", "ctaButton", "ctaNote", "retake",
+  "getHead", "getBody", "getFix", "followHead", "followBody", "followFix", "keepHead", "keepBody", "keepFix", "aheadHead", "aheadBody", "aheadFix",
+] as const;
+
+// The Client Engine Scorecard (developer handoff v1): 12 questions, email capture, results with the weakest of the
+// three systems and one fix, then the free leak audit. Wording lives in Admin > Website pages > Scorecard.
 export default async function ScorecardPage() {
-  const [academy, c] = await Promise.all([getAcademy(), pageContent("scorecard")]);
-  const questions = c
-    .i("questions")
-    .map((q) => ({ course: Math.min(5, Math.max(1, parseInt(q.course, 10) || 1)), text: q.text }))
-    .filter((q) => q.text);
-  const courses = academy.courses.map((c) => ({ slug: c.slug, no: c.no, title: c.title, tagline: c.tagline, live: isLive(c) }));
+  const c = await pageContent("scorecard");
+  const text = Object.fromEntries(KEYS.map((k) => [k, c.t(k)])) as Omit<ScorecardText, "systems" | "businessTypes">;
+  // Always 12 questions: any missing in Admin fall back to the launch wording, so scoring stays 4 per system.
+  const defaults = (PAGES.scorecard.sections.find((s) => s.title === "Questions")?.fields[0].def ?? []) as Record<string, string>[];
+  const saved = c.i("questions");
+  const questions = Array.from({ length: QUESTION_COUNT }, (_, i) => {
+    const q = saved[i]?.q && saved[i]?.a0 && saved[i]?.a1 && saved[i]?.a2 ? saved[i] : defaults[i];
+    return { q: q.q, a: [q.a0, q.a1, q.a2] as [string, string, string] };
+  });
+  const systems = c.l("systems").length === 3 ? c.l("systems") : ["Get clients", "Follow up", "Keep clients"];
   return (
-    <div className="ga">
-      <section className="ga-hero" style={{ gridTemplateColumns: "1fr", paddingBottom: 32 }}>
-        <div>
-          <p className="ga-eyebrow">{c.t("eyebrow")}</p>
-          <h1>{c.t("title")}</h1>
-          <p className="ga-lead">{c.t("lead")}</p>
-        </div>
-      </section>
-      <section className="ga-sec" style={{ paddingTop: 0 }}>
-        <Scorecard courses={courses} text={{ questions, areas: c.l("areas"), strong: c.t("strong"), solid: c.t("solid"), weak: c.t("weak") }} />
-      </section>
-      <WorkshopBand />
-      <AcademyFooter />
+    <div className="ge is-white">
+      <Scorecard questions={questions} text={{ ...text, systems, businessTypes: c.l("businessTypes") }} />
     </div>
   );
 }

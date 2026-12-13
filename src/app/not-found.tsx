@@ -16,13 +16,13 @@ export default async function NotFound() {
           <Compass size={24} />
         </span>
         <h1>We couldn&apos;t find that page.</h1>
-        <p>The link may be old, or the page may have moved. Head back home, or join George&apos;s free Client Engine workshop.</p>
+        <p>The link may be old, or the page may have moved. Head back home, or take George&apos;s free 2-minute scorecard.</p>
         <div className="et-home-ctas">
           <Link href="/" className="et-btn et-btn-primary et-home-btn">
             Go home <ArrowRight size={16} />
           </Link>
-          <Link href="/client-engine" className="et-btn et-btn-ghost et-home-btn">
-            Free workshop
+          <Link href="/scorecard" className="et-btn et-btn-ghost et-home-btn">
+            Free scorecard
           </Link>
           <Link href="/courses" className="et-btn et-btn-ghost et-home-btn">
             Free courses
