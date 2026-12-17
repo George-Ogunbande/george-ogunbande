@@ -27,3 +27,11 @@ export const BIGGEST_LEAKS = ["Missed calls and slow replies", "Quotes that go c
 // "Apply for a founding spot" form on /client-engine.
 export const INSTALL_BUSINESS_TYPES = ["Contractor or trades", "Home services", "Clinic, dental or med spa", "Cleaning company", "Coach or consultant", "Studio, salon or spa", "Other small business"] as const;
 export const INSTALL_LEAKS = ["Missed calls", "Cold quotes", "Past customers", "Not sure"] as const;
+
+// Breakthrough and Accelerator application form (preview, Dec 2026).
+export const APP_BUSINESS_TYPES = ["Contractor / trades", "Home services", "Clinic / wellness", "Cleaning company", "Coach / consultant", "Salon / studio", "Other"] as const;
+export const APP_REVENUE = ["Under $10,000", "$10,000–$30,000", "$30,000–$100,000", "$100,000+"] as const;
+export const APP_CUSTOMER_VALUE = ["Under $100", "$100–$299", "$300–$799", "$800+"] as const;
+export const APP_ENQUIRIES = ["None yet", "1–10", "11–30", "31+"] as const;
+export const APP_READY = ["Yes", "Possibly", "Not yet"] as const;
+export type ApplicationKind = "breakthrough" | "accelerator";

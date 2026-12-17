@@ -6,7 +6,7 @@ import { getBrand } from "@/lib/brand";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pageContent } from "@/lib/site-content/server";
 import { isAnswers, scoreAnswers, systemLabel, type Weakest } from "@/lib/scorecard";
-import { INSTALL_BUSINESS_TYPES, INSTALL_LEAKS, REVENUE_BANDS } from "@/lib/client-engine";
+import { APP_BUSINESS_TYPES, APP_CUSTOMER_VALUE, APP_ENQUIRIES, APP_READY, APP_REVENUE, INSTALL_BUSINESS_TYPES, INSTALL_LEAKS, REVENUE_BANDS, type ApplicationKind } from "@/lib/client-engine";
 import type { FormState } from "@/lib/form-state";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -192,5 +192,97 @@ export async function applyFoundingSpot(_prev: FormState, fd: FormData): Promise
     reason: `You are receiving this because you applied for the Client Engine Install on the ${brand.name} website.`,
   });
   await sendEmail({ to: email, kind: "application_confirmation", ref: email, subject: "We have your Client Engine application", ...mail });
+  return { ok: "sent" };
+}
+
+// Free Breakthrough session and Accelerator applications. George reviews each one; qualified applicants get a
+// private FlatPurse Flow link to book, so nothing is booked from this form.
+export async function submitApplication(kind: ApplicationKind, _prev: FormState, fd: FormData): Promise<FormState> {
+  if (clip(fd.get("website"), 50)) return { ok: "sent" };
+  const pick = <T extends readonly string[]>(list: T, key: string) => list.find((t) => t === fd.get(key)) ?? null;
+  const name = clip(fd.get("name"), 100);
+  const email = clip(fd.get("email"), 200).toLowerCase();
+  const biz = clip(fd.get("biz"), 200);
+  const type = pick(APP_BUSINESS_TYPES, "type");
+  const revenue = pick(APP_REVENUE, "revenue");
+  const value = pick(APP_CUSTOMER_VALUE, "value");
+  const enquiries = pick(APP_ENQUIRIES, "enquiries");
+  const ready = pick(APP_READY, "ready");
+  const challenge = clip(fd.get("challenge"), 2000);
+  if (name.length < 1) return { error: "Please tell us your name." };
+  if (!EMAIL.test(email)) return { error: "Please enter a valid email address so George can reply." };
+  if (biz.length < 2) return { error: "Please add your business name and website." };
+  if (!type || !revenue || !value || !enquiries || !ready) return { error: "Please answer each of the questions." };
+  if (challenge.length < 5) return { error: "Please describe your biggest customer growth challenge." };
+  if (await sentRecently(`${kind}_application`, email, 2)) return { ok: "sent" };
+
+  const label = kind === "breakthrough" ? "Free breakthrough session" : "Client Engine Accelerator";
+  const notified = await notifyInbox({
+    kind: `${kind}_application`,
+    subject: `[${label}] ${name}, ${biz}`,
+    replyTo: email,
+    rows: [
+      ["Application", label],
+      ["Name", name],
+      ["Email", email],
+      ["Business and website", biz],
+      ["Business type", type],
+      ["Monthly revenue (CAD)", revenue],
+      ["Average customer value", value],
+      ["Monthly enquiries", enquiries],
+      ["Ready to invest if it fits", ready],
+    ],
+    message: challenge,
+  });
+  if (!notified) return { error: "Your application couldn't be sent right now. Please email info@georgeogunbande.com instead." };
+
+  const brand = await getBrand();
+  const mail = render({
+    preheader: "George has your application and will reply within two working days.",
+    banner: "confirmation",
+    heading: "We have your application",
+    greeting: name.split(" ")[0],
+    blocks:
+      kind === "breakthrough"
+        ? [
+            { p: "Thank you for applying for a complimentary 30-minute Client Growth Breakthrough session. George reads every application." },
+            { p: "If it is a fit, you will receive a private link to choose a time through FlatPurse Flow. You will get a confirmation and can manage the appointment from that link." },
+          ]
+        : [
+            { p: "Thank you for applying for the Client Engine Accelerator. George reads every application." },
+            { p: "He will reply within two working days. If it looks like a fit, you will receive a private link to book a call through FlatPurse Flow." },
+          ],
+    reason: `You are receiving this because you applied on the ${brand.name} website.`,
+  });
+  await sendEmail({ to: email, kind: `${kind}_application_confirmation`, ref: email, subject: `We have your ${label} application`, ...mail });
+  return { ok: "sent" };
+}
+
+// Speaking enquiry from /work-with-me. Emails George; the event call itself is booked through FlatPurse Flow.
+export async function submitSpeakingEnquiry(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (clip(fd.get("website"), 50)) return { ok: "sent" };
+  const name = clip(fd.get("name"), 100);
+  const email = clip(fd.get("email"), 200).toLowerCase();
+  const org = clip(fd.get("org"), 200);
+  const date = clip(fd.get("date"), 20);
+  const goals = clip(fd.get("goals"), 2000);
+  if (name.length < 1) return { error: "Please tell us your name." };
+  if (!EMAIL.test(email)) return { error: "Please enter a valid email address so George can reply." };
+  if (org.length < 2) return { error: "Please add your organization." };
+  if (goals.length < 5) return { error: "Please tell George about the audience and your goals." };
+  if (await sentRecently("speaking_enquiry", email, 2)) return { ok: "sent" };
+  const notified = await notifyInbox({
+    kind: "speaking_enquiry",
+    subject: `[Speaking enquiry] ${org}, ${name}`,
+    replyTo: email,
+    rows: [
+      ["Name", name],
+      ["Email", email],
+      ["Organization", org],
+      ["Event date", date || "Not set yet"],
+    ],
+    message: goals,
+  });
+  if (!notified) return { error: "Your enquiry couldn't be sent right now. Please email info@georgeogunbande.com instead." };
   return { ok: "sent" };
 }

@@ -15,35 +15,43 @@ type NavLink = { href: string; label: string; note?: string; rule?: boolean };
 type NavItem = NavLink | { label: string; children: NavLink[] };
 
 // "rule" draws a divider above the link in the desktop dropdown.
+const CLIENT_ENGINE: NavLink[] = [
+  { href: "/client-engine", label: "Overview", note: "The growth methodology" },
+  { href: "/scorecard", label: "Free Scorecard", note: "Discover your growth bottleneck" },
+  { href: "/breakthrough", label: "Free Breakthrough Session", note: "30-minute qualified session" },
+  { href: "/accelerator", label: "Client Engine Accelerator", note: "Six-week signature program" },
+];
+
 const WORK_WITH_ME: NavLink[] = [
-  { href: "/client-engine#install", label: "Client Engine Install", note: "Your client system, built with you in 4 weeks" },
-  { href: "/leak-audit", label: "Free leak audit", note: "15 minutes to find your biggest leak" },
-  { href: "/consulting", label: "Consulting", rule: true },
-  { href: "/speaking", label: "Speaking" },
+  { href: "/work-with-me", label: "Overview", note: "Ways to work with George" },
+  { href: "/speaking", label: "Speaking & Workshops", note: "Invite George to your event" },
+  { href: "/consulting", label: "Business & HR Consulting", note: "People, systems and strategy" },
+  { href: "/contact", label: "Contact George", note: "Discuss your project" },
 ];
 
 // Insights (/blog) stays out of the menus until it has posts.
 const NAV: NavItem[] = [
-  { href: "/client-engine", label: "Client Engine" },
-  { href: "/courses", label: "Free courses" },
+  { href: "/", label: "Home" },
+  { label: "Client Engine", children: CLIENT_ENGINE },
   { href: "/books", label: "Books" },
   { label: "Work with me", children: WORK_WITH_ME },
   { href: "/about", label: "About" },
 ];
 
 const EXPLORE: NavLink[] = [
-  { href: "/about", label: "About George" },
-  { href: "/books", label: "Bookshop" },
-  { href: "/courses", label: "Free courses" },
   { href: "/client-engine", label: "Client Engine" },
-  { href: "/scorecard", label: "Scorecard" },
+  { href: "/books", label: "Books" },
+  { href: "/courses", label: "Free courses" },
+  { href: "/about", label: "About" },
 ];
 
 const WORK: NavLink[] = [
-  { href: "/client-engine#install", label: "Client Engine Install" },
-  { href: "/leak-audit", label: "Free leak audit" },
-  { href: "/consulting", label: "Business & HR consulting" },
+  { href: "/scorecard", label: "Client Engine Scorecard" },
+  { href: "/breakthrough", label: "Free breakthrough session" },
+  { href: "/accelerator", label: "Client Engine Accelerator" },
   { href: "/speaking", label: "Speaking & workshops" },
+  { href: "/consulting", label: "Business & HR consulting" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export const CONTACT_EMAIL = "info@georgeogunbande.com";
@@ -140,7 +148,7 @@ export function PublicFrame({ children, footerLinks, footerText }: { children: R
               }}
             >
               <Link href="/scorecard" className="gx-menu-cta" onClick={() => setOpen(false)}>
-                Take the free scorecard
+                Free scorecard
               </Link>
               <p className="gx-menu-cta-note">12 questions · 2 minutes · free</p>
               <span className="et-public-menu-label">Menu</span>
@@ -352,9 +360,9 @@ function ActiveNavLinks() {
   return <NavLinks pathname={usePathname()} />;
 }
 
-// On the scorecard the red button points on to the leak audit; everywhere else it starts the scorecard.
+// On the scorecard the red button points on to the free session; everywhere else it starts the scorecard.
 function HeaderCta({ pathname }: { pathname?: string }) {
-  const cta = pathname === "/scorecard" ? { href: "/leak-audit", label: "Book a free leak audit" } : { href: "/scorecard", label: "Take the free scorecard" };
+  const cta = pathname === "/scorecard" ? { href: "/breakthrough", label: "Apply for a free session" } : { href: "/scorecard", label: "Free scorecard" };
   return (
     <Link href={cta.href} className="gx-btn gx-btn-navy gx-book gx-workshop">
       {cta.label}
