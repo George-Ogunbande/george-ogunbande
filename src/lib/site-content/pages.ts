@@ -682,6 +682,8 @@ export const PAGES = {
         text("vidEyebrow", "Video card small heading", "Meet the strategist"),
         text("vidTitle", "Video card heading", "How the Client Engine works."),
         long("vidText", "Video card text", "A short introduction to the three systems that help your business attract, convert and retain customers."),
+        text("vidOutlineLabel", "Video outline link", "Read the video outline"),
+        long("vidOutline", "Video outline (blank line between paragraphs)", "What happens to your customer growth when you stop chasing every opportunity? The Client Engine helps you identify the gaps in acquisition, follow-up and retention, then build processes that do not rely on constant intervention.\n\nStart with the free two-minute scorecard. If you are ready to discuss your results, apply for a complimentary 30-minute Client Growth Breakthrough."),
       ),
       sec(
         "The real problem",

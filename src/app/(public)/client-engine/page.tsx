@@ -58,24 +58,34 @@ export default async function ClientEnginePage() {
           <p className="ge-small">{c.t("heroNote")}</p>
         </div>
 
-        <div className="ge-card">
-          <figure className="ge-video" style={{ margin: 0 }}>
+        <div className="ge-vcard">
+          <figure className="ge-video ge-vposter">
             {video?.kind === "frame" ? (
               <iframe src={video.src} title={c.t("videoLabel")} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" loading="lazy" />
             ) : video?.kind === "file" ? (
               <video src={video.src} controls preload="metadata" playsInline aria-label={c.t("videoLabel")} />
             ) : (
               <>
-                <img src="/author/george-stage.webp" alt="George Ogunbande on stage" />
-                <figcaption>{c.t("videoLabel")}</figcaption>
+                <img src="/author/george-office.webp" alt="George Ogunbande at his desk, video poster" />
+                <span className="ge-vtag">{c.t("videoLabel")}</span>
+                <figcaption>
+                  <b>George Ogunbande</b>
+                  <span>Author · Speaker · Systems Builder</span>
+                </figcaption>
               </>
             )}
           </figure>
-          <p className="ge-eyebrow" style={{ fontSize: 12, color: "#5f686c" }}>
-            {c.t("vidEyebrow")}
-          </p>
-          <h2>{c.t("vidTitle")}</h2>
-          <p className="ge-small">{c.t("vidText")}</p>
+          <div className="ge-vbody">
+            <p className="ge-eyebrow">{c.t("vidEyebrow")}</p>
+            <h2>{c.t("vidTitle")}</h2>
+            <p>{c.t("vidText")}</p>
+            <details>
+              <summary>{c.t("vidOutlineLabel")}</summary>
+              <div>
+                <Paras text={c.t("vidOutline")} />
+              </div>
+            </details>
+          </div>
         </div>
       </section>
 
