@@ -23,7 +23,7 @@ const KEYS = [
 ] as const;
 
 // The Client Engine Scorecard (developer handoff v1): 12 questions, email capture, results with the weakest of the
-// three systems and one fix, then the free leak audit. Wording lives in Admin > Website pages > Scorecard.
+// three systems and one fix, then the free breakthrough session. Wording lives in Admin > Website pages > Scorecard.
 export default async function ScorecardPage() {
   const c = await pageContent("scorecard");
   const text = Object.fromEntries(KEYS.map((k) => [k, c.t(k)])) as Omit<ScorecardText, "systems" | "businessTypes">;

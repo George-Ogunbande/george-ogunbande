@@ -61,7 +61,7 @@ export async function FaqSection({ items: list, intro, id = "faq" }: { items: st
 
 // The gold closing card with the Think. Solve. Act. stamp.
 type CtaLink = { label: string; href: string };
-export async function ClosingCta({ content, primary, secondary }: { content?: { eyebrow: string; title: string; text: string }; primary?: CtaLink; secondary?: CtaLink } = {}) {
+export async function ClosingCta({ content, primary, secondary }: { content?: { eyebrow: string; title: string; text: string }; primary?: CtaLink; secondary?: CtaLink | null } = {}) {
   const c = await pageContent("shared");
   return (
     <section className="gx-cta-wrap">
@@ -82,7 +82,7 @@ export async function ClosingCta({ content, primary, secondary }: { content?: { 
           <Link href={primary?.href ?? "/book"} className="gx-btn gx-btn-navy">
             {primary?.label ?? c.t("ctaButton")} <ArrowUpRight size={15} />
           </Link>
-          {secondary ? (
+          {secondary === null ? null : secondary ? (
             <Link href={secondary.href} className="gx-btn gx-cta-ghost">
               {secondary.label}
             </Link>

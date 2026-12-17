@@ -280,7 +280,7 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
             <h3>{text.ctaTitle}</h3>
             <p>{text.ctaText}</p>
             <a
-              href={`/leak-audit?system=${result.weakest}&score=${result.total}`}
+              href="/breakthrough"
               className="ge-pillbtn"
               onClick={() => emit("leak_audit_click", { weakest_system: result.weakest })}
             >

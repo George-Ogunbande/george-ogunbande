@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageContent } from "@/lib/site-content/server";
-import { Rich } from "@/components/Rich";
-import { ApplyForm, LostCalc, WhoTabs } from "./EngineParts";
+import { Paras, Rich } from "@/components/Rich";
+import { LostCalc } from "./EngineParts";
 import "../engine.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,8 +20,8 @@ function videoEmbed(url: string) {
   return null;
 }
 
-// The Client Engine page (scorecard first): free scorecard, free 15-minute leak audit, then the done-with-you
-// Install with its founding-spot application. All wording is in Admin > Website pages > Client Engine.
+// The Client Engine page, in the preview order: problem, methodology, cost, next step, the Accelerator, the strategist.
+// All wording is in Admin > Website pages > Client Engine.
 export default async function ClientEnginePage() {
   const c = await pageContent("clientEngine");
   const video = videoEmbed(c.t("videoUrl").trim());
@@ -46,6 +46,19 @@ export default async function ClientEnginePage() {
           <h1>
             <Rich text={c.t("title")} />
           </h1>
+          <p className="ge-lead">{c.t("lead")}</p>
+          <div className="ge-chips">
+            <Link href="/scorecard" className="ge-btn">
+              {c.t("heroButton1")}
+            </Link>
+            <Link href="/breakthrough" className="ge-btn is-line">
+              {c.t("heroButton2")}
+            </Link>
+          </div>
+          <p className="ge-small">{c.t("heroNote")}</p>
+        </div>
+
+        <div className="ge-card">
           <figure className="ge-video" style={{ margin: 0 }}>
             {video?.kind === "frame" ? (
               <iframe src={video.src} title={c.t("videoLabel")} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" loading="lazy" />
@@ -58,27 +71,11 @@ export default async function ClientEnginePage() {
               </>
             )}
           </figure>
-        </div>
-
-        <div id="form" className="ge-card">
           <p className="ge-eyebrow" style={{ fontSize: 12, color: "#5f686c" }}>
-            {c.t("startEyebrow")}
+            {c.t("vidEyebrow")}
           </p>
-          <h2>{c.t("startTitle")}</h2>
-          <Link href="/scorecard" className="ge-option">
-            <b>{c.t("step1Title")}</b>
-            <span>{c.t("step1Text")}</span>
-          </Link>
-          <Link href="/leak-audit" className="ge-option">
-            <b>{c.t("step2Title")}</b>
-            <span>{c.t("step2Text")}</span>
-          </Link>
-          <Link href="/leak-audit" className="ge-btn">
-            {c.t("startButton")}
-          </Link>
-          <p className="ge-small">
-            {c.t("waitlistLead")} <Link href="/client-engine/workshop">{c.t("waitlistLink")}</Link>
-          </p>
+          <h2>{c.t("vidTitle")}</h2>
+          <p className="ge-small">{c.t("vidText")}</p>
         </div>
       </section>
 
@@ -87,6 +84,7 @@ export default async function ClientEnginePage() {
           <div className="ge-head">
             <p className="ge-eyebrow">{c.t("leaksEyebrow")}</p>
             <h2 className="ge-h2">{c.t("leaksTitle")}</h2>
+            <p className="ge-lead">{c.t("leaksText")}</p>
           </div>
           <div className="ge-row">
             {c.i("leaks").map((l) => (
@@ -97,36 +95,101 @@ export default async function ClientEnginePage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="ge-wrap">
+        <div className="ge-head">
+          <p className="ge-eyebrow">{c.t("howEyebrow")}</p>
+          <h2 className="ge-h2">{c.t("howTitle")}</h2>
+          <p className="ge-lead">{c.t("howText")}</p>
+        </div>
+        <div className="ge-row">
+          {c.i("how").map((s) => (
+            <div key={s.title} className="ge-tile" style={{ gap: 8 }}>
+              <small style={{ fontWeight: 700 }}>{s.tag}</small>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          ))}
+        </div>
+        <Link href="/scorecard" className="ge-btn ge-start">
+          {c.t("howButton")}
+        </Link>
+      </section>
+
+      <section className="ge-band">
+        <div className="ge-wrap" style={{ gap: 32 }}>
+          <div className="ge-head">
+            <p className="ge-eyebrow">{c.t("costEyebrow")}</p>
+            <h2 className="ge-h2">{c.t("costTitle")}</h2>
+            <p className="ge-lead">{c.t("costText")}</p>
+          </div>
           <LostCalc t={{ lost: c.t("calcLost"), sale: c.t("calcSale"), result: c.t("calcResult"), year: c.t("calcYear"), note: c.t("calcNote") }} />
         </div>
       </section>
 
       <section className="ge-wrap">
         <div className="ge-head">
-          <p className="ge-eyebrow">{c.t("whoEyebrow")}</p>
-          <h2 className="ge-h2">{c.t("whoTitle")}</h2>
+          <p className="ge-eyebrow">{c.t("nextEyebrow")}</p>
+          <h2 className="ge-h2">{c.t("nextTitle")}</h2>
+          <p className="ge-lead">{c.t("nextText")}</p>
         </div>
-        <WhoTabs items={c.i("who").map((w) => ({ label: w.label, text: w.text }))} prefix={c.t("whoPrefix")} button={c.t("whoButton")} />
+        <div className="ge-row">
+          {c.i("next").map((n, i) => (
+            <div key={n.title} className="ge-tile ge-next">
+              <small style={{ fontWeight: 700 }}>{n.tag}</small>
+              <h3>{n.title}</h3>
+              <p>{n.text}</p>
+              <Link href={n.href || "/scorecard"} className={`ge-btn${i === 0 ? "" : " is-line"}`}>
+                {n.button}
+              </Link>
+            </div>
+          ))}
+        </div>
       </section>
 
-      <section className="ge-band">
-        <div className="ge-wrap">
-          <div className="ge-head">
-            <p className="ge-eyebrow">{c.t("howEyebrow")}</p>
-            <h2 className="ge-h2">{c.t("howTitle")}</h2>
-          </div>
-          <div className="ge-row">
-            {c.i("how").map((s) => (
-              <div key={s.title} className="ge-tile" style={{ gap: 8 }}>
-                <small style={{ fontWeight: 700 }}>{s.tag}</small>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
+      <section id="accelerator" className="ge-dark" style={{ scrollMarginTop: 60 }}>
+        <div className="ge-wrap" style={{ gap: 40, paddingTop: 80, paddingBottom: 80 }}>
+          <div className="ge-row" style={{ gap: 40, alignItems: "flex-start" }}>
+            <div className="ge-col" style={{ gap: 20 }}>
+              <p className="ge-eyebrow is-muted">{c.t("accEyebrow")}</p>
+              <h2 className="ge-h2" style={{ fontSize: 40 }}>
+                <Rich text={c.t("accTitle")} />
+              </h2>
+              <p className="ge-lead">{c.t("accLead")}</p>
+              <div className="ge-col" style={{ gap: 12 }}>
+                {c.i("phases").map((ph) => (
+                  <div key={ph.tag} className="ge-box">
+                    <h3>{ph.tag}</h3>
+                    <p className="ge-dim" style={{ fontSize: 15, lineHeight: 1.55 }}>
+                      {ph.text}
+                    </p>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
+            <div className="ge-box" style={{ gap: 12, padding: 28 }}>
+              <p className="ge-eyebrow is-muted" style={{ fontSize: 12 }}>
+                {c.t("accCardEyebrow")}
+              </p>
+              <p className="ge-price">{c.t("price")}</p>
+              <p className="ge-dim" style={{ fontSize: 15, lineHeight: 1.6 }}>
+                {c.t("accCardText")}
+              </p>
+              <ul className="ge-list">
+                {c.l("accItems").map((it) => (
+                  <li key={it}>{it}</li>
+                ))}
+              </ul>
+              <Link href="/accelerator" className="ge-pillbtn ge-start">
+                {c.t("accButton")}
+              </Link>
+              <p className="ge-faint" style={{ fontSize: 13 }}>
+                {c.t("accNote")}
+              </p>
+            </div>
           </div>
-          <Link href="/scorecard" className="ge-btn ge-start">
-            {c.t("howButton")}
-          </Link>
         </div>
       </section>
 
@@ -135,147 +198,43 @@ export default async function ClientEnginePage() {
         <div className="ge-head" style={{ gap: 16 }}>
           <p className="ge-eyebrow">{c.t("hostEyebrow")}</p>
           <h2 className="ge-h2">{c.t("hostTitle")}</h2>
-          <p className="ge-lead">
-            <Rich text={c.t("hostBody")} />
-          </p>
-          <div className="ge-tags">
-            {c.l("hostTags").map((t) => (
-              <span key={t}>{t}</span>
-            ))}
+          <div className="ge-lead">
+            <Paras text={c.t("hostBody")} />
           </div>
-        </div>
-      </section>
-
-      <section id="install" className="ge-dark" style={{ scrollMarginTop: 60 }}>
-        <div className="ge-wrap" style={{ gap: 40, paddingTop: 80, paddingBottom: 80 }}>
-          <div className="ge-head" style={{ gap: 12 }}>
-            <p className="ge-eyebrow is-muted">{c.t("insEyebrow")}</p>
-            <h2 className="ge-h2" style={{ fontSize: 40 }}>
-              <Rich text={c.t("insTitle")} />
-            </h2>
-            <p className="ge-lead">{c.t("insLead")}</p>
-            <a href="#apply" className="ge-pillbtn ge-start" style={{ marginTop: 6 }}>
-              {c.t("insButton")}
-            </a>
-          </div>
-
-          <div className="ge-form">
-            <h3>{c.t("installedTitle")}</h3>
-            <div className="ge-row" style={{ gap: 16 }}>
-              {c.i("installed").map((p) => (
-                <div key={p.title} className="ge-box" style={{ flexBasis: 220 }}>
-                  <b>{p.title}</b>
-                  <span>{p.text}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="ge-row" style={{ gap: 40 }}>
-            <div className="ge-col">
-              <h3>{c.t("walkTitle")}</h3>
-              <ul className="ge-list">
-                {c.l("walk").map((w) => (
-                  <li key={w}>{w}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="ge-col">
-              <h3>{c.t("notTitle")}</h3>
-              <p className="ge-dim" style={{ fontSize: 15, lineHeight: 1.55 }}>
-                {c.t("notText")}
-              </p>
-            </div>
-          </div>
-
-          <div className="ge-row" style={{ gap: 40 }}>
-            <div className="ge-col">
-              <h3>{c.t("forTitle")}</h3>
-              <ul className="ge-list">
-                {c.l("forList").map((w) => (
-                  <li key={w}>{w}</li>
-                ))}
-              </ul>
-              <p className="ge-faint">
-                <b>Not a fit:</b> {c.t("notFit")}
-              </p>
-            </div>
-            <div className="ge-col">
-              <h3>{c.t("stepsTitle")}</h3>
-              <ol className="ge-list" style={{ paddingLeft: 22 }}>
-                {c.i("steps").map((s) => (
-                  <li key={s.title}>
-                    <b>{s.title}</b> {s.text}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-
-          <div className="ge-box" style={{ gap: 8, padding: 24, maxWidth: 760 }}>
-            <h3>{c.t("foundTitle")}</h3>
-            <p className="ge-dim" style={{ fontSize: 15, lineHeight: 1.6 }}>
-              {c.t("foundText")}
-            </p>
-            <p className="ge-price">
-              {c.t("price")} {c.t("was") && <s>{c.t("was")}</s>} <small>· {c.t("spots")}</small>
-            </p>
-            <p className="ge-faint" style={{ fontSize: 13 }}>
-              {c.t("payNote")}
-            </p>
-          </div>
-
-          <div className="ge-row" style={{ gap: 40, alignItems: "flex-start" }}>
-            <div className="ge-col" style={{ flexBasis: 360, gap: 16 }}>
-              <h3>{c.t("insFaqTitle")}</h3>
-              {c.i("insFaq").map((f) => (
-                <div key={f.q} className="ge-qa">
-                  <b>{f.q}</b>
-                  <span>{f.a}</span>
-                </div>
-              ))}
-            </div>
-            <div id="apply" className="ge-apply" style={{ scrollMarginTop: 80 }}>
-              <ApplyForm t={{ title: c.t("applyTitle"), consent: c.t("applyConsent"), button: c.t("applyButton"), doneTitle: c.t("applyDoneTitle"), doneText: c.t("applyDoneText") }} />
-            </div>
-          </div>
+          <Link href="/about" className="ge-btn is-line ge-start">
+            {c.t("hostButton")}
+          </Link>
         </div>
       </section>
 
       <section className="ge-wrap ge-narrow" style={{ maxWidth: 860, gap: 20 }}>
+        <p className="ge-eyebrow">{c.t("faqEyebrow")}</p>
         <h2 className="ge-h2" style={{ fontSize: 34 }}>
           {c.t("faqTitle")}
         </h2>
-        {c.i("faq").map((f, i) => (
+        <p className="ge-lead">{c.t("faqText")}</p>
+        {c.i("faq").map((f) => (
           <div key={f.q} className="ge-faq">
             <b>{f.q}</b>
-            <span>
-              {f.a}
-              {i === 0 && (
-                <>
-                  {" "}
-                  <a href="#install">See the Install →</a>
-                </>
-              )}
-            </span>
+            <span>{f.a}</span>
           </div>
         ))}
       </section>
 
       <section className="ge-final">
         <div className="ge-wrap">
+          <span className="ge-small" style={{ fontSize: 13, letterSpacing: "0.14em", textTransform: "uppercase" }}>
+            {c.t("finalEyebrow")}
+          </span>
           <h2>{c.t("finalTitle")}</h2>
+          <span className="ge-small" style={{ fontSize: 15 }}>
+            {c.t("finalText")}
+          </span>
           <div className="ge-chips">
-            <Link href="/leak-audit" className="ge-btn">
+            <Link href="/scorecard" className="ge-btn">
               {c.t("finalButton1")}
             </Link>
-            <Link href="/scorecard" className="ge-btn is-line">
-              {c.t("finalButton2")}
-            </Link>
           </div>
-          <span className="ge-small" style={{ fontSize: 14 }}>
-            {c.t("finalNote")}
-          </span>
         </div>
       </section>
     </div>

@@ -1,11 +1,8 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { connection } from "next/server";
-import { ArrowUpRight, BookOpen } from "lucide-react";
-import { BookGrid } from "@/components/market/BookGrid";
-import { getBooks } from "@/lib/data/books";
-import { ClosingCta, FaqSection, PageHero } from "../PageBits";
+import { ArrowUpRight, BookOpen, GraduationCap } from "lucide-react";
+import { PageHero } from "../PageBits";
+import { FrameworkCards } from "../FrameworkCards";
 import { mail } from "../content";
 import { Rich, plain } from "@/components/Rich";
 import { pageContent } from "@/lib/site-content/server";
@@ -17,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: c.t("metaTitle"), description: c.t("metaDescription"), alternates: { canonical: "/books" } };
 }
 
-// George's books: the two titles up top, then every published book from Admin > Books in the bookshop grid.
+// George's books, in the preview order: Small Money Big Brand, its six frameworks, Tales, free courses, bulk orders.
 export default async function BooksPage() {
   const [c, shared] = await Promise.all([pageContent("books"), pageContent("shared")]);
   return (
@@ -37,7 +34,7 @@ export default async function BooksPage() {
             <Link href="/books/small-money-big-brand" className="gx-btn gx-btn-gold">
               {c.t("heroCta1")} <ArrowUpRight size={15} />
             </Link>
-            <Link href="/#free-chapter" className="gx-btn gx-ab-ghost">
+            <Link href="/free-chapter" className="gx-btn gx-ab-ghost">
               {c.t("heroCta2")}
             </Link>
           </>
@@ -64,14 +61,10 @@ export default async function BooksPage() {
             <Rich text={c.t("smbbTitle")} />
           </h2>
           <p>{c.t("smbbBody")}</p>
-          <ol className="gx-pg-fw">
-            {shared.i("frameworks").map((f, i) => (
-              <li key={i}>
-                <b>{f.name}</b>
-                <span>{f.title}</span>
-              </li>
-            ))}
-          </ol>
+          <p className="gx-pg-price">
+            <b>{c.t("smbbPrice")}</b>
+            <span>{c.t("smbbPriceNote")}</span>
+          </p>
           <div className="gx-ab-actions">
             <Link href="/books/small-money-big-brand" className="gx-btn gx-btn-navy">
               {c.t("smbbCta1")} <ArrowUpRight size={15} />
@@ -82,6 +75,23 @@ export default async function BooksPage() {
               </a>
             )}
           </div>
+          <Link href="/free-chapter" className="gx-pg-chapter">
+            {c.t("smbbCta3")} <ArrowUpRight size={14} />
+          </Link>
+        </div>
+      </section>
+
+      {/* Inside the book: the six framework cards */}
+      <section className="gx-sec">
+        <div className="gx-fw">
+          <div className="gx-fw-head">
+            <p className="gx-eyebrow">{c.t("fwEyebrow")}</p>
+            <h2>
+              <Rich text={c.t("fwTitle")} />
+            </h2>
+            <p>{c.t("fwText")}</p>
+          </div>
+          <FrameworkCards items={shared.i("frameworks").map((f) => ({ name: f.name, title: f.title, text: f.text }))} />
         </div>
       </section>
 
@@ -101,10 +111,37 @@ export default async function BooksPage() {
         </div>
       </section>
 
-      {/* Bookshop: only shown once Admin > Books has a published book */}
-      <Suspense fallback={null}>
-        <Bookshop />
-      </Suspense>
+      {/* Free courses */}
+      <section className="gx-sec">
+        <div className="gx-head">
+          <div>
+            <p className="gx-eyebrow">{c.t("learnEyebrow")}</p>
+            <h2>
+              <Rich text={c.t("learnTitle")} />
+            </h2>
+          </div>
+          <p className="gx-aside">{c.t("learnAside")}</p>
+        </div>
+        <div className="gx-cs">
+          {c.i("learn").map((l, i) => (
+            <Link key={i} href={l.href || "/courses"} className="gx-cs-card">
+              <div className="gx-cs-top">
+                <span className="gx-cs-icon" aria-hidden="true">
+                  <GraduationCap size={20} />
+                </span>
+                <span className="gx-cs-tag">
+                  {String(i + 1).padStart(2, "0")} / {l.tag}
+                </span>
+              </div>
+              <h3>{l.title}</h3>
+              <p>{l.text}</p>
+              <span className="gx-pg-course-link">
+                {c.t("learnButton")} <ArrowUpRight size={15} />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Bulk orders */}
       <section className="gx-sec gx-pg-tight">
@@ -122,29 +159,6 @@ export default async function BooksPage() {
         </div>
       </section>
 
-      <FaqSection items={c.i("faq")} intro={c.t("faqIntro")} />
-
-      <ClosingCta />
     </div>
-  );
-}
-
-async function Bookshop() {
-  await connection();
-  const [books, c] = await Promise.all([getBooks(), pageContent("books")]);
-  if (!books.length) return null;
-  return (
-    <section className="gx-sec gx-pg-shop" id="shop">
-      <div className="gx-head">
-        <div>
-          <p className="gx-eyebrow">{c.t("shopEyebrow")}</p>
-          <h2>
-            <Rich text={c.t("shopTitle")} />
-          </h2>
-        </div>
-        <p className="gx-aside">{c.t("shopAside")}</p>
-      </div>
-      <BookGrid books={books} />
-    </section>
   );
 }

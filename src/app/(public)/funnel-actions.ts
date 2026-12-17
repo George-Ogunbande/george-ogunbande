@@ -106,7 +106,7 @@ export async function submitScorecard(input: ScorecardSubmit): Promise<{ ok: boo
   if (!repeat) {
     const brand = await getBrand();
     const k = COPY_KEY[r.weakest];
-    const link = `${siteUrl()}/leak-audit?system=${r.weakest}&score=${r.total}`;
+    const link = `${siteUrl()}/breakthrough`;
     const mail = render({
       preheader: `Your weakest system: ${SYSTEM_NAME[r.weakest]}. Your fix for this week is inside.`,
       banner: "confirmation",

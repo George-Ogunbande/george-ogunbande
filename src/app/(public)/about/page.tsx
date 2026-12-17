@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, Briefcase, Mic, Users } from "lucide-react";
+import { ArrowUpRight, BookOpen, Briefcase, GraduationCap, Landmark, Users } from "lucide-react";
 import { ClosingCta } from "../PageBits";
 import { Paras, Rich } from "@/components/Rich";
 import { pageContent } from "@/lib/site-content/server";
 
-const WORK_ICONS = [BookOpen, Briefcase, Users, Mic];
+const EXP_ICONS = [Briefcase, Users, Landmark];
 
 export async function generateMetadata(): Promise<Metadata> {
   const c = await pageContent("about");
@@ -27,16 +27,18 @@ export default async function AboutPage() {
             <h1>
               <Rich text={c.t("heroTitle")} />
             </h1>
-            <p className="gx-ab-lead">
-              <Rich text={c.t("heroLead")} />
-            </p>
+            <div className="gx-ab-lead">
+              <Paras text={c.t("heroLead")} />
+            </div>
             <div className="gx-ab-actions">
-              <Link href="/book" className="gx-btn gx-btn-gold">
+              <Link href="/work-with-me" className="gx-btn gx-btn-gold">
                 {c.t("heroCta1")} <ArrowUpRight size={15} />
               </Link>
-              <Link href="/books" className="gx-btn gx-ab-ghost">
-                {c.t("heroCta2")}
-              </Link>
+              {c.t("heroCta2") && (
+                <Link href="/books" className="gx-btn gx-ab-ghost">
+                  {c.t("heroCta2")}
+                </Link>
+              )}
             </div>
           </div>
           <div className="gx-ab-hero-photo">
@@ -62,85 +64,78 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Mission and vision */}
-      <section className="gx-sec gx-ab-mv">
-        <div className="gx-ab-mv-card">
-          <p className="gx-eyebrow">{c.t("missionEyebrow")}</p>
-          <h2>
-            <Rich text={c.t("missionTitle")} />
-          </h2>
-          <p>{c.t("missionText")}</p>
-        </div>
-        <div className="gx-ab-mv-card is-dark">
-          <p className="gx-eyebrow is-light">{c.t("visionEyebrow")}</p>
-          <h2>
-            <Rich text={c.t("visionTitle")} />
-          </h2>
-          <p>{c.t("visionText")}</p>
-        </div>
-      </section>
-
-      {/* Values */}
-      <section className="gx-sec gx-ab-values">
+      {/* Author and founder */}
+      <section className="gx-sec">
         <div className="gx-head">
           <div>
-            <p className="gx-eyebrow">{c.t("valuesEyebrow")}</p>
+            <p className="gx-eyebrow">{c.t("afEyebrow")}</p>
             <h2>
-              <Rich text={c.t("valuesTitle")} />
+              <Rich text={c.t("afTitle")} />
             </h2>
           </div>
-          <p className="gx-aside">{c.t("valuesAside")}</p>
+          <p className="gx-aside">{c.t("afAside")}</p>
         </div>
-        <div className="gx-ab-values-grid">
-          {c.i("values").map((v, i) => (
-            <div key={i} className="gx-ab-value">
-              <div className="gx-ab-value-top">
-                <span>{String(i + 1).padStart(2, "0")}</span>
-                <i className={`is-q${(i % 4) + 1}`} aria-hidden="true">
-                  <b />
-                  <b />
-                  <b />
-                  <b />
-                </i>
-              </div>
-              <h3>{v.title}</h3>
-              <p>{v.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Work */}
-      <section className="gx-sec gx-ab-work">
-        <div className="gx-head">
-          <div>
-            <p className="gx-eyebrow">{c.t("workEyebrow")}</p>
-            <h2>
-              <Rich text={c.t("workTitle")} />
-            </h2>
-          </div>
-          <p className="gx-aside">{c.t("workAside")}</p>
-        </div>
-        <div className="gx-ab-work-grid">
-          {c.i("work").map(({ title, text, href, cta }, i) => {
-            const Icon = WORK_ICONS[i % WORK_ICONS.length];
-            return (
-            <Link key={i} href={href || "/"} className="gx-ab-work-card">
-              <span className="gx-ab-work-icon" aria-hidden="true">
-                <Icon size={20} />
-              </span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-              <span className="gx-ab-work-more">
-                {cta} <ArrowUpRight size={15} />
-              </span>
+        <div className="gx-ab-mv gx-ab-af">
+          <div className="gx-ab-mv-card">
+            <p className="gx-eyebrow">{c.t("authorEyebrow")}</p>
+            <h2>{c.t("authorTitle")}</h2>
+            <p>{c.t("authorText")}</p>
+            <Link href="/books" className="gx-btn gx-btn-navy">
+              <BookOpen size={15} /> {c.t("authorButton")}
             </Link>
+          </div>
+          <div className="gx-ab-mv-card is-dark">
+            <p className="gx-eyebrow is-light">{c.t("founderEyebrow")}</p>
+            <h2>{c.t("founderTitle")}</h2>
+            <p>{c.t("founderText")}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Experience and education */}
+      <section className="gx-sec">
+        <div className="gx-head">
+          <div>
+            <p className="gx-eyebrow">{c.t("exEyebrow")}</p>
+            <h2>
+              <Rich text={c.t("exTitle")} />
+            </h2>
+          </div>
+          <p className="gx-aside">{c.t("exAside")}</p>
+        </div>
+        <div className="gx-cs">
+          {c.i("experience").map((e, i) => {
+            const Icon = EXP_ICONS[i % EXP_ICONS.length];
+            return (
+              <div key={i} className="gx-cs-card">
+                <div className="gx-cs-top">
+                  <span className="gx-cs-icon" aria-hidden="true">
+                    <Icon size={20} />
+                  </span>
+                  <span className="gx-cs-tag">{e.tag}</span>
+                </div>
+                <h3>{e.title}</h3>
+                <p>{e.text}</p>
+              </div>
             );
           })}
         </div>
+        <ul className="gx-ab-creds">
+          {c.i("credentials").map((cr, i) => (
+            <li key={i}>
+              <span aria-hidden="true">
+                <GraduationCap size={18} />
+              </span>
+              <div>
+                <b>{cr.title}</b>
+                {cr.text}
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* Approach */}
+      {/* Principles */}
       <section className="gx-ab-approach">
         <div className="gx-ab-approach-card">
           <div className="gx-head">
@@ -152,7 +147,7 @@ export default async function AboutPage() {
             </div>
             <p className="gx-aside">{c.t("stepsAside")}</p>
           </div>
-          <ol className="gx-ab-steps">
+          <ol className="gx-ab-steps gx-ce-steps">
             {c.i("steps").map((s, i) => (
               <li key={i}>
                 <span className="gx-ab-step-dot" aria-hidden="true" />
@@ -168,7 +163,11 @@ export default async function AboutPage() {
       </section>
 
       {/* Closing call to action */}
-      <ClosingCta />
+      <ClosingCta
+        content={{ eyebrow: c.t("endEyebrow"), title: c.t("endTitle"), text: c.t("endText") }}
+        primary={{ label: c.t("endButton"), href: "/work-with-me" }}
+        secondary={null}
+      />
     </div>
   );
 }
