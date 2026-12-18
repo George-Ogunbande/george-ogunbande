@@ -6,47 +6,27 @@ import { track } from "@/lib/academy/track";
 
 const money = (n: number) => `$${n.toLocaleString("en-CA")}`;
 
-// "Money walking out the door": customers lost a month x average sale x 12. Illustrative only.
-export function LostCalc({ t }: { t: { lost: string; sale: string; result: string; year: string; note: string } }) {
+// "Small gaps can have a big financial impact": customers lost a month x average sale x 12, with two sliders. Illustrative only.
+export function LostCalc({ t }: { t: { lost: string; sale: string; result: string; note: string } }) {
   const [lost, setLost] = useState(4);
   const [sale, setSale] = useState(800);
   return (
-    <div className="ge-calc">
-      <div>
-        <label id="ge-lost">{t.lost}</label>
-        <div className="ge-step">
-          <button type="button" aria-label="Fewer customers" onClick={() => setLost(Math.max(1, lost - 1))}>
-            −
-          </button>
-          <output aria-labelledby="ge-lost" aria-live="polite">
-            {lost}
-          </output>
-          <button type="button" aria-label="More customers" onClick={() => setLost(Math.min(50, lost + 1))}>
-            +
-          </button>
-        </div>
+    <div className="gr-card gr-calc">
+      <div className="gr-numbers">
+        <label htmlFor="gr-lost">{t.lost}</label>
+        <strong>{lost}</strong>
       </div>
-      <div>
-        <label id="ge-sale">{t.sale}</label>
-        <div className="ge-step">
-          <button type="button" aria-label="Lower sale" onClick={() => setSale(Math.max(100, sale - 100))}>
-            −
-          </button>
-          <output aria-labelledby="ge-sale" aria-live="polite">
-            {money(sale)}
-          </output>
-          <button type="button" aria-label="Higher sale" onClick={() => setSale(Math.min(10000, sale + 100))}>
-            +
-          </button>
-        </div>
+      <input id="gr-lost" type="range" min={0} max={20} value={lost} onChange={(e) => setLost(Number(e.target.value))} />
+      <div className="gr-numbers">
+        <label htmlFor="gr-sale">{t.sale}</label>
+        <strong>{money(sale)}</strong>
       </div>
-      <div>
-        <span className="ge-eyebrow is-muted" style={{ fontSize: 12 }}>
-          {t.result}
-        </span>
-        <span className="ge-calc-total" aria-live="polite">
-          {money(lost * sale * 12)} <span>{t.year}</span>
-        </span>
+      <input id="gr-sale" type="range" min={100} max={3000} step={100} value={sale} onChange={(e) => setSale(Number(e.target.value))} />
+      <div className="gr-calc-total">
+        <p>{t.result}</p>
+        <div className="gr-big" aria-live="polite">
+          {money(lost * sale * 12)}
+        </div>
         <small>{t.note}</small>
       </div>
     </div>
