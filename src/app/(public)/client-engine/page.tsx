@@ -25,26 +25,25 @@ function videoEmbed(url: string) {
 export default async function ClientEnginePage() {
   const c = await pageContent("clientEngine");
   const video = videoEmbed(c.t("videoUrl").trim());
+  // Heading: first line in ink, everything after the line break in orange (as in the preview design).
+  const [titleTop, ...titleRest] = c.t("title").split("\n");
+  const titleAccent = titleRest.join(" ").replace(/\*/g, "").trim();
+  // The last part of the note ("Explore the six-week Accelerator") links down to the Accelerator section.
+  const note = c.t("heroNote");
+  const cut = note.lastIndexOf(" · ");
+  const noteHead = cut === -1 ? note : note.slice(0, cut + 3);
+  const noteLink = cut === -1 ? "" : note.slice(cut + 3);
   return (
     <div className="ge">
-      <div className="ge-topbar">
-        <span>{c.t("barText")}</span>
-        <Link href="/scorecard" className="ge-pillbtn">
-          {c.t("barButton")}
-        </Link>
-      </div>
-
-      <section className="ge-wrap ge-hero">
+      <section className="ge-hero">
+        <div className="ge-hero-card">
         <div className="ge-hero-main">
-          <div className="ge-badge">
-            <i aria-hidden="true" />
-            <span>
-              <b>{c.t("pillBold")}</b> · {c.t("pillText")}
-            </span>
-          </div>
-          <p className="ge-eyebrow">{c.t("eyebrow")}</p>
+          <p className="ge-eyebrow">
+            {c.t("eyebrow")} · {c.t("pillBold")}
+          </p>
           <h1>
-            <Rich text={c.t("title")} />
+            <Rich text={titleTop} />
+            {titleAccent ? <span className="ge-h1-accent">{titleAccent}</span> : null}
           </h1>
           <p className="ge-lead">{c.t("lead")}</p>
           <div className="ge-chips">
@@ -55,7 +54,14 @@ export default async function ClientEnginePage() {
               {c.t("heroButton2")}
             </Link>
           </div>
-          <p className="ge-small">{c.t("heroNote")}</p>
+          <p className="ge-small">
+            {noteHead}
+            {noteLink ? (
+              <a href="#accelerator" className="ge-hero-link">
+                {noteLink}
+              </a>
+            ) : null}
+          </p>
         </div>
 
         <div className="ge-vcard">
@@ -86,6 +92,7 @@ export default async function ClientEnginePage() {
               </div>
             </details>
           </div>
+        </div>
         </div>
       </section>
 
