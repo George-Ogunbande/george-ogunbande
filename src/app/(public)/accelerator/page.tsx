@@ -1,138 +1,101 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Check, CircleSlash, UserCheck } from "lucide-react";
-import { Rich } from "@/components/Rich";
 import { pageContent } from "@/lib/site-content/server";
-import { FaqList, PageHero } from "../PageBits";
+import { Accent, Band, Bio, Cta, Faq, Hero, Portrait, Tag, Trio } from "../funnel/parts";
 import { ApplicationForm } from "../ApplicationForm";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const c = await pageContent("accelerator");
-  return { title: { absolute: c.t("metaTitle") }, description: c.t("metaDescription"), alternates: { canonical: "/accelerator" } };
-}
+export const metadata: Metadata = {
+  title: { absolute: "Client Engine Accelerator | George Ogunbande" },
+  description: "Bring your last five enquiries. Over six weeks and three private sessions, build a follow-up process with George Ogunbande. CAD $1,997 founding-client fee.",
+  alternates: { canonical: "/accelerator" },
+};
 
-// The six-week Client Engine Accelerator ($3,000 CAD). By application.
+// The six-week Accelerator, as in design review file 04-accelerator.html (22 Dec 2026).
+// The application form keeps its wording in Admin > Website pages > Accelerator.
 export default async function AcceleratorPage() {
   const c = await pageContent("accelerator");
   return (
-    <div className="gx-home gx-app-page">
-      <PageHero
-        eyebrow={c.t("heroEyebrow")}
-        title={<Rich text={c.t("heroTitle")} />}
-        lead={<Rich text={c.t("heroLead")} />}
-        actions={
-          <a href="#apply" className="gx-btn gx-btn-gold">
-            {c.t("heroCta")} <ArrowUpRight size={15} />
-          </a>
-        }
-        aside={
-          <div className="gx-app-take">
-            <p className="gx-eyebrow">{c.t("cardEyebrow")}</p>
-            <h2 className="gx-app-price">{c.t("cardPrice")}</h2>
-            <ul className="gx-app-checks">
-              {c.l("cardItems").map((t) => (
-                <li key={t}>
-                  <Check size={16} aria-hidden="true" /> {t}
-                </li>
-              ))}
-            </ul>
-            <div className="gx-app-take-foot">
-              <span>{c.t("cardNote")}</span>
+    <div className="ge ge-ce gf">
+      <Hero
+        tag="Client Engine Accelerator · Private advisory"
+        title="Bring your last five enquiries. *Build a follow-up process with me.*"
+        intro={
+          <>
+            <p className="gf-intro">Over six weeks, we’ll trace where those conversations stopped, write your replies and test the process with real prospects and past clients.</p>
+            <div className="gf-price">
+              <b>$1,997</b>
+              <span>
+                CAD · Founding-client fee
+                <br />
+                Six weeks · Three private sessions
+              </span>
             </div>
-          </div>
+          </>
         }
+        media={<Portrait />}
+        actions={<Cta href="#apply">Apply for the Accelerator</Cta>}
       />
-
-      <section className="gx-sec gx-app-deliver">
-        <div>
-          <p className="gx-eyebrow">{c.t("dlEyebrow")}</p>
+      <Trio
+        tag="Your six-week roadmap"
+        title="What we’ll *build together.*"
+        items={[
+          { b: "WEEKS 1–2", h: "Capture every lead", p: "In session one, we audit your last five enquiries. You set up a lead tracker with a named owner, response time and next step." },
+          { b: "WEEKS 3–4", h: "Follow through", p: "In session two, we refine your proposal follow-up. You test the messages and set check-in dates for previous clients." },
+          { b: "WEEKS 5–6", h: "Measure progress", p: "Compare response times, bookings and returning clients. In session three, we agree on your next 90 days." },
+        ]}
+      />
+      <section className="gr-sec gr-paper">
+        <div className="gr-wrap">
+          <Tag>Inside a working session · Example</Tag>
           <h2>
-            <Rich text={c.t("dlTitle")} />
+            <Accent text="What would you send *after the quote?*" />
           </h2>
-          <ul className="gx-app-list">
-            {c.l("deliverables").map((d) => (
-              <li key={d}>
-                <Check size={16} aria-hidden="true" /> {d}
-              </li>
+          <p className="gf-lead">Suppose a client needs a new website before a September launch. Instead of sending another “just checking in”, we’d build the follow-up around their deadline.</p>
+          <div className="gf-ledger">
+            {[
+              ["Before sending", "Agree on a decision date with the buyer.", "Proposal tracker"],
+              ["On that date", "“Is September still the target? If it is, could we review the two launch options on Thursday?”", "Follow-up template"],
+              ["After the reply", "Record the decision and put the next action on someone’s calendar.", "Weekly review"],
+            ].map(([when, what, tool]) => (
+              <div key={when}>
+                <span>{when}</span>
+                <span>{what}</span>
+                <span>{tool}</span>
+              </div>
             ))}
-          </ul>
-        </div>
-        <div className="gx-app-invest">
-          <p className="gx-eyebrow is-light">{c.t("invEyebrow")}</p>
-          <b>{c.t("invPrice")}</b>
-          <span className="gx-app-invest-sub">{c.t("invSub")}</span>
-          <p>{c.t("invText")}</p>
-          <a href="#apply" className="gx-btn gx-btn-gold">
-            {c.t("invButton")} <ArrowUpRight size={15} />
-          </a>
-          <small>{c.t("invNote")}</small>
-        </div>
-      </section>
-
-      <section className="gx-ab-approach gx-app-band">
-        <div className="gx-ab-approach-card">
-          <div className="gx-head">
-            <div>
-              <p className="gx-eyebrow is-light">{c.t("rmEyebrow")}</p>
-              <h2>
-                <Rich text={c.t("rmTitle")} />
-              </h2>
-            </div>
-            <p className="gx-aside">{c.t("rmAside")}</p>
-          </div>
-          <ol className="gx-ab-steps gx-ce-steps is-grid">
-            {c.i("weeks").map((w, i) => (
-              <li key={i}>
-                <span className="gx-ab-step-dot" aria-hidden="true" />
-                <div className="gx-ab-step-card">
-                  <b>{String(i + 1).padStart(2, "0")}</b>
-                  <span className="gx-ce-tag">{w.tag}</span>
-                  <h3>{w.title}</h3>
-                  <p>{w.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="gx-sec">
-        <div className="gx-cs gx-app-fit">
-          <div className="gx-cs-card">
-            <div className="gx-cs-top">
-              <span className="gx-cs-icon" aria-hidden="true">
-                <UserCheck size={20} />
-              </span>
-              <span className="gx-cs-tag">{c.t("fitEyebrow")}</span>
-            </div>
-            <h3>{c.t("fitTitle")}</h3>
-            <p>{c.t("fitText")}</p>
-          </div>
-          <div className="gx-cs-card">
-            <div className="gx-cs-top">
-              <span className="gx-cs-icon" aria-hidden="true">
-                <CircleSlash size={20} />
-              </span>
-              <span className="gx-cs-tag">{c.t("noEyebrow")}</span>
-            </div>
-            <h3>{c.t("noTitle")}</h3>
-            <p>{c.t("noText")}</p>
           </div>
         </div>
       </section>
-
-      <section className="gx-sec gx-app-apply" id="apply">
-        <div className="gx-app-side">
-          <h2>
-            <Rich text={c.t("faqTitle")} />
-          </h2>
-          <div className="gx-faq gx-app-faq">
-            <FaqList items={c.i("faq").map((f) => [f.q, f.a])} />
-          </div>
+      <Trio
+        tag="What you take away"
+        title="Keep using it *after week six.*"
+        items={[
+          { b: "01 · CLIENT JOURNEY", h: "A map of your process", p: "See where each enquiry came from, who owns it and which step needs attention." },
+          { b: "02 · MESSAGES", h: "Replies in your voice", p: "Adapt the follow-up and rebooking messages we write together for your next conversation." },
+          { b: "03 · MEASUREMENT", h: "A 90-day roadmap", p: "Use your tracking sheet to review enquiries, bookings and repeat business each week." },
+        ]}
+      />
+      <Bio />
+      <Band
+        title="One clear investment. *CAD $1,997.*"
+        text="Includes three private 60-minute sessions, a personalized audit, response and retention templates, automation recommendations, a tracking sheet and your 90-day roadmap."
+        href="#apply"
+        button="Apply for the Accelerator"
+      />
+      <Faq
+        items={[
+          ["Who should apply?", "Established coaches, consultants and service businesses already receiving enquiries, with time to implement changes between sessions."],
+          ["Do you install software for me?", "You implement with guidance. Custom installation, software fees, advertising, content production and ongoing management are outside this engagement."],
+          ["Do I need a scorecard first?", "No. You can apply directly. If you already completed the scorecard in this browser, your scores accompany the application."],
+          ["What happens after I apply?", "George reviews fit before inviting applicants to a conversation. Applying is free. Scope, payment and scheduling are agreed before work begins. Sales and revenue are not guaranteed."],
+        ]}
+      />
+      <section className="gr-sec gr-soft" id="apply">
+        <div className="gr-wrap gf-apply">
+          <ApplicationForm
+            kind="accelerator"
+            t={{ title: c.t("formTitle"), note: c.t("formNote"), button: c.t("formButton"), doneTitle: c.t("doneTitle"), doneText: c.t("doneText") }}
+          />
         </div>
-        <ApplicationForm
-          kind="accelerator"
-          t={{ title: c.t("formTitle"), note: c.t("formNote"), button: c.t("formButton"), doneTitle: c.t("doneTitle"), doneText: c.t("doneText") }}
-        />
       </section>
     </div>
   );

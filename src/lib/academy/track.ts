@@ -1,3 +1,5 @@
+import { allows } from "@/lib/consent";
+
 // Browser-side tracking for the academy and funnels: first-touch UTM tags (which reel brought someone) and Meta Pixel
 // events. Safe to call anywhere on the client; does nothing on the server or when the pixel isn't installed.
 
@@ -36,5 +38,5 @@ export function readUtm(): Record<string, string> | null {
 export function track(event: "Lead" | "Purchase" | "CompleteRegistration", params?: Record<string, unknown>) {
   if (typeof window === "undefined") return;
   const fbq = (window as unknown as { fbq?: Fbq }).fbq;
-  if (fbq) fbq("track", event, params);
+  if (fbq && allows("advertising")) fbq("track", event, params);
 }

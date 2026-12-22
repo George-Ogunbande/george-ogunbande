@@ -199,7 +199,7 @@ export default async function ClientEnginePage() {
               <Shield />
             </div>
             <div>
-              <h3>The Client Engine Install guarantee</h3>
+              <h3>The Client Engine guarantee</h3>
               <p>When we install the Client Engine in your business: {CE.guarantee}, or we keep working with you free until you get it. You show up and run the system; we handle the setup.</p>
             </div>
           </div>

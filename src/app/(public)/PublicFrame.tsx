@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { CookieSettingsLink } from "@/components/consent/CookieConsent";
 import Link from "next/link";
 import { LINKEDIN, INSTAGRAM } from "./content";
 import { usePathname } from "next/navigation";
@@ -64,7 +65,7 @@ export function AuthorMark({ light = false }: { light?: boolean }) {
       <img src={brand.logoUrl || "/author/logo.png"} alt="" />
       <span>
         <b>{brand.name.toUpperCase()}</b>
-        <small>Author · Speaker · Strategist</small>
+        <small>Author · Speaker · Systems Builder</small>
       </span>
     </span>
   );
@@ -244,6 +245,9 @@ export function PublicFrame({ children, footerLinks, footerText }: { children: R
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
               <Link href="/refund-policy">Refunds</Link>
+              <Link href="/cookies">Cookies</Link>
+              <Link href="/accessibility">Accessibility</Link>
+              <CookieSettingsLink />
             </nav>
           </div>
           <div className="gx-foot-mid">

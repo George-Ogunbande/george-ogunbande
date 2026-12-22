@@ -76,7 +76,7 @@ export function ApplyForm({ t }: { t: { title: string; consent: string; button: 
     <form
       className="ge-form"
       action={action}
-      onSubmit={() => track("Lead", { content_name: "Client Engine Install application" })}
+      onSubmit={() => track("Lead", { content_name: "Client Engine Accelerator application" })}
     >
       <h3>{t.title}</h3>
       <div className="ge-pair">

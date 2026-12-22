@@ -6,6 +6,7 @@ import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 import { DialogHost } from "@/components/dash/dialogs";
 import { MenuCloser } from "@/components/dash/MenuCloser";
 import { SiteTracking } from "@/components/track/SiteTracking";
+import { CookieConsent } from "@/components/consent/CookieConsent";
 import { BrandProvider } from "@/components/brand/BrandProvider";
 import { currentYear, getBrand } from "@/lib/brand";
 import { brandCss } from "@/lib/brand-shared";
@@ -79,6 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Suspense fallback={null}>
             <SiteTracking />
           </Suspense>
+          <CookieConsent />
         </BrandProvider>
       </body>
     </html>

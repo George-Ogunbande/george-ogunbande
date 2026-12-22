@@ -107,7 +107,7 @@ export async function applyForInstall(_prev: FormState, fd: FormData): Promise<F
       { p: "Thank you for applying for a founding spot. Every application is read personally." },
       { p: "If it looks like a fit, you will get a link to book a 20-minute call. If it is not, we will say so and point you to what will help." },
     ],
-    reason: `You are receiving this because you applied for the Client Engine Install on the ${brand.name} website.`,
+    reason: `You are receiving this because you applied for the Client Engine Accelerator on the ${brand.name} website.`,
   });
   await sendEmail({ to: email, kind: "application_confirmation", ref: email, subject: "We have your Client Engine application", ...mail });
 

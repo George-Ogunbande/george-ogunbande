@@ -6,21 +6,23 @@ import { QUESTION_COUNT, scoreAnswers, systemLabel, type Weakest } from "@/lib/s
 
 type Question = { q: string; a: [string, string, string] };
 export type ScorecardText = Record<
-  | "eyebrow" | "title" | "lead" | "startButton" | "startNote" | "footLead" | "footLink"
+  | "eyebrow" | "title" | "lead" | "startButton" | "startNote" | "startExplain" | "footLead" | "footLink"
+  | "coachEyebrow" | "coachTitle" | "coachLead" | "coachButton"
   | "gateEyebrow" | "gateTitle" | "gateText" | "consent" | "gateButton" | "gateNote"
   | "weakLabel" | "aheadLabel" | "fixLabel" | "ctaTitle" | "ctaText" | "ctaButton" | "ctaNote" | "retake"
   | "getHead" | "getBody" | "getFix" | "followHead" | "followBody" | "followFix" | "keepHead" | "keepBody" | "keepFix" | "aheadHead" | "aheadBody" | "aheadFix",
   string
 > & { systems: string[]; businessTypes: string[] };
 
-// Steps: 0 = landing, 1-12 = questions, 13 = email capture, 14 = results.
-const EMAIL_STEP = QUESTION_COUNT + 1;
-const RESULT_STEP = QUESTION_COUNT + 2;
+// Steps: 0 = registration (name, email, optional reminders), 1-12 = questions, 13 = results.
+// Design review file 06-registration.html (22 Dec 2026): details come first so progress can be saved.
+const RESULT_STEP = QUESTION_COUNT + 1;
 const STORE = "ge-scorecard";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COPY: Record<Weakest, "get" | "follow" | "keep" | "ahead"> = { get_clients: "get", follow_up: "follow", keep_clients: "keep", ahead: "ahead" };
 
-type Saved = { step: number; answers: (number | null)[] };
+type Contact = { first: string; email: string; remind: boolean };
+type Saved = { step: number; answers: (number | null)[]; contact?: Contact };
 const blank = (): Saved => ({ step: 0, answers: Array(QUESTION_COUNT).fill(null) });
 
 // Pixel custom events (and GA4 if it is ever added) plus George's own funnel log in Admin > Sign-ups.
@@ -34,7 +36,7 @@ function emit(event: Parameters<typeof logFunnel>[0], props: Record<string, stri
 export function Scorecard({ questions, text }: { questions: Question[]; text: ScorecardText }) {
   const [s, setS] = useState<Saved>(blank);
   const [ready, setReady] = useState(false);
-  const [form, setForm] = useState({ first: "", email: "", type: "", consent: false });
+  const [form, setForm] = useState<Contact>({ first: "", email: "", remind: false });
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -43,17 +45,19 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
   useEffect(() => {
     let saved = blank();
     try {
-      const raw = sessionStorage.getItem(STORE);
+      const raw = localStorage.getItem(STORE);
       if (raw) {
         const v = JSON.parse(raw) as Saved;
         if (Number.isInteger(v.step) && v.step >= 0 && v.step <= RESULT_STEP && Array.isArray(v.answers) && v.answers.length === QUESTION_COUNT) saved = v;
       }
     } catch {}
-    // Results need all 12 answers and the email step first; anything else falls back to the email step.
+    // Questions need saved details and results need all 12 answers; anything else goes back to registration.
+    if (saved.step > 0 && !saved.contact) saved.step = 0;
     if (saved.step === RESULT_STEP && saved.answers.some((a) => a === null)) saved.step = 0;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restore saved progress once after hydration
     setS(saved);
     // After a refresh mid-quiz, rebuild one history entry below the current step so Back stays on the page.
-    window.history.replaceState({ ...window.history.state, geStep: saved.step > 0 ? Math.min(saved.step - 1, EMAIL_STEP) : 0 }, "");
+    window.history.replaceState({ ...window.history.state, geStep: saved.step > 0 ? Math.min(saved.step - 1, QUESTION_COUNT) : 0 }, "");
     if (saved.step > 0) window.history.pushState({ ...window.history.state, geStep: saved.step }, "");
     setReady(true);
     const utm = readUtm() ?? {};
@@ -75,7 +79,7 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
   useEffect(() => {
     if (!ready) return;
     try {
-      sessionStorage.setItem(STORE, JSON.stringify(s));
+      localStorage.setItem(STORE, JSON.stringify(s));
     } catch {}
   }, [s, ready]);
 
@@ -90,19 +94,15 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
   const go = useCallback((step: number, answers?: (number | null)[]) => {
     moved.current = true;
     window.history.pushState({ ...window.history.state, geStep: step }, "");
-    setS((cur) => ({ step, answers: answers ?? cur.answers }));
+    setS((cur) => ({ ...cur, step, answers: answers ?? cur.answers }));
   }, []);
-
-  const start = (button: "hero" | "bottom") => {
-    emit("scorecard_start", { button });
-    go(1);
-  };
 
   const answer = (qi: number, points: number) => {
     const next = [...s.answers];
     next[qi] = points;
     emit("scorecard_answer", { question_id: qi + 1, points });
-    go(qi + 1 < QUESTION_COUNT ? qi + 2 : EMAIL_STEP, next);
+    if (qi + 1 < QUESTION_COUNT) return go(qi + 2, next);
+    finish(next.map((a) => a ?? 0));
   };
 
   const back = () => window.history.back();
@@ -110,17 +110,28 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
   const answers = s.answers.map((a) => a ?? 0);
   const result = scoreAnswers(answers);
 
-  const submit = async (e: React.FormEvent) => {
+  // Registration: details first, so answers can be saved and (if ticked) unfinished assessments get reminders.
+  const register = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.first.trim()) return setError("Please tell us your first name.");
     if (!EMAIL.test(form.email.trim())) return setError("Please enter a valid email address.");
-    if (!text.businessTypes.includes(form.type)) return setError("Please choose what kind of business you run.");
     setError("");
-    const payload = { first: form.first, email: form.email, businessType: form.type, consent: form.consent, answers, utm: readUtm() };
+    const contact = { first: form.first.trim(), email: form.email.trim(), remind: form.remind };
     track("Lead", { content_name: "Client Engine Scorecard" });
-    // Results show straight away; the save and results email run in the background and retry if they fail.
-    go(RESULT_STEP);
-    emit("scorecard_result", { weakest_system: result.weakest, score_total: result.total });
+    emit("scorecard_start", { button: "register", remind: contact.remind });
+    moved.current = true;
+    window.history.pushState({ ...window.history.state, geStep: 1 }, "");
+    setS((cur) => ({ ...cur, step: 1, contact }));
+  };
+
+  // After question 12: results show straight away; the save and results email run in the background and retry.
+  const finish = (all: number[]) => {
+    const c = s.contact;
+    const r = scoreAnswers(all);
+    go(RESULT_STEP, all);
+    emit("scorecard_result", { weakest_system: r.weakest, score_total: r.total });
+    if (!c) return;
+    const payload = { first: c.first, email: c.email, consent: false, remind: c.remind, answers: all, utm: readUtm() };
     const attempt = async (n: number) => {
       const res = await submitScorecard(payload).catch(() => ({ ok: false }));
       if (!res.ok && n < 3) setTimeout(() => attempt(n + 1), 4000 * n);
@@ -128,10 +139,7 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
     void attempt(1);
   };
 
-  const retake = () => {
-    setForm({ first: "", email: "", type: "", consent: false });
-    go(0, Array(QUESTION_COUNT).fill(null));
-  };
+  const retake = () => go(1, Array(QUESTION_COUNT).fill(null));
 
   const k = COPY[result.weakest];
   const weakName = (sys: Weakest) => (sys === "get_clients" ? text.systems[0] : sys === "follow_up" ? text.systems[1] : text.systems[2]);
@@ -148,27 +156,45 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
   return (
     <section className="ge-wrap ge-narrow ge-sc" aria-live="polite">
       {step === 0 && (
-        <div className="ge-form" style={{ gap: 18 }}>
-          <p className="ge-eyebrow">{text.eyebrow}</p>
+        <div className="gf-capture">
+          <p className="ge-eyebrow">Free scorecard · 12 questions</p>
           <h1 ref={heading} tabIndex={-1} style={{ outline: "none" }}>
-            {text.title}
+            Where are you losing <em>potential clients?</em>
           </h1>
-          <p className="ge-lead">{text.lead}</p>
-          <div className="ge-chips" style={{ gap: 8 }}>
-            {text.systems.map((n) => (
-              <span key={n} className="ge-sc-chip">
-                {n}
-              </span>
-            ))}
-          </div>
-          <div className="ge-chips" style={{ alignItems: "center", gap: 16, marginTop: 6 }}>
-            <button type="button" className="ge-btn ge-start" onClick={() => start("hero")}>
-              {text.startButton}
+          <p className="ge-lead">Enter your details to start. We’ll save each answer so you can pause and pick up where you left off.</p>
+          <form className="ge-form" onSubmit={register} noValidate>
+            <label className="ge-field">
+              First name
+              <input name="name" autoComplete="given-name" maxLength={80} required value={form.first} onChange={(e) => setForm({ ...form, first: e.target.value })} />
+            </label>
+            <label className="ge-field">
+              Email address
+              <input type="email" name="email" autoComplete="email" maxLength={140} required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            </label>
+            <label className="ge-check">
+              <input type="checkbox" name="remind" checked={form.remind} onChange={(e) => setForm({ ...form, remind: e.target.checked })} />
+              If I leave early, email me up to three reminders over the next three days.
+            </label>
+            <small className="gf-fine">
+              Reminders are optional. George Ogunbande will store your contact details and scorecard progress. You can unsubscribe anytime.{" "}
+              <a href="/privacy" target="_blank" rel="noopener">
+                Privacy policy
+              </a>{" "}
+              · <a href="/contact">Contact George</a>
+            </small>
+            {error ? (
+              <p role="alert" className="ge-err">
+                {error}
+              </p>
+            ) : null}
+            <button type="submit" className="ge-btn">
+              Start my free assessment
             </button>
-            <span className="ge-small" style={{ fontSize: 14 }}>
-              {text.startNote}
-            </span>
-          </div>
+            <small className="gf-fine">About 2 minutes · No credit card required</small>
+          </form>
+          <a className="gf-sub" href="/scorecard">
+            Back to the overview
+          </a>
         </div>
       )}
 
@@ -197,50 +223,6 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
             ← Back
           </button>
         </div>
-      )}
-
-      {step === EMAIL_STEP && (
-        <form className="ge-gate" onSubmit={submit} noValidate>
-          <p className="ge-eyebrow">{text.gateEyebrow}</p>
-          <h2 ref={heading} tabIndex={-1}>
-            {text.gateTitle}
-          </h2>
-          <p style={{ fontSize: 16, lineHeight: 1.55, color: "#5f686c" }}>{text.gateText}</p>
-          <label className="ge-field">
-            First name
-            <input type="text" autoComplete="given-name" required value={form.first} onChange={(e) => setForm({ ...form, first: e.target.value })} />
-          </label>
-          <label className="ge-field">
-            Email
-            <input type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          </label>
-          <label className="ge-field">
-            What kind of business do you run?
-            <select required value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
-              <option value="" disabled>
-                Choose one
-              </option>
-              {text.businessTypes.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </label>
-          <label className="ge-check">
-            <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
-            {text.consent}
-          </label>
-          {error && (
-            <p className="ge-err" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="submit" className="ge-btn">
-            {text.gateButton}
-          </button>
-          <p style={{ fontSize: 12, color: "#5f686c" }}>
-            {text.gateNote} <a href="/privacy">Privacy Policy</a>
-          </p>
-        </form>
       )}
 
       {step === RESULT_STEP && (
@@ -296,7 +278,7 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
 
       <div className="ge-sc-foot">
         <span>{text.footLead}</span>
-        <a href="/client-engine#install">{text.footLink}</a>
+        <a href="/accelerator">{text.footLink}</a>
       </div>
     </section>
   );

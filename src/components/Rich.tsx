@@ -73,7 +73,13 @@ export function Doc({ text, vars = {} }: { text: string; vars?: Record<string, s
   return (
     <>
       {blocks.map((b, i) => {
-        if (b.startsWith("## ")) return <h2 key={i}>{docInline(b.slice(3), String(i))}</h2>;
+        // Headings get an id ("## 7. No guaranteed results" -> #7-no-guaranteed-results) so footers can link to them.
+        if (b.startsWith("## "))
+          return (
+            <h2 key={i} id={b.slice(3).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}>
+              {docInline(b.slice(3), String(i))}
+            </h2>
+          );
         const lines = b.split("\n").map((l) => l.trim());
         if (lines.every((l) => l.startsWith("- ")))
           return (

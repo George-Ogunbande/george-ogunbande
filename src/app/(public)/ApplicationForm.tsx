@@ -1,10 +1,21 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useSyncExternalStore } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { submitApplication } from "./funnel-actions";
 import { APP_BUSINESS_TYPES, APP_CUSTOMER_VALUE, APP_ENQUIRIES, APP_READY, APP_REVENUE, type ApplicationKind } from "@/lib/client-engine";
 import { track } from "@/lib/academy/track";
+
+// Answers of a finished scorecard in this browser (see scorecard/Scorecard.tsx), sent with the application.
+function savedAnswers(): string {
+  try {
+    const v = JSON.parse(localStorage.getItem("ge-scorecard") || "null") as { answers?: (number | null)[] } | null;
+    return v?.answers?.length === 12 && v.answers.every((a) => a === 0 || a === 1 || a === 2) ? v.answers.join(",") : "";
+  } catch {
+    return "";
+  }
+}
+const noop = () => () => {};
 
 const actions = {
   breakthrough: submitApplication.bind(null, "breakthrough"),
@@ -30,6 +41,7 @@ function Choice({ name, label, options }: { name: string; label: string; options
 // The Breakthrough / Accelerator application. It emails George; qualified applicants get a FlatPurse Flow booking link.
 export function ApplicationForm({ kind, t }: { kind: ApplicationKind; t: { title: string; note: string; button: string; doneTitle: string; doneText: string } }) {
   const [state, action, pending] = useActionState(actions[kind], null);
+  const answers = useSyncExternalStore(noop, savedAnswers, () => "");
   if (state?.ok) {
     return (
       <div className="gx-app-form" role="status">
@@ -68,6 +80,7 @@ export function ApplicationForm({ kind, t }: { kind: ApplicationKind; t: { title
         <textarea name="challenge" rows={4} required />
       </label>
       <Choice name="ready" label="Ready to invest if the solution fits?" options={APP_READY} />
+      <input type="hidden" name="scorecard" value={answers} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="gx-hp" aria-hidden="true" />
       {state?.error && (
         <p className="gx-app-error" role="alert">

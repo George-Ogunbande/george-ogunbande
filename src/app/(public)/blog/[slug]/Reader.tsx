@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { allows } from "@/lib/consent";
 import { defaultAvatar } from "@/lib/avatars";
 import { Heart, MessageSquare } from "lucide-react";
 import { fmtShort } from "@/lib/blog";
@@ -10,7 +11,7 @@ export function ViewTracker({ postId }: { postId: string }) {
   // Refs so a re-run of the effect (React does this in development) reuses the same view instead of losing it.
   const view = useRef<{ started: number; id: Promise<number | null>; sent: boolean } | null>(null);
   useEffect(() => {
-    if (!view.current) {
+    if (!view.current && allows("analytics")) {
       const key = `et-blog-view:${postId}`;
       try {
         if (Date.now() - Number(sessionStorage.getItem(key) ?? 0) < 30 * 60_000) return;
@@ -26,6 +27,7 @@ export function ViewTracker({ postId }: { postId: string }) {
       };
     }
     const v = view.current;
+    if (!v) return;
     const send = () => {
       const seconds = Math.round((Date.now() - v.started) / 1000);
       if (v.sent || seconds < 3) return;
@@ -56,10 +58,11 @@ export function ViewTracker({ postId }: { postId: string }) {
   return null;
 }
 
-function fingerprint() {
+// Remembers which posts this browser liked. Only created when the reader likes a post.
+function fingerprint(create = false) {
   try {
     let fp = localStorage.getItem("et-fp");
-    if (!fp) localStorage.setItem("et-fp", (fp = crypto.randomUUID()));
+    if (!fp && create) localStorage.setItem("et-fp", (fp = crypto.randomUUID()));
     return fp;
   } catch {
     return null;
@@ -85,7 +88,7 @@ export function PostLike({ postId, initialCount }: { postId: string; initialCoun
   }, [postId]);
 
   async function toggle() {
-    const fp = fingerprint();
+    const fp = fingerprint(true);
     if (!fp || busy) return;
     setBusy(true);
     const before = { count, liked };

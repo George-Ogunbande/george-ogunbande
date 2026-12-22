@@ -1,276 +1,198 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { pageContent } from "@/lib/site-content/server";
-import { Paras, Rich } from "@/components/Rich";
-import { LostCalc } from "./EngineParts";
-import "../engine.css";
+import { Accent, Band, Cta, Faq, Film, Hero, Tag } from "../funnel/parts";
+import { FlowFunnel, SampleReport, ValueCalc } from "../funnel/client";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const c = await pageContent("clientEngine");
-  return { title: c.t("metaTitle"), description: c.t("metaDescription"), alternates: { canonical: "/client-engine" } };
-}
+export const metadata: Metadata = {
+  title: { absolute: "The Client Engine | George Ogunbande" },
+  description: "If you stopped chasing clients today, where would your next one come from? See how people find you, where conversations stall and when to reconnect with past clients.",
+  alternates: { canonical: "/client-engine" },
+};
 
-// Plays the invite video: YouTube and Vimeo links embed, any other https link plays as a file.
-function videoEmbed(url: string) {
-  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,20})/);
-  if (yt) return { kind: "frame" as const, src: `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0` };
-  const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  if (vm) return { kind: "frame" as const, src: `https://player.vimeo.com/video/${vm[1]}` };
-  if (/^https:\/\/\S+$/.test(url)) return { kind: "file" as const, src: url };
-  return null;
-}
+const START = "/scorecard/start";
 
-// The Client Engine page, in the preview order: problem, methodology, cost, next step, the Accelerator, the strategist.
-// All wording is in Admin > Website pages > Client Engine.
-export default async function ClientEnginePage() {
-  const c = await pageContent("clientEngine");
-  const video = videoEmbed(c.t("videoUrl").trim());
-  // Heading: first line in ink, everything after the line break in orange (as in the preview design).
-  const [titleTop, ...titleRest] = c.t("title").split("\n");
-  const titleAccent = titleRest.join(" ").replace(/\*/g, "").trim();
-  // "$3,000 CAD" shows as a big amount with a small currency after it.
-  const price = c.t("price").trim();
-  const sp = price.lastIndexOf(" ");
-  const priceAmount = sp === -1 ? price : price.slice(0, sp);
-  const priceUnit = sp === -1 ? "" : price.slice(sp + 1);
-  // The last part of the note ("Explore the six-week Accelerator") links down to the Accelerator section.
-  const note = c.t("heroNote");
-  const cut = note.lastIndexOf(" · ");
-  const noteHead = cut === -1 ? note : note.slice(0, cut + 3);
-  const noteLink = cut === -1 ? "" : note.slice(cut + 3);
+// The Client Engine, as in design review file 01-client-engine.html (22 Dec 2026).
+export default function ClientEnginePage() {
   return (
-    <div className="ge ge-ce">
-      <section className="ge-hero">
-        <div className="ge-hero-card">
-        <div className="ge-hero-main">
-          <p className="ge-eyebrow">
-            {c.t("eyebrow")} · {c.t("pillBold")}
-          </p>
-          <h1>
-            <Rich text={titleTop} />
-            {titleAccent ? <span className="ge-h1-accent">{titleAccent}</span> : null}
-          </h1>
-          <p className="ge-lead">{c.t("lead")}</p>
-          <div className="ge-chips">
-            <Link href="/scorecard" className="ge-btn">
-              {c.t("heroButton1")}
-            </Link>
-            <Link href="/breakthrough" className="ge-btn is-line">
-              {c.t("heroButton2")}
-            </Link>
-          </div>
-          <p className="ge-small">
-            {noteHead}
-            {noteLink ? (
-              <a href="#accelerator" className="ge-hero-link">
-                {noteLink}
-              </a>
-            ) : null}
-          </p>
-        </div>
+    <div className="ge ge-ce gf">
+      <Hero
+        tag="For coaches, consultants & service business owners"
+        title="If you stopped chasing clients today, *where would your next one come from?*"
+        intro={
+          <>
+            <p className="gf-intro">You’re good at what you do. So why does every quiet month send you back to square one?</p>
+            <p className="gf-intro">The Client Engine helps you see how people find you, where conversations stall and when to reconnect with past clients.</p>
+          </>
+        }
+        media={<Film />}
+        actions={
+          <>
+            <Cta href={START}>Take my free scorecard</Cta>
+            <small>Free · 12 questions · About 2 minutes · Instant results</small>
+          </>
+        }
+      />
+      <div className="gf-byline">
+        <strong>George Ogunbande</strong>
+        <span>
+          Author of <i>Small Money Big Brand</i>
+        </span>
+        <span>Founder of FlatPurse</span>
+      </div>
+      <a href="#client-funnel" className="gf-jump">
+        Try the interactive client funnel ↓
+      </a>
 
-        <div className="ge-vcard">
-          <figure className="ge-video ge-vposter">
-            {video?.kind === "frame" ? (
-              <iframe src={video.src} title={c.t("videoLabel")} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" loading="lazy" />
-            ) : video?.kind === "file" ? (
-              <video src={video.src} controls preload="metadata" playsInline aria-label={c.t("videoLabel")} />
-            ) : (
-              <>
-                <img src="/author/george-office.webp" alt="George Ogunbande at his desk, video poster" />
-                <span className="ge-vtag">{c.t("videoLabel")}</span>
-                <figcaption>
-                  <b>George Ogunbande</b>
-                  <span>Author · Speaker · Systems Builder</span>
-                </figcaption>
-              </>
-            )}
-          </figure>
-          <div className="ge-vbody">
-            <p className="ge-eyebrow">{c.t("vidEyebrow")}</p>
-            <h2>{c.t("vidTitle")}</h2>
-            <p>{c.t("vidText")}</p>
-            <details>
-              <summary>{c.t("vidOutlineLabel")}</summary>
+      <section className="gr-sec">
+        <div className="gr-wrap gf-scene">
+          <div>
+            <Tag>A familiar Friday</Tag>
+            <h2>
+              <Accent text="You were busy all week. *So why is next week empty?*" />
+            </h2>
+            <p>Before you spend more on ads, look at the conversations you already started. Here’s how a promising week can go quiet.</p>
+          </div>
+          <ol>
+            <li>
+              <b>MON</b>
               <div>
-                <Paras text={c.t("vidOutline")} />
+                <strong>“Are you taking new clients?”</strong>
+                <p>You read the message between appointments. By the time you reply, they’ve booked elsewhere.</p>
               </div>
-            </details>
-          </div>
-        </div>
-        </div>
-      </section>
-
-      <section className="gr-sec gr-problem">
-        <div className="gr-wrap">
-          <div className="gr-head">
-            <div>
-              <p className="gr-eyebrow">{c.t("leaksEyebrow")}</p>
-              <h2>{c.t("leaksTitle")}</h2>
-            </div>
-            <p>{c.t("leaksText")}</p>
-          </div>
-          <div className="gr-problems">
-            {c.i("leaks").map((l) => (
-              <article key={l.title}>
-                <h3>{l.title}</h3>
-                <p>{l.text}</p>
-              </article>
-            ))}
-          </div>
+            </li>
+            <li>
+              <b>WED</b>
+              <div>
+                <strong>“Could you send a proposal?”</strong>
+                <p>You send it that afternoon. Neither of you agrees on a time to talk it through.</p>
+              </div>
+            </li>
+            <li>
+              <b>FRI</b>
+              <div>
+                <strong>“We’d love to work with you again.”</strong>
+                <p>The project wraps up. Nobody puts the next check-in on the calendar.</p>
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
 
-      <section className="gr-sec gr-dark">
+      <section id="client-funnel" className="gr-sec gr-soft" aria-labelledby="flowTitle">
         <div className="gr-wrap">
-          <div className="gr-method">
-            <div className="gr-method-intro">
-              <p className="gr-eyebrow">{c.t("howEyebrow")}</p>
-              <h2>{c.t("howTitle")}</h2>
-              <p>{c.t("howText")}</p>
-              <Link href="/scorecard" className="gr-btn is-light">
-                {c.t("howButton")}
-              </Link>
-            </div>
-            <div className="gr-method-rows">
-              {c.i("how").map((s) => (
-                <div key={s.title}>
-                  <span className="gr-method-no">{s.tag}</span>
-                  <div>
-                    <h3>{s.title}</h3>
-                    <p>{s.text}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <Tag>Interactive client funnel</Tag>
+          <h2 id="flowTitle" tabIndex={-1}>
+            <Accent text="Where do people *drop off?*" />
+          </h2>
+          <p className="gf-lead">Think of everyone who enquired in one past month. Follow that same group through to today, counting each person once per stage. Try an example or enter your own numbers.</p>
+          <FlowFunnel />
+          <div className="gf-next">
+            <p>Some people may still be deciding. Take the free Scorecard to check which habits could be holding you back.</p>
+            <Cta href={START}>Take my free scorecard</Cta>
           </div>
         </div>
       </section>
 
       <section className="gr-sec gr-paper">
         <div className="gr-wrap">
-          <div className="gr-split">
-            <div>
-              <p className="gr-eyebrow">{c.t("costEyebrow")}</p>
-              <h2>{c.t("costTitle")}</h2>
-              <p>{c.t("costText")}</p>
-            </div>
-            <LostCalc t={{ lost: c.t("calcLost"), sale: c.t("calcSale"), result: c.t("calcResult"), note: c.t("calcNote") }} />
-          </div>
+          <ValueCalc>
+            <Tag>The cost of missed sales</Tag>
+            <h2>
+              <Accent text="What could those gaps *be worth?*" />
+            </h2>
+            <p>Use your best estimate of missed sales each month. Use only the sales you believe you could have won. Some people in the funnel may never have been a fit.</p>
+          </ValueCalc>
         </div>
       </section>
 
       <section className="gr-sec">
         <div className="gr-wrap">
-          <div className="gr-head">
-            <div>
-              <p className="gr-eyebrow">{c.t("nextEyebrow")}</p>
-              <h2>{c.t("nextTitle")}</h2>
-            </div>
-            <p>{c.t("nextText")}</p>
-          </div>
-          <div className="gr-journey">
-            {c.i("next").map((n, i) => (
-              <article key={n.title}>
-                <div className="gr-step-top">
-                  <b>{n.tag}</b>
+          <Tag>The Client Engine method</Tag>
+          <h2>
+            <Accent text="Give every conversation *a next step.*" />
+          </h2>
+          <div className="gf-method">
+            {[
+              ["01", "Fill", "Where did the last five enquiries come from?", "You get a referral and hope another one follows.", "Give each post or referral a clear next step. Record which source brings in people who are ready to talk.", "New enquiries by source"],
+              ["02", "Follow Up", "Who’s waiting to hear from you?", "You send the quote and leave the next move to the buyer.", "Agree on a review date before sending the quote. Put one person in charge of the next conversation.", "Proposals with a follow-up date"],
+              ["03", "Keep", "Who would work with you again?", "You finish the work and wait for the client to call again.", "Schedule a check-in at handover. Ask what changed for the client and what they need next.", "Clients who return or refer someone"],
+            ].map(([no, h, q, today, process, track]) => (
+              <article key={no}>
+                <span>{no}</span>
+                <h3>{h}</h3>
+                <strong>{q}</strong>
+                <dl>
+                  <dt>Today</dt>
+                  <dd>{today}</dd>
+                  <dt>With a process</dt>
+                  <dd>{process}</dd>
+                </dl>
+                <div>
+                  <b>Track</b>
+                  {track}
                 </div>
-                <h3>{n.title}</h3>
-                <p>{n.text}</p>
-                <Link href={n.href || "/scorecard"} className={`gr-btn${i === 0 ? "" : " is-outline"}`}>
-                  {n.button}
-                </Link>
               </article>
             ))}
           </div>
+          <div className="gf-after">
+            <Cta href={START}>Take my free scorecard</Cta>
+          </div>
         </div>
       </section>
 
-      <section id="accelerator" className="gr-sec gr-soft">
+      <section className="gr-sec gr-soft">
         <div className="gr-wrap">
-          <div className="gr-program">
-            <div>
-              <p className="gr-eyebrow">{c.t("accEyebrow")}</p>
-              <h2>{c.t("accTitle").replace(/\*/g, "").replace(/\n/g, " ")}</h2>
-              <p>{c.t("accLead")}</p>
-              <div className="gr-program-list">
-                {c.i("phases").map((ph) => (
-                  <div key={ph.tag}>
-                    <b>{ph.tag}</b>
-                    <span>{ph.text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <aside className="gr-offer">
-              <p className="gr-eyebrow">{c.t("accCardEyebrow")}</p>
-              <div className="gr-offer-money">
-                {priceAmount} {priceUnit ? <small>{priceUnit}</small> : null}
-              </div>
-              <p>{c.t("accCardText")}</p>
-              <ul className="gr-checklist">
-                {c.l("accItems").map((it) => (
-                  <li key={it}>{it}</li>
-                ))}
-              </ul>
-              <Link href="/accelerator" className="gr-btn">
-                {c.t("accButton")}
-              </Link>
-              <small>{c.t("accNote")}</small>
-            </aside>
-          </div>
+          <Tag>Inside the scorecard</Tag>
+          <h2>
+            <Accent text="What would your *score reveal?*" />
+          </h2>
+          <p className="gf-lead">Choose a business to see an example. Your own results come from your answers.</p>
+          <SampleReport />
         </div>
       </section>
 
       <section className="gr-sec">
-        <div className="gr-wrap">
-          <div className="gr-split gr-author">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/author/george-stage.webp" alt="George Ogunbande speaking on stage" className="gr-photo" loading="lazy" />
-            <div>
-              <p className="gr-eyebrow">{c.t("hostEyebrow")}</p>
-              <h2>{c.t("hostTitle")}</h2>
-              <Paras text={c.t("hostBody")} />
-              <Link href="/about" className="gr-btn is-outline">
-                {c.t("hostButton")}
-              </Link>
-            </div>
+        <div className="gr-wrap gf-bio">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img loading="lazy" src="/author/george-portrait.jpg" alt="George Ogunbande" />
+          <div>
+            <Tag>Why I built the Client Engine</Tag>
+            <h2>
+              <Accent text="I’m George *Ogunbande.*" />
+            </h2>
+            <p>As the founder of FlatPurse, I care about a very practical question. What happens to the person asking for a quote while the owner is busy serving a client?</p>
+            <p>
+              In <i>Small Money Big Brand</i>, I write about making better use of what you already have. That’s where I’d start with your business, too.
+            </p>
+            <blockquote>Show me your last five enquiries. Can we tell what happened to each one, and who’s responsible for the next step?</blockquote>
           </div>
         </div>
       </section>
 
-      <section className="gr-sec gr-paper">
-        <div className="gr-wrap">
-          <div className="gr-faq">
-            <div>
-              <p className="gr-eyebrow">{c.t("faqEyebrow")}</p>
-              <h2>{c.t("faqTitle")}</h2>
-              <p>{c.t("faqText")}</p>
-            </div>
-            <div>
-              {c.i("faq").map((f) => (
-                <details key={f.q}>
-                  <summary>{f.q}</summary>
-                  <p>{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <Band
+        title="Which part needs *your attention first?*"
+        text="Answer four questions each about finding clients, following up and keeping clients. See your overall score out of 100, three individual scores and the habit worth examining first."
+        href={START}
+        button="Take my free scorecard"
+      />
 
-      <section className="gr-sec gr-dark">
+      <Faq
+        items={[
+          ["Is the Client Engine software?", "It’s a method for organising how you attract, follow up with and keep clients. You can start with a calendar and a spreadsheet."],
+          ["What’s the difference between the Client Engine and the Scorecard?", "The Client Engine is the method. The free Scorecard is a quick way to see which part of that method needs the most attention in your business."],
+          ["Will this work if most of my clients come from referrals?", "Yes. Think about what happens after an introduction. How quickly do you respond? How do you know who needs a follow-up? Those are two of the habits the Scorecard checks."],
+          ["What do I need to start?", "Enter your first name and email so your progress can be saved. You can opt into reminders if you leave early. You won’t need a credit card or any client names."],
+          ["Do I need to book a call to see my results?", "No. You see your results after question 12. If you want to talk them through, you can apply for a free 30-minute Client Growth Breakthrough Session."],
+          ["What happens if we work together?", "On the call, we’ll review a real enquiry, identify the biggest gap and agree on three actions for the next 30 days. If you’d like ongoing help, we can discuss the Client Engine Accelerator."],
+        ]}
+      />
+
+      <section className="gr-sec gr-paper gf-end">
         <div className="gr-wrap">
-          <div className="gr-bottom">
-            <div>
-              <p className="gr-eyebrow">{c.t("finalEyebrow")}</p>
-              <h2>{c.t("finalTitle")}</h2>
-              <p>{c.t("finalText")}</p>
-            </div>
-            <Link href="/scorecard" className="gr-btn is-light">
-              {c.t("finalButton1")}
-            </Link>
-          </div>
+          <h2>
+            <Accent text="Think of the last quote *you sent.*" />
+          </h2>
+          <p>Do you know what happens next?</p>
+          <Cta href={START}>Take my free scorecard</Cta>
         </div>
       </section>
     </div>

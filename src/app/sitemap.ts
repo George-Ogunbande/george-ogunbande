@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { siteUrl } from "@/lib/email/site";
 import { liveCourses } from "@/lib/academy/content";
 
-const STATIC = ["", "/client-engine", "/books", "/courses", "/scorecard", "/about", "/consulting", "/speaking", "/free-chapter", "/help", "/book", "/contact", "/privacy", "/terms", "/refund-policy"];
+const STATIC = ["", "/client-engine", "/books", "/courses", "/scorecard", "/about", "/consulting", "/speaking", "/free-chapter", "/help", "/book", "/contact", "/privacy", "/terms", "/refund-policy", "/cookies", "/accessibility"];
 
 // Every public page: the fixed ones plus live academy courses, books and blog posts.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

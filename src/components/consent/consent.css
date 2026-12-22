@@ -1,0 +1,31 @@
+/* Cookie banner and Cookie settings dialog, in the site's navy and cream. Solid fills only. */
+.gc-banner { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 16px; max-width: 620px; display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; border-radius: 14px; background: #142329; color: #e4e8e9; font: 14px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; box-shadow: 0 18px 48px #0b141866; }
+.gc-banner p { margin: 0; }
+.gc-banner b { color: #ffffff; }
+.gc-banner a, .gc-intro a { color: #f0e3c4; text-decoration: underline; text-underline-offset: 3px; }
+.gc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gc-btn { min-height: 42px; padding: 0 18px; border: 1px solid #5b6d73; border-radius: 999px; background: #142329; color: #ffffff; font: 600 14px "Helvetica Neue", Helvetica, Arial, sans-serif; cursor: pointer; }
+.gc-btn:hover { border-color: #f0e3c4; }
+.gc-btn.is-primary { border-color: #f0e3c4; background: #f0e3c4; color: #142329; }
+.gc-btn.is-primary:hover { background: #ffffff; border-color: #ffffff; }
+.gc-btn.is-link { border-color: #142329; padding: 0 6px; color: #f0e3c4; text-decoration: underline; text-underline-offset: 3px; }
+.gc-btn:focus-visible, .gc-row input:focus-visible, .gc-settings-link:focus-visible { outline: 2px solid #f0e3c4; outline-offset: 2px; }
+
+.gc-overlay { position: fixed; z-index: 70; inset: 0; display: grid; place-items: center; padding: 16px; background: #0b1418cc; }
+.gc-dialog { width: 100%; max-width: 560px; max-height: calc(100dvh - 32px); overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 26px; border-radius: 16px; background: #142329; color: #e4e8e9; font: 14px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.gc-dialog h2 { margin: 0; font: 400 28px/1.15 Georgia, "Times New Roman", serif; color: #ffffff; }
+.gc-intro { margin: 0; }
+.gc-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #2b3d44; cursor: pointer; }
+.gc-row > div { display: flex; flex-direction: column; gap: 2px; }
+.gc-row b { color: #ffffff; font-size: 15px; }
+.gc-row span { color: #b9c2c4; }
+.gc-always { flex: none; font-weight: 600; color: #f0e3c4 !important; }
+.gc-row input { flex: none; width: 44px; height: 24px; margin: 0; appearance: none; border-radius: 999px; background: #3a4c53; position: relative; cursor: pointer; transition: background 0.15s; }
+.gc-row input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #ffffff; transition: left 0.15s; }
+.gc-row input:checked { background: #f0e3c4; }
+.gc-row input:checked::after { left: 23px; background: #142329; }
+.gc-dialog .gc-actions { padding-top: 6px; }
+
+.gc-settings-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.gc-settings-link:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .gc-row input, .gc-row input::after { transition: none; } }

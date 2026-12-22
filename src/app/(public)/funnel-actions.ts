@@ -46,8 +46,10 @@ const COPY_KEY: Record<Weakest, string> = { get_clients: "get", follow_up: "foll
 export type ScorecardSubmit = {
   first: string;
   email: string;
-  businessType: string;
+  // Optional since the registration step (22 Dec 2026) asks only name, email and reminders.
+  businessType?: string;
   consent: boolean;
+  remind?: boolean;
   answers: number[];
   utm?: Record<string, string> | null;
 };
@@ -62,7 +64,6 @@ export async function submitScorecard(input: ScorecardSubmit): Promise<{ ok: boo
   const businessType = c.l("businessTypes").find((t) => t === input?.businessType) ?? null;
   if (first.length < 1) return { ok: false, error: "Please tell us your first name." };
   if (!EMAIL.test(email)) return { ok: false, error: "Please enter a valid email address." };
-  if (!businessType) return { ok: false, error: "Please choose what kind of business you run." };
   if (!isAnswers(input?.answers)) return { ok: false, error: "Please answer all 12 questions first." };
 
   const consent = input.consent === true;
@@ -186,10 +187,10 @@ export async function applyFoundingSpot(_prev: FormState, fd: FormData): Promise
     heading: "We have your application",
     greeting: first,
     blocks: [
-      { p: "Thank you for applying for a founding spot in the Client Engine Install. George reads every application." },
+      { p: "Thank you for applying for the Client Engine Accelerator. George reads every application." },
       { p: "He will reply within two working days with a link to book your 30-minute strategy call, or, if it isn't a fit yet, with what will help instead." },
     ],
-    reason: `You are receiving this because you applied for the Client Engine Install on the ${brand.name} website.`,
+    reason: `You are receiving this because you applied for the Client Engine Accelerator on the ${brand.name} website.`,
   });
   await sendEmail({ to: email, kind: "application_confirmation", ref: email, subject: "We have your Client Engine application", ...mail });
   return { ok: "sent" };
@@ -217,6 +218,12 @@ export async function submitApplication(kind: ApplicationKind, _prev: FormState,
   if (await sentRecently(`${kind}_application`, email, 2)) return { ok: "sent" };
 
   const label = kind === "breakthrough" ? "Free breakthrough session" : "Client Engine Accelerator";
+  // A scorecard finished in the same browser comes along as its 12 answers; scored here, never trusted as totals.
+  const sc = clip(fd.get("scorecard"), 40).split(",").map(Number);
+  const scored = isAnswers(sc) ? scoreAnswers(sc) : null;
+  const scoreRow: [string, string][] = scored
+    ? [["Scorecard", `${Math.round((scored.total / 24) * 100)}/100 · Get clients ${scored.get}/8 · Follow up ${scored.follow}/8 · Keep clients ${scored.keep}/8`]]
+    : [];
   const notified = await notifyInbox({
     kind: `${kind}_application`,
     subject: `[${label}] ${name}, ${biz}`,
@@ -231,6 +238,7 @@ export async function submitApplication(kind: ApplicationKind, _prev: FormState,
       ["Average customer value", value],
       ["Monthly enquiries", enquiries],
       ["Ready to invest if it fits", ready],
+      ...scoreRow,
     ],
     message: challenge,
   });

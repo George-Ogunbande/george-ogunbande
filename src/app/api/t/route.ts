@@ -1,4 +1,5 @@
 import { siteHost } from "@/lib/email/site";
+import { CONSENT_COOKIE, parseConsent } from "@/lib/consent";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -37,7 +38,17 @@ function deviceFor(ua: string) {
   return { device, browser, os };
 }
 
+// Clears the visit cookies when a visitor turns analytics off (they are httpOnly, so the browser can't).
+export async function DELETE() {
+  const res = new NextResponse(null, { status: 204 });
+  res.cookies.set("et_vid", "", { maxAge: 0, path: "/" });
+  res.cookies.set("et_sid", "", { maxAge: 0, path: "/" });
+  return res;
+}
+
 export async function POST(request: NextRequest) {
+  // Only count visits from people who allowed analytics cookies.
+  if (!parseConsent(request.cookies.get(CONSENT_COOKIE)?.value)?.analytics) return new NextResponse(null, { status: 204 });
   // Local development shares the live database but has no location data; its test visits would skew the reports.
   if (process.env.NODE_ENV !== "production") return new NextResponse(null, { status: 204 });
   const ua = request.headers.get("user-agent") ?? "";

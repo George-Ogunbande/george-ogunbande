@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { getBrand } from "@/lib/brand";
 import { siteHost } from "@/lib/email/site";
 
-export const alt = "George Ogunbande: author, speaker and strategist for owner-run businesses";
+export const alt = "George Ogunbande: author, speaker and systems builder for owner-run businesses";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -23,7 +23,7 @@ export default async function Image() {
           <div style={{ display: "flex", fontSize: 30, color: "#c9d3d6", marginTop: 10, fontFamily: "sans-serif" }}>Books, free courses and a live workshop for owner-run businesses.</div>
         </div>
         <div style={{ display: "flex", gap: 14, fontFamily: "sans-serif" }}>
-          {["Author", "Speaker", "Strategist"].map((t) => (
+          {["Author", "Speaker", "Systems Builder"].map((t) => (
             <div key={t} style={{ display: "flex", padding: "12px 22px", borderRadius: 2, background: "#C13908", color: "#ffffff", fontSize: 24, fontWeight: 600 }}>
               {t}
             </div>
