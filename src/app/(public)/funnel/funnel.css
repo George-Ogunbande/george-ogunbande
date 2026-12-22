@@ -148,3 +148,10 @@
   .gf-ledger span:last-child { text-align: left; }
   .gf-flow-row { grid-template-columns: 1fr 96px 56px; }
 }
+
+/* scorecard questions (design review file 04-assessment.html) */
+.ge-sc-top { align-items: center; }
+.ge-sc-top b { font-size: 15px; }
+.ge-answer { display: flex; align-items: center; gap: 14px; }
+.gf-letter { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: #eff3f2; color: var(--ge-ink, #17292e); font-size: 14px; }
+.ge-answer.is-on .gf-letter { background: #17292e; color: #ffffff; }

@@ -201,13 +201,13 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
       {q && (
         <div className="ge-form" style={{ gap: 24 }}>
           <div className="ge-sc-top">
-            <span>
-              Question {step} of {QUESTION_COUNT}
-            </span>
-            <span>{system}</span>
+            <span className="ge-sc-chip">{system}</span>
+            <b>
+              {step} / {QUESTION_COUNT}
+            </b>
           </div>
-          <div className="ge-progress" role="progressbar" aria-valuemin={0} aria-valuemax={QUESTION_COUNT} aria-valuenow={qi} aria-label="Progress">
-            <i style={{ width: `${(qi / QUESTION_COUNT) * 100}%` }} />
+          <div className="ge-progress" role="progressbar" aria-valuemin={0} aria-valuemax={QUESTION_COUNT} aria-valuenow={step} aria-label="Progress">
+            <i style={{ width: `${(step / QUESTION_COUNT) * 100}%` }} />
           </div>
           <h2 ref={heading} tabIndex={-1} className="ge-sc-q">
             {q.q}
@@ -215,6 +215,7 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
           <div className="ge-answers">
             {q.a.map((label, points) => (
               <button key={points} type="button" className={`ge-answer${s.answers[qi] === points ? " is-on" : ""}`} onClick={() => answer(qi, points)}>
+                <b className="gf-letter">{"ABC"[points]}</b>
                 {label}
               </button>
             ))}
