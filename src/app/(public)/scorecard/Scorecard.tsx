@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { logFunnel, submitScorecard } from "../funnel-actions";
+import { loadScorecard, saveScorecardProgress, startScorecard } from "./progress-actions";
 import { readUtm, track } from "@/lib/academy/track";
 import { QUESTION_COUNT, scoreAnswers, systemLabel, type Weakest } from "@/lib/scorecard";
 
@@ -21,7 +22,8 @@ const STORE = "ge-scorecard";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COPY: Record<Weakest, "get" | "follow" | "keep" | "ahead"> = { get_clients: "get", follow_up: "follow", keep_clients: "keep", ahead: "ahead" };
 
-type Contact = { first: string; email: string; remind: boolean };
+// token: the private resume link for progress saved on the server (30 days).
+type Contact = { first: string; email: string; remind: boolean; token?: string };
 type Saved = { step: number; answers: (number | null)[]; contact?: Contact };
 const blank = (): Saved => ({ step: 0, answers: Array(QUESTION_COUNT).fill(null) });
 
@@ -60,6 +62,19 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
     window.history.replaceState({ ...window.history.state, geStep: saved.step > 0 ? Math.min(saved.step - 1, QUESTION_COUNT) : 0 }, "");
     if (saved.step > 0) window.history.pushState({ ...window.history.state, geStep: saved.step }, "");
     setReady(true);
+    // Private resume link from a reminder email or "Copy private resume link": load the saved answers.
+    const resume = new URLSearchParams(window.location.search).get("resume");
+    if (resume) {
+      window.history.replaceState({ ...window.history.state, geStep: 0 }, "", window.location.pathname);
+      void loadScorecard(resume).then((r) => {
+        if (!r) return setError("That resume link has expired. Enter your details to start again.");
+        const next = r.answers.findIndex((a) => a === null);
+        const step = r.completed || next === -1 ? RESULT_STEP : next + 1;
+        moved.current = true;
+        window.history.pushState({ ...window.history.state, geStep: step }, "");
+        setS({ step, answers: r.answers, contact: { first: r.first, email: r.email, remind: r.remind, token: r.token } });
+      });
+    }
     const utm = readUtm() ?? {};
     const params = new URLSearchParams(window.location.search);
     for (const k of ["utm_source", "utm_medium", "utm_campaign"]) {
@@ -101,7 +116,10 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
     const next = [...s.answers];
     next[qi] = points;
     emit("scorecard_answer", { question_id: qi + 1, points });
-    if (qi + 1 < QUESTION_COUNT) return go(qi + 2, next);
+    if (qi + 1 < QUESTION_COUNT) {
+      if (s.contact?.token) void saveScorecardProgress(s.contact.token, next, qi + 2).catch(() => null);
+      return go(qi + 2, next);
+    }
     finish(next.map((a) => a ?? 0));
   };
 
@@ -122,6 +140,23 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
     moved.current = true;
     window.history.pushState({ ...window.history.state, geStep: 1 }, "");
     setS((cur) => ({ ...cur, step: 1, contact }));
+    // Save on the server for the resume link and reminders; the quiz carries on even if this fails.
+    void startScorecard({ ...contact, utm: readUtm() })
+      .then((r) => r.token && setS((cur) => (cur.contact ? { ...cur, contact: { ...cur.contact, token: r.token } } : cur)))
+      .catch(() => null);
+  };
+
+  const [copied, setCopied] = useState("");
+  const copyLink = async () => {
+    const t = s.contact?.token;
+    if (!t) return setCopied("Your link isn’t ready yet. Try again in a moment.");
+    const url = `${window.location.origin}/scorecard/start?resume=${t}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied("Link copied. Keep it private: anyone with it can see your answers.");
+    } catch {
+      setCopied(url);
+    }
   };
 
   // After question 12: results show straight away; the save and results email run in the background and retry.
@@ -131,7 +166,7 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
     go(RESULT_STEP, all);
     emit("scorecard_result", { weakest_system: r.weakest, score_total: r.total });
     if (!c) return;
-    const payload = { first: c.first, email: c.email, consent: false, remind: c.remind, answers: all, utm: readUtm() };
+    const payload = { first: c.first, email: c.email, consent: false, remind: c.remind, token: c.token, answers: all, utm: readUtm() };
     const attempt = async (n: number) => {
       const res = await submitScorecard(payload).catch(() => ({ ok: false }));
       if (!res.ok && n < 3) setTimeout(() => attempt(n + 1), 4000 * n);
@@ -223,6 +258,15 @@ export function Scorecard({ questions, text }: { questions: Question[]; text: Sc
           <button type="button" className="ge-back" onClick={back}>
             ← Back
           </button>
+          <div className="gf-resume">
+            <small>Your private link works for 30 days.</small>
+            <button type="button" className="ge-back" onClick={copyLink}>
+              Copy private resume link
+            </button>
+            <div role="status" className="gf-fine">
+              {copied}
+            </div>
+          </div>
         </div>
       )}
 

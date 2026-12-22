@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { siteUrl } from "./site";
 import { getBrand } from "@/lib/brand";
 import { brandify } from "./brand-tokens";
+import { brevoConfigured, brevoSend } from "./brevo";
 
 export { siteUrl };
 
@@ -21,6 +22,8 @@ export type Mail = {
   bulk?: boolean;
   // Overrides EMAIL_REPLY_TO, e.g. so a reply to a contact-form message goes to the visitor.
   replyTo?: string;
+  // Extra headers, e.g. a one-click List-Unsubscribe for scorecard reminders.
+  headers?: Record<string, string>;
 };
 
 const API = "https://api.resend.com";
@@ -47,7 +50,7 @@ function payload(m: Ready) {
     html: m.html,
     text: m.text,
     ...(m.replyTo || process.env.EMAIL_REPLY_TO ? { reply_to: m.replyTo || process.env.EMAIL_REPLY_TO } : {}),
-    ...(m.bulk ? { headers: { "List-Unsubscribe": `<${siteUrl()}/settings/notifications>` } } : {}),
+    ...(m.bulk ? { headers: { "List-Unsubscribe": `<${siteUrl()}/settings/notifications>` } } : m.headers ? { headers: m.headers } : {}),
   };
 }
 
@@ -85,7 +88,21 @@ async function post(path: string, body: unknown) {
   return { ok: res.ok, json };
 }
 
+// Scorecard emails (results, reminders) go through Brevo from George's own address once BREVO_API_KEY is set.
+const viaBrevo = (m: Mail) => brevoConfigured() && m.kind.startsWith("scorecard");
+
 export async function sendEmail(m: Mail): Promise<{ ok: boolean; error?: string }> {
+  if (viaBrevo(m)) {
+    try {
+      const [ready] = await prepare([m]);
+      const r = await brevoSend({ to: ready.to, subject: ready.subject, html: ready.html, text: ready.text, replyTo: ready.replyTo || process.env.EMAIL_REPLY_TO, headers: m.headers });
+      await log([{ m, status: r.ok ? "sent" : "failed", id: r.id, error: r.error }]);
+      return r.ok ? { ok: true } : { ok: false, error: r.error ?? "Send failed" };
+    } catch (e) {
+      await log([{ m, status: "failed", error: e instanceof Error ? e.message : "Network error" }]);
+      return { ok: false, error: "Couldn't reach the email service." };
+    }
+  }
   if (!emailConfigured()) {
     await log([{ m, status: "skipped", error: "RESEND_API_KEY or EMAIL_FROM is not set" }]);
     return { ok: false, error: "Email isn't set up yet (RESEND_API_KEY or EMAIL_FROM is missing)." };

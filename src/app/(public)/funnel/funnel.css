@@ -155,3 +155,6 @@
 .ge-answer { display: flex; align-items: center; gap: 14px; }
 .gf-letter { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: #eff3f2; color: var(--ge-ink, #17292e); font-size: 14px; }
 .ge-answer.is-on .gf-letter { background: #17292e; color: #ffffff; }
+.gf-resume { display: grid; gap: 4px; padding-top: 18px; border-top: 1px solid #e1e7e5; }
+.gf-resume small { font-size: 13px; color: #5f686c; }
+.gf-resume .ge-back { min-height: 0; text-decoration: underline; }

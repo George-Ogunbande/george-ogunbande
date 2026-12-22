@@ -4,6 +4,7 @@ import { notifyInbox } from "@/lib/email/notify-inbox";
 import { sendEmail, sentRecently, siteUrl } from "@/lib/email/send";
 import { getBrand } from "@/lib/brand";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { brevoAddToList } from "@/lib/email/brevo";
 import { pageContent } from "@/lib/site-content/server";
 import { isAnswers, scoreAnswers, systemLabel, type Weakest } from "@/lib/scorecard";
 import { APP_BUSINESS_TYPES, APP_CUSTOMER_VALUE, APP_ENQUIRIES, APP_READY, APP_REVENUE, INSTALL_BUSINESS_TYPES, INSTALL_LEAKS, REVENUE_BANDS, type ApplicationKind } from "@/lib/client-engine";
@@ -50,6 +51,8 @@ export type ScorecardSubmit = {
   businessType?: string;
   consent: boolean;
   remind?: boolean;
+  // Saved-progress token from /scorecard/start: marks the assessment finished, which stops reminders.
+  token?: string;
   answers: number[];
   utm?: Record<string, string> | null;
 };
@@ -79,7 +82,13 @@ export async function submitScorecard(input: ScorecardSubmit): Promise<{ ok: boo
 
   // A second submit within two minutes (double click, background retry) saves and emails once.
   const repeat = await sentRecently("scorecard_results", email, 2);
-  if (!repeat) {
+  // A retry after a failed email must not save the result twice: the saved-progress row records the first save.
+  const progress = typeof input.token === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(input.token) ? input.token : null;
+  const { data: prior } = progress
+    ? await (db.from("scorecard_progress" as never) as unknown as ReturnType<typeof db.from>).select("completed_at").eq("token", progress).maybeSingle()
+    : { data: null };
+  const saved = !!(prior as { completed_at: string | null } | null)?.completed_at;
+  if (!repeat && !saved) {
     await db.from("scorecard_results").insert({
       email,
       first_name: first,
@@ -103,6 +112,14 @@ export async function submitScorecard(input: ScorecardSubmit): Promise<{ ok: boo
       { onConflict: "email" },
     );
   }
+
+  if (progress && !saved) {
+    await (db.from("scorecard_progress" as never) as unknown as ReturnType<typeof db.from>)
+      .update({ completed_at: now, answers: input.answers, step: 12 } as never)
+      .eq("token", progress);
+  }
+  // Marketing (Brevo Client Engine list) only with an explicit opt-in.
+  if (consent && !repeat) await brevoAddToList(email, first).catch(() => null);
 
   if (!repeat) {
     const brand = await getBrand();
