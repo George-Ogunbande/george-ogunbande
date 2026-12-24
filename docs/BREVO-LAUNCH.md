@@ -42,7 +42,8 @@ List 5 (`identified_contacts`) belongs to Brevo and is not used.
 Settings and access
 
 - [ ] Migration `0021_brevo.sql` is applied, then the new version of the site is deployed.
-- [ ] `0022_drop_plain_tokens.sql` is applied **after** that deploy. It removes the old readable link tokens.
+- [ ] `0022_drop_plain_tokens.sql` is applied **straight after** that deploy. It catches up scorecards started in
+      between and removes the old readable link tokens.
 - [ ] Vercel has `BREVO_KEY`, `EMAIL_FROM`, `ALERT_RECIPIENT`, `PUBLIC_ORIGIN` and `BREVO_WEBHOOK_TOKEN`.
       `EMAIL_DELIVERY` is still empty.
 - [ ] `node scripts/brevo-setup.mjs` reports nothing left to do (attributes, templates and webhooks).
