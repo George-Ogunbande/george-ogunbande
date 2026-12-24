@@ -46,7 +46,7 @@ needs no code changes beyond their own pages and legal text.
 | App | Next.js 16 (App Router, cache components) |
 | Auth and database | Supabase (Postgres with row-level security) |
 | File storage | Cloudflare R2 |
-| Email | Resend |
+| Email and marketing automation | Brevo |
 | Payments | Paystack |
 | Optional AI | Cloudflare Workers AI |
 | Hosting | Vercel |

@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/dash/ActionForm";
 import { requireAdmin } from "@/lib/admin";
-import { emailConfigured, emailFromAddress } from "@/lib/email/send";
+import { holdReason } from "@/lib/brevo/config";
+import { emailFromAddress } from "@/lib/email/send";
 import { formatDateTime } from "@/lib/format";
 import { PageHead } from "@/components/dash/ui";
 import { sendTestEmail } from "./actions";
@@ -22,7 +23,15 @@ const KINDS: Record<string, string> = {
   guest_access: "Guest login details",
   support_resolved: "Support resolved",
   test: "Test",
+  application_alert: "Application alert",
+  scorecard_link: "Scorecard link",
 };
+
+// How far an email got, from Brevo's delivery events when there are any.
+const DELIVERY: Record<string, string> = { accepted: "sent", deferred: "delayed", delivered: "delivered", soft_bounce: "bounced for now", bounced: "bounced", blocked: "blocked", spam: "marked as spam", failed: "failed" };
+type Stage = { status: string; delivery: string | null; opened_at: string | null; clicked_at: string | null };
+const stageOf = (r: Stage) => (r.delivery === "spam" ? DELIVERY.spam : r.clicked_at ? "clicked" : r.opened_at ? "opened" : r.delivery ? (DELIVERY[r.delivery] ?? r.delivery) : r.status);
+const isFine = (r: Stage) => r.status === "sent" && !["soft_bounce", "bounced", "blocked", "spam", "failed"].includes(r.delivery ?? "");
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
 
@@ -44,33 +53,37 @@ export default function EmailsPage() {
 async function Emails() {
   const { admin, db } = await requireAdmin("emails");
   const since = daysAgo(30);
-  const [{ data: rows }, { count: sent }, { count: failed }] = await Promise.all([
-    db.from("email_log").select("id, to_email, kind, subject, status, error, created_at").order("created_at", { ascending: false }).limit(60),
+  const [{ data: rows }, { count: sent }, { count: failed }, { count: arrived }, { count: opened }, { count: bounced }] = await Promise.all([
+    db.from("email_log").select("id, to_email, kind, subject, status, error, delivery, opened_at, clicked_at, created_at").order("created_at", { ascending: false }).limit(60),
     db.from("email_log").select("id", { count: "exact", head: true }).eq("status", "sent").gte("created_at", since),
     db.from("email_log").select("id", { count: "exact", head: true }).eq("status", "failed").gte("created_at", since),
+    db.from("email_log").select("id", { count: "exact", head: true }).in("delivery", ["delivered", "spam"]).gte("created_at", since),
+    db.from("email_log").select("id", { count: "exact", head: true }).not("opened_at", "is", null).gte("created_at", since),
+    db.from("email_log").select("id", { count: "exact", head: true }).in("delivery", ["bounced", "blocked", "failed", "spam"]).gte("created_at", since),
   ]);
-  const ready = emailConfigured();
+  const held = holdReason();
+  const ready = !held;
 
   return (
     <>
       <section className="et-card">
         <div className="et-card-head">
           <h2>Sending</h2>
-          <span className={`et-tag${ready ? "" : " is-warn"}`}>{ready ? "Connected to Resend" : "Not set up"}</span>
+          <span className={`et-tag${ready ? "" : " is-warn"}`}>{ready ? "Sending through Brevo" : "On hold"}</span>
         </div>
         <dl className="et-kv et-card-pad">
           <dt>From</dt>
-          <dd>{emailFromAddress() || "Not set (EMAIL_FROM)"}</dd>
+          <dd>{emailFromAddress()}</dd>
           <dt>Last 30 days</dt>
           <dd>
-            {sent ?? 0} sent · {failed ?? 0} failed
+            {sent ?? 0} sent · {arrived ?? 0} delivered · {opened ?? 0} opened · {bounced ?? 0} bounced or blocked · {failed ?? 0} failed
           </dd>
           <dt>Sends automatically</dt>
           <dd>Welcome, enrolment, certificates, receipts, checkout reminders, support replies, review replies and announcements. Learners can turn off support replies and course updates in their settings.</dd>
         </dl>
         {!ready && (
           <p className="et-flash et-flash-warn" style={{ margin: "0 20px 20px" }}>
-            Add RESEND_API_KEY and EMAIL_FROM in Vercel, then redeploy. Until then emails are logged below as skipped.
+            {held}. Set BREVO_KEY and EMAIL_DELIVERY=on in Vercel once George approves, then redeploy. Until then emails are logged below as skipped.
           </p>
         )}
         <div className="et-card-pad et-inline">
@@ -112,7 +125,7 @@ async function Emails() {
                     <td>{KINDS[r.kind] ?? r.kind}</td>
                     <td>{r.subject}</td>
                     <td title={r.error ?? undefined}>
-                      <span className={`et-tag${r.status === "sent" ? "" : " is-warn"}`}>{r.status}</span>
+                      <span className={`et-tag${isFine(r) ? "" : " is-warn"}`}>{stageOf(r)}</span>
                     </td>
                   </tr>
                 ))}

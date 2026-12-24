@@ -47,3 +47,9 @@ next-env.d.ts
 
 # local preview backend (database, sign-in service)
 /.local
+
+# template copies saved by scripts/brevo-setup.mjs
+/brevo-backups
+
+# record written by npm run test:flow
+/tests/results.json

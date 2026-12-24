@@ -1069,6 +1069,436 @@ export type Database = {
         }
         Relationships: []
       }
+      brevo_outbox: {
+        Row: {
+          action: string
+          contact: string
+          created_at: string
+          done_at: string | null
+          due_at: string
+          event: string
+          event_id: string
+          id: string
+          key: string
+          list: number | null
+          locked_at: string | null
+          note: string | null
+          payload: Json
+          provider_id: string | null
+          requires: string | null
+          retry_at: string | null
+          seq: number
+          status: string
+          tries: number
+          unsure: boolean
+        }
+        Insert: {
+          action: string
+          contact: string
+          created_at?: string
+          done_at?: string | null
+          due_at?: string
+          event: string
+          event_id: string
+          id?: string
+          key: string
+          list?: number | null
+          locked_at?: string | null
+          note?: string | null
+          payload?: Json
+          provider_id?: string | null
+          requires?: string | null
+          retry_at?: string | null
+          seq?: never
+          status?: string
+          tries?: number
+          unsure?: boolean
+        }
+        Update: {
+          action?: string
+          contact?: string
+          created_at?: string
+          done_at?: string | null
+          due_at?: string
+          event?: string
+          event_id?: string
+          id?: string
+          key?: string
+          list?: number | null
+          locked_at?: string | null
+          note?: string | null
+          payload?: Json
+          provider_id?: string | null
+          requires?: string | null
+          retry_at?: string | null
+          seq?: never
+          status?: string
+          tries?: number
+          unsure?: boolean
+        }
+        Relationships: []
+      }
+      ce_answers: {
+        Row: {
+          answered_at: string
+          attempt: string
+          question: number
+          value: number
+        }
+        Insert: {
+          answered_at?: string
+          attempt: string
+          question: number
+          value: number
+        }
+        Update: {
+          answered_at?: string
+          attempt?: string
+          question?: number
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ce_answers_attempt_fkey"
+            columns: ["attempt"]
+            isOneToOne: false
+            referencedRelation: "ce_attempts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ce_attempts: {
+        Row: {
+          answers: string
+          created: number
+          email: string
+          enabled: boolean
+          finished: number | null
+          first_name: string | null
+          id: string
+          priority: string | null
+          recovered: boolean
+          remind: boolean
+          request_key: string | null
+          score: number | null
+          stopped: number | null
+          updated: number
+        }
+        Insert: {
+          answers?: string
+          created: number
+          email: string
+          enabled?: boolean
+          finished?: number | null
+          first_name?: string | null
+          id: string
+          priority?: string | null
+          recovered?: boolean
+          remind?: boolean
+          request_key?: string | null
+          score?: number | null
+          stopped?: number | null
+          updated: number
+        }
+        Update: {
+          answers?: string
+          created?: number
+          email?: string
+          enabled?: boolean
+          finished?: number | null
+          first_name?: string | null
+          id?: string
+          priority?: string | null
+          recovered?: boolean
+          remind?: boolean
+          request_key?: string | null
+          score?: number | null
+          stopped?: number | null
+          updated?: number
+        }
+        Relationships: []
+      }
+      ce_booking_events: {
+        Row: {
+          booking: string
+          id: string
+          received_at: string
+          revision: number
+          type: string
+        }
+        Insert: {
+          booking: string
+          id: string
+          received_at?: string
+          revision: number
+          type: string
+        }
+        Update: {
+          booking?: string
+          id?: string
+          received_at?: string
+          revision?: number
+          type?: string
+        }
+        Relationships: []
+      }
+      ce_bookings: {
+        Row: {
+          application: string
+          created_at: string
+          email: string
+          id: string
+          provider: string
+          revision: number
+          starts_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          application: string
+          created_at?: string
+          email: string
+          id: string
+          provider: string
+          revision?: number
+          starts_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          application?: string
+          created_at?: string
+          email?: string
+          id?: string
+          provider?: string
+          revision?: number
+          starts_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ce_bookings_application_fkey"
+            columns: ["application"]
+            isOneToOne: false
+            referencedRelation: "ce_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ce_consents: {
+        Row: {
+          email: string
+          granted_at: string
+          id: number
+          revoked_at: string | null
+          revoked_source: string | null
+          scope: string
+          source: string
+          wording_version: string
+        }
+        Insert: {
+          email: string
+          granted_at?: string
+          id?: never
+          revoked_at?: string | null
+          revoked_source?: string | null
+          scope: string
+          source: string
+          wording_version: string
+        }
+        Update: {
+          email?: string
+          granted_at?: string
+          id?: never
+          revoked_at?: string | null
+          revoked_source?: string | null
+          scope?: string
+          source?: string
+          wording_version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ce_consents_email_fkey"
+            columns: ["email"]
+            isOneToOne: false
+            referencedRelation: "ce_contacts"
+            referencedColumns: ["email"]
+          },
+        ]
+      }
+      ce_contacts: {
+        Row: {
+          blocked_at: string | null
+          blocked_reason: string | null
+          created_at: string
+          email: string
+          first_name: string | null
+          synced_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          blocked_at?: string | null
+          blocked_reason?: string | null
+          created_at?: string
+          email: string
+          first_name?: string | null
+          synced_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          blocked_at?: string | null
+          blocked_reason?: string | null
+          created_at?: string
+          email?: string
+          first_name?: string | null
+          synced_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ce_dispatch: {
+        Row: {
+          event: string
+          lead: string
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          event: string
+          lead: string
+          state: string
+          updated_at?: string
+        }
+        Update: {
+          event?: string
+          lead?: string
+          state?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ce_links: {
+        Row: {
+          attempt: string
+          created_at: string
+          expires_at: string
+          hash: string
+          purpose: string
+        }
+        Insert: {
+          attempt: string
+          created_at?: string
+          expires_at: string
+          hash: string
+          purpose: string
+        }
+        Update: {
+          attempt?: string
+          created_at?: string
+          expires_at?: string
+          hash?: string
+          purpose?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ce_links_attempt_fkey"
+            columns: ["attempt"]
+            isOneToOne: false
+            referencedRelation: "ce_attempts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ce_payments: {
+        Row: {
+          amount_minor: number
+          application: string
+          currency: string
+          email: string
+          id: string
+          verified_at: string
+          verified_by: string | null
+        }
+        Insert: {
+          amount_minor: number
+          application: string
+          currency: string
+          email: string
+          id: string
+          verified_at?: string
+          verified_by?: string | null
+        }
+        Update: {
+          amount_minor?: number
+          application?: string
+          currency?: string
+          email?: string
+          id?: string
+          verified_at?: string
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ce_payments_application_fkey"
+            columns: ["application"]
+            isOneToOne: false
+            referencedRelation: "ce_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ce_requests: {
+        Row: {
+          details: Json
+          email: string | null
+          id: string
+          kind: string
+          name: string | null
+          received: string
+          request_key: string | null
+          source: string | null
+          status: string
+        }
+        Insert: {
+          details?: Json
+          email?: string | null
+          id: string
+          kind: string
+          name?: string | null
+          received?: string
+          request_key?: string | null
+          source?: string | null
+          status?: string
+        }
+        Update: {
+          details?: Json
+          email?: string | null
+          id?: string
+          kind?: string
+          name?: string | null
+          received?: string
+          request_key?: string | null
+          source?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      ce_slots: {
+        Row: {
+          lead: string | null
+          time: number
+        }
+        Insert: {
+          lead?: string | null
+          time: number
+        }
+        Update: {
+          lead?: string | null
+          time?: number
+        }
+        Relationships: []
+      }
       certificates: {
         Row: {
           code: string
@@ -1565,10 +1995,14 @@ export type Database = {
       }
       email_log: {
         Row: {
+          clicked_at: string | null
           created_at: string
+          delivery: string | null
+          delivery_at: string | null
           error: string | null
           id: string
           kind: string
+          opened_at: string | null
           provider_id: string | null
           ref: string | null
           status: string
@@ -1577,10 +2011,14 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          clicked_at?: string | null
           created_at?: string
+          delivery?: string | null
+          delivery_at?: string | null
           error?: string | null
           id?: string
           kind: string
+          opened_at?: string | null
           provider_id?: string | null
           ref?: string | null
           status: string
@@ -1589,10 +2027,14 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          clicked_at?: string | null
           created_at?: string
+          delivery?: string | null
+          delivery_at?: string | null
           error?: string | null
           id?: string
           kind?: string
+          opened_at?: string | null
           provider_id?: string | null
           ref?: string | null
           status?: string
@@ -2627,6 +3069,63 @@ export type Database = {
         }
         Relationships: []
       }
+      scorecard_progress: {
+        Row: {
+          answers: Json
+          completed_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          first_name: string
+          id: string
+          last_reminder_at: string | null
+          remind: boolean
+          remind_consent_at: string | null
+          reminders_sent: number
+          step: number
+          token: string
+          unsubscribed_at: string | null
+          updated_at: string
+          utm: Json | null
+        }
+        Insert: {
+          answers?: Json
+          completed_at?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          first_name: string
+          id?: string
+          last_reminder_at?: string | null
+          remind?: boolean
+          remind_consent_at?: string | null
+          reminders_sent?: number
+          step?: number
+          token: string
+          unsubscribed_at?: string | null
+          updated_at?: string
+          utm?: Json | null
+        }
+        Update: {
+          answers?: Json
+          completed_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          first_name?: string
+          id?: string
+          last_reminder_at?: string | null
+          remind?: boolean
+          remind_consent_at?: string | null
+          reminders_sent?: number
+          step?: number
+          token?: string
+          unsubscribed_at?: string | null
+          updated_at?: string
+          utm?: Json | null
+        }
+        Relationships: []
+      }
       scorecard_results: {
         Row: {
           answers: Json
@@ -3329,6 +3828,30 @@ export type Database = {
           pending: number
           avg_read: number
         }[]
+      }
+      brevo_claim: {
+        Args: { p_limit: number }
+        Returns: Database["public"]["Tables"]["brevo_outbox"]["Row"][]
+      }
+      brevo_enqueue: {
+        Args: { p_contact: string; p_rows: Json; p_ref?: string }
+        Returns: number
+      }
+      ce_answer: {
+        Args: { p_attempt: string; p_question: number; p_value: number; p_now: number; p_finish?: Json }
+        Returns: Json
+      }
+      ce_booking: {
+        Args: { p: Json }
+        Returns: string
+      }
+      ce_claim_dispatch: {
+        Args: { p_lead: string; p_event: string }
+        Returns: boolean
+      }
+      ce_commit: {
+        Args: { p: Json }
+        Returns: Json
       }
       course_is_published: {
         Args: { p_course_id: string }

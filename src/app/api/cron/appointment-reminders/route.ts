@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { emailConfigured } from "@/lib/email/send";
 import { APPOINTMENT_COLUMNS, mailFor, releaseExpiredHolds } from "@/lib/data/appointments";
 import { emailAppointmentReminder } from "@/lib/email/appointments";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -11,6 +12,8 @@ export async function GET(request: NextRequest) {
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   await releaseExpiredHolds();
+  // While delivery is off, reminders keep their place instead of being used up.
+  if (!emailConfigured()) return NextResponse.json({ held: true });
   const db = createAdminClient();
   const now = Date.now();
   const sent = { day: 0, hour: 0 };

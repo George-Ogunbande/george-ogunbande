@@ -4,6 +4,7 @@ import { render } from "@/lib/email/layout";
 import { notifyInbox } from "@/lib/email/notify-inbox";
 import { sendEmail, sentRecently } from "@/lib/email/send";
 import { getBrand } from "@/lib/brand";
+import { grantConsent } from "@/lib/brevo/record";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { FormState } from "@/lib/form-state";
 import { registerForCurrentWorkshop } from "@/lib/data/workshop";
@@ -39,6 +40,7 @@ export async function registerForWorkshop(_prev: FormState, fd: FormData): Promi
     .from("subscribers")
     .upsert({ email, first_name: first, wants_updates: consent || !!existing?.wants_updates, source: "client_engine" }, { onConflict: "email" });
   if (saveError) console.error("workshop sign-up not saved:", saveError.message);
+  if (consent) await grantConsent({ email, firstName: first, wording: "workshop-2026-12", source: "workshop" });
 
   const notified = await notifyInbox({
     kind: "workshop",

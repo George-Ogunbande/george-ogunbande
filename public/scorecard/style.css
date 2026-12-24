@@ -253,3 +253,10 @@ main.desk{margin:48px auto 85px;display:block;font-size:15px;width:min(1000px,92
 .flow-next{border-top:1px solid #526267;padding-top:24px}
 @media(max-width:850px){.flow-split{grid-template-columns:1fr;gap:26px}.flow-zone .ce-wrap{max-width:560px}.flow-next{flex-direction:column;align-items:stretch;gap:20px}}
 @media(max-width:520px){.flow-row{grid-template-columns:minmax(0,1fr) 73px 55px;gap:5px}.flow-row label{font-size:14px}.flow-row input{font-size:16px}.flow-row span,.flow-top button,.flow-step span,.flow-presets button{font-size:12px}.flow-presets button{padding:12px 9px}.flow-top{font-size:14px}.flow-step strong{font-size:22px}.flow-inputs{padding:14px}.flow-row small{font-size:12px}.flow-zone .flow-split{margin-top:22px}}
+.followup{margin-top:22px;padding-top:16px;border-top:1px solid #dadfdd;font-size:14px}
+.followup .optin{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;font-weight:400;line-height:1.5}
+.followup .optin input{margin:2px 0}
+/* Opt-in lines on the application forms line up like the ones on registration. */
+.panel form:not(.capture) .optin{display:flex;align-items:flex-start;gap:11px}
+.panel form:not(.capture) .optin input{flex:none;margin:3px 0 0}
+.capture+.sub{display:inline-block;margin-top:14px}

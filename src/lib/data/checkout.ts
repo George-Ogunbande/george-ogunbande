@@ -7,6 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { recordRedemption } from "./coupons";
 import { rewardReferrer } from "./referrals";
 import { emailGuestAccess, emailOrderReceipt } from "@/lib/email/notify";
+import { queueFor } from "@/lib/brevo/record";
+import { plan } from "@/lib/brevo/routing";
 import { accountForGuest, maskEmail } from "./guest";
 import { createCheckout, type VerifiedTransaction } from "@/lib/payments";
 import { siteUrl } from "@/lib/email/site";
@@ -37,6 +39,7 @@ export type PricedItem = {
   problem: "unavailable" | "free" | "owned" | "soldout" | null;
 };
 
+const SMBB_SLUG = "small-money-big-brand";
 const TYPES: CartType[] = ["course", "ebook", "print", "signed"];
 export const MAX_COPIES = 10;
 // Item names for emails and the payment page, with the edition after a book's title.
@@ -278,6 +281,12 @@ async function completeOrder(order: OrderRow, paidAt: string, destination: strin
     else await renewAccess(userId, courseIds);
   }
   after(() => emailOrderReceipt(order.id));
+  // A verified Small Money Big Brand purchase ends the chapter notes. It gives no permission to email the buyer.
+  const bookIds = (items ?? []).flatMap((i) => (i.book_id ? [i.book_id] : []));
+  if (bookIds.length) {
+    const { data: smbb } = await db.from("books").select("id").in("id", bookIds).eq("slug", SMBB_SLUG).limit(1);
+    if (smbb?.length) await queueFor(order.email, plan.bookPurchased(order.reference), order.first_name);
+  }
   // New accounts get their login details; buyers who already had an account just sign in as usual.
   if (tempPassword) {
     const password = tempPassword;

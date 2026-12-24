@@ -1,14 +1,17 @@
-// Points Supabase Auth's emails (sign-up confirmation, password reset, email change, magic link, invite) at Resend
-// and installs the branded templates from supabase/templates. Run once after the client's domain is verified in
-// Resend, and after scripts/build-auth-templates.ts has written the templates with their brand:
+// Points Supabase Auth's emails (sign-up confirmation, password reset, email change, magic link, invite) at Brevo's
+// SMTP server and installs the branded templates from supabase/templates. Run once after the sending domain is
+// authenticated in Brevo, and after scripts/build-auth-templates.ts has written the templates with their brand:
 //
-//   SUPABASE_PROJECT_REF=abcd... SUPABASE_ACCESS_TOKEN=sbp_... RESEND_API_KEY=re_... \
-//   EMAIL_FROM_ADDRESS=support@yourschool.com EMAIL_SENDER_NAME="Your School" node scripts/configure-auth-email.mjs
+//   SUPABASE_PROJECT_REF=abcd... SUPABASE_ACCESS_TOKEN=sbp_... BREVO_SMTP_LOGIN=...@smtp-brevo.com \
+//   BREVO_SMTP_KEY=xsmtpsib-... EMAIL_FROM_ADDRESS=support@yourschool.com EMAIL_SENDER_NAME="Your School" \
+//   node scripts/configure-auth-email.mjs
+//
+// The SMTP login and key are under Brevo > Settings > SMTP & API > SMTP. The key is not the API key.
 import { readFileSync } from "node:fs";
 
-const { SUPABASE_PROJECT_REF: REF, SUPABASE_ACCESS_TOKEN: token, RESEND_API_KEY: resendKey, EMAIL_FROM_ADDRESS: fromAddress, EMAIL_SENDER_NAME: senderName } = process.env;
-if (!REF || !token || !resendKey || !fromAddress || !senderName) {
-  console.error("Set SUPABASE_PROJECT_REF, SUPABASE_ACCESS_TOKEN, RESEND_API_KEY, EMAIL_FROM_ADDRESS and EMAIL_SENDER_NAME first.");
+const { SUPABASE_PROJECT_REF: REF, SUPABASE_ACCESS_TOKEN: token, BREVO_SMTP_LOGIN: smtpLogin, BREVO_SMTP_KEY: smtpKey, EMAIL_FROM_ADDRESS: fromAddress, EMAIL_SENDER_NAME: senderName } = process.env;
+if (!REF || !token || !smtpLogin || !smtpKey || !fromAddress || !senderName) {
+  console.error("Set SUPABASE_PROJECT_REF, SUPABASE_ACCESS_TOKEN, BREVO_SMTP_LOGIN, BREVO_SMTP_KEY, EMAIL_FROM_ADDRESS and EMAIL_SENDER_NAME first.");
   process.exit(1);
 }
 
@@ -17,10 +20,10 @@ const tpl = (name) => readFileSync(new URL(`${name}.html`, dir), "utf8");
 const subjects = JSON.parse(readFileSync(new URL("subjects.json", dir), "utf8"));
 
 const body = {
-  smtp_host: "smtp.resend.com",
-  smtp_port: "465",
-  smtp_user: "resend",
-  smtp_pass: resendKey,
+  smtp_host: "smtp-relay.brevo.com",
+  smtp_port: "587",
+  smtp_user: smtpLogin,
+  smtp_pass: smtpKey,
   smtp_admin_email: fromAddress,
   smtp_sender_name: senderName,
   // The built-in mailer allows ~2 an hour; with our own SMTP this can go up.
@@ -46,4 +49,4 @@ if (!res.ok) {
   console.error(`Supabase said ${res.status}: ${await res.text()}`);
   process.exit(1);
 }
-console.log(`Done. Supabase Auth now sends through Resend as ${senderName}.`);
+console.log(`Done. Supabase Auth now sends through Brevo as ${senderName}.`);

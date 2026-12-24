@@ -28,7 +28,7 @@ ${engineVideo()}
  ['02','Answer 12 questions','Think about your last few enquiries. Choose what usually happens on a busy day. You won’t need revenue figures or client names.'],
  ['03','See what needs attention','Get a score out of 100 and three separate scores out of eight. Your results highlight a specific habit worth examining.']])+bio+
  faq([['Is this for my business?','It’s designed for coaches, consultants and service business owners who already handle enquiries or serve clients. If you haven’t started selling yet, some questions may be hard to judge.'],
- ['Why do you ask for my email?','Your name and email connect your answers to your saved assessment. If you opt in, we can send up to three reminders over three days if you leave early.'],
+ ['Why do you ask for my email?','Your name and email connect your answers to your saved assessment. If you opt in, we can send up to three reminders over two days if you leave early.'],
  ['How do you calculate the score?','Each answer earns 0, 1 or 2 points. Four questions per area give you up to 8 points each. We divide your total by 24 and round it to a score out of 100. It reflects your answers and can’t predict revenue.'],
  ['Do I have to book a call to see my score?','No. Your results appear as soon as you finish. If you want help interpreting them, you can apply for a complimentary 30-minute Client Growth Breakthrough Session.'],
  ['What happens on the call?','Bring a recent enquiry. George will help you trace what happened, identify where the conversation stalled and choose three actions for the next 30 days. No purchase is required.']])+
@@ -203,6 +203,8 @@ function framework(){
 }
 function quiz(){let item=questions[step];view.innerHTML=`<section class="panel"><div class="row"><span class="tag">${names[Math.floor(step/4)]}</span><b>${step+1} / 12</b></div><progress value="${step+1}" max="12"></progress><h2>${item.q}</h2>${item.a.map((a,i)=>'<button class="option '+(answers[step]===i?'selected':'')+'" onclick="answer('+i+')"><b>'+('ABC'[i])+'</b>'+a+'</button>').join('')}<button class="line" onclick="back()">← Back</button><div id="saveState" role="status"></div>${recoveryTools()}</section>`}
 let attempt=get('attempt',null),profile=null,routeGeneration=0;
+// One id per filled-in form. Sending it again after a dropped connection saves it once.
+const requestId=f=>f.dataset.request||=crypto.randomUUID?.()||'';
 async function assessmentCall(payload){
  const r=await fetch('/scorecard/assessment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
  const x=await r.json();
@@ -211,12 +213,13 @@ async function assessmentCall(payload){
 }
 function registerPage(){
  return `<section class="panel capture"><div class="tag">Free scorecard · 12 questions</div><h1>Where are you losing <em>potential clients?</em></h1><p>Enter your details to start. We’ll save each answer so you can pause and pick up where you left off.</p>
- <form onsubmit="begin(event)">
+ <form onsubmit="begin(event)" oninput="delete this.dataset.request">
  <label>First name<input name="name" autocomplete="given-name" maxlength="80" required></label>
  <label>Email address<input type="email" name="email" autocomplete="email" maxlength="140" required></label>
- <label class="optin"><input type="checkbox" name="remind"> If I leave early, email me up to three reminders over the next three days.</label>
+ <label class="optin"><input type="checkbox" name="remind"> If I leave early, email me up to three reminders over the next two days.</label>
+ <label class="optin"><input type="checkbox" name="tips"> Send me occasional Client Engine tips from George Ogunbande. I can unsubscribe anytime.</label>
 
- <small>Reminders are optional. George Ogunbande will store your contact details and scorecard progress. You can unsubscribe anytime. <a href="https://georgeogunbande.com/privacy" target="_blank" rel="noopener">Privacy policy</a> · <a href="mailto:info@georgeogunbande.com">Contact George</a></small>
+ <small>Both boxes are optional. George Ogunbande will store your contact details and scorecard progress. You can unsubscribe anytime. <a href="https://georgeogunbande.com/privacy" target="_blank" rel="noopener">Privacy policy</a> · <a href="mailto:info@georgeogunbande.com">Contact George</a></small>
  <div role="alert"></div><button class="cta">Start my free assessment</button><small>About 2 minutes · No credit card required</small></form>
  ${skip('scorecard','Back to the overview')}</section>`
 }
@@ -230,14 +233,14 @@ function prefill(){
 function loadAttempt(token,x){
  if(!attempt||attempt.token!==token||answers.join('')!==x.answers.join('')){viewed=null;save('viewedScore',null);for(let i=0;i<3;i++)save('done'+i,[])}
  answers=x.answers;step=answers.length;
- attempt={token,count:step,remind:x.remind,enabled:x.enabled};
+ attempt={token,count:step,remind:x.remind,enabled:x.enabled,followup:x.followup??(attempt?.token===token&&attempt.followup)};
  save('attempt',attempt);save('answers',answers)
 }
 async function begin(e){
  e.preventDefault();const f=e.target,b=f.querySelector('button'),v=Object.fromEntries(new FormData(f));
  if(b.disabled)return;b.disabled=true;
  try{
- const x=await assessmentCall({action:'register',name:v.name,email:v.email,remind:!!v.remind,source:get('source','direct'),ads:pixelReady});
+ const x=await assessmentCall({action:'register',request:requestId(f),name:v.name,email:v.email,remind:!!v.remind,tips:!!v.tips,source:get('source','direct'),ads:pixelReady});
  profile={name:v.name,email:v.email};
  loadAttempt(x.token,x);track('Lead',x.eventID);track('ScorecardStarted');
  if(page==='quiz'||page==='register'){page='quiz';history.replaceState(null,'','#quiz');quiz();window.scrollTo(0,0)}
@@ -253,7 +256,19 @@ async function restore(token,gen){
  loadAttempt(token,x);
  if(step===12){location.hash='results';return}
  quiz()
- }catch(err){if(routeGeneration===gen)view.innerHTML='<section class="panel"><h2>We couldn’t open your scorecard.</h2><p>'+safe(err.message)+'</p>'+btn('register','Start a new scorecard')+'</section>'}
+ }catch(err){if(routeGeneration===gen)view.innerHTML='<section class="panel"><h2>We couldn’t open your scorecard.</h2><p>'+safe(err.message)+'</p>'+freshLinkForm()+skip('register','Start a new scorecard')+'</section>'}
+}
+function freshLinkForm(){
+ return '<form class="capture" onsubmit="freshLink(event)"><label>Email address<input type="email" name="email" autocomplete="email" maxlength="140" required></label><button class="cta">Email me a new private link</button><div role="status"></div></form>'
+}
+async function freshLink(e){
+ e.preventDefault();const f=e.target,b=f.querySelector('button'),out=f.querySelector('[role=status]');
+ b.disabled=true;
+ try{
+  const x=await assessmentCall({action:'relink',email:f.elements.email.value});
+  out.textContent=x.enabled?'If we have an unfinished scorecard for that address, a new link is on its way.':'Email delivery is off right now. Please contact info@georgeogunbande.com for a new link.'
+ }catch(err){out.textContent=err.message}
+ finally{b.disabled=false}
 }
 function recoveryTools(){
  return `<div class="resumeTools"><small>${answers.length===0?'Your private link works for 30 days.':'Progress saved · '+answers.length+' of 12 answered'}</small>
@@ -314,6 +329,18 @@ const evidence=[
  ['You may miss the moment when a regular client stops coming back.','You notice when a regular client goes quiet but rarely reach out.'],
  ['You don’t ask satisfied clients for reviews or referrals.','You ask for reviews or referrals when you remember.']
 ];
+function followupOffer(){
+ if(!attempt||attempt.count!==12)return '';
+ if(attempt.followup)return '<p class="followup" role="status">You’ve asked for follow-up emails. You can unsubscribe from any of them.</p>';
+ return '<form class="followup capture" onsubmit="askFollowup(event)"><label class="optin"><input type="checkbox" name="followup" required> Email me my results and follow-up ideas from George Ogunbande over the next week. I can unsubscribe anytime.</label><button class="line">Send me the follow-up emails</button><div role="status"></div></form>'
+}
+async function askFollowup(e){
+ e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
+ try{
+  await assessmentCall({action:'followup',token:attempt.token});
+  attempt.followup=true;save('attempt',attempt);f.outerHTML=followupOffer()
+ }catch(err){f.querySelector('[role=status]').textContent=err.message;b.disabled=false}
+}
 function results(){
  const v=scores(),low=Math.min(...v),ties=names.filter((_,i)=>v[i]===low),high=low>=7;
  const mode=v.lastIndexOf(low);
@@ -323,7 +350,7 @@ function results(){
  const clue=evidence[offset+weak][group[weak]];
  const message=high?'Compare your scores with the enquiries that turned into paid work last month. Where did the others stop?':clue;
  const lead=high?'Your answers suggest you have consistent routines for attracting and keeping clients.':(ties.length>1?'Several areas share your lowest score. Here’s one example from your answers.':reason);
-view.innerHTML=`<div class="inner review"><div><div class="tag">Your Client Engine score · ${pct}/100</div><h2>${high?'All three areas <em>look strong.</em>':title}</h2><p class="diagnosis">${lead}</p><p>${message}</p><p>In a free 30-minute session, George will review your results with you, look at your recent enquiries and help you choose three actions for the next 30 days.</p><div class="links">${btn('apply-free','Apply for my free session')}</div></div><div class="report"><div class="paper"><div class="row">CLIENT ENGINE <span>${total} / 24 POINTS</span></div><h3>Your scorecard</h3>${v.map((x,i)=>'<div class="score '+(!high&&x===low?'prior':'')+'">'+names[i]+'<strong>'+x+'/8</strong><div class="bar"><div style="width:'+x*12.5+'%"></div></div></div>').join('')}</div><div class="note">${high?'Keep testing':names[mode]+' first'}</div></div></div>`;viewed=answers.join('');save('viewedScore',viewed)}
+view.innerHTML=`<div class="inner review"><div><div class="tag">Your Client Engine score · ${pct}/100</div><h2>${high?'All three areas <em>look strong.</em>':title}</h2><p class="diagnosis">${lead}</p><p>${message}</p><p>In a free 30-minute session, George will review your results with you, look at your recent enquiries and help you choose three actions for the next 30 days.</p><div class="links">${btn('apply-free','Apply for my free session')}</div>${followupOffer()}</div><div class="report"><div class="paper"><div class="row">CLIENT ENGINE <span>${total} / 24 POINTS</span></div><h3>Your scorecard</h3>${v.map((x,i)=>'<div class="score '+(!high&&x===low?'prior':'')+'">'+names[i]+'<strong>'+x+'/8</strong><div class="bar"><div style="width:'+x*12.5+'%"></div></div></div>').join('')}</div><div class="note">${high?'Keep testing':names[mode]+' first'}</div></div></div>`;viewed=answers.join('');save('viewedScore',viewed)}
 
 
 
@@ -348,8 +375,8 @@ function breakthrough(){
 }
 function field(key,label,opts){return '<label>'+label+(opts?'<select required name="'+key+'"><option value="">Choose one</option>'+opts.split('|').map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input required maxlength="140" name="'+key+'" type="'+(key==='email'?'email':'text')+'">')+'</label>'}
 const formTitles={save:'Save your scorecard',waitlist:'Join the workshop waitlist',apply:'Apply for the Accelerator','apply-free':'Apply for a free session',vip:'Join the Growth Lab interest list'}
-function form(k){let app=k.startsWith('apply');return '<section class="panel"><div class="tag">The Client Engine</div><h1>'+formTitles[k]+'</h1><p>'+({save:'Your scores are ready. Save a copy with your contact details for a future review with George, or go straight to your results.',waitlist:'We’ll use your email to contact you when a date is confirmed. This does not reserve a seat.',apply:'Six weeks of guided implementation for CAD $1,997. No payment is taken here.','apply-free':'Tell George a little about your business so he can see whether a free 30-minute session is a good fit. No purchase is required.',vip:'Proposed price CAD $97. No payment or reservation is required to express interest.'})[k]+'</p><form onsubmit="send(event)">'+field('name','Your name')+field('email','Email address')+field('type','Business type','Coach|Consultant|Agency|Trades or home services|Clinic or wellness|Salon or studio|Other')+(app?'<fieldset class="fit"><legend>About your business</legend>'+intake.map(([k,label,opts],i)=>(i===3?'</fieldset><fieldset class="fit"><legend>Working together</legend>':'')+field(k,label,opts.join('|'))).join('')+'<label>What would you like to change in the next 90 days?<textarea name="goal" maxlength="700" required></textarea></label></fieldset><small>Your answers help us decide whether to offer a booking, review your application or recommend free resources.</small>':'')+((app||k==='save')?'<label class="optin"><input type="checkbox" name="mail"> Send me occasional Client Engine tips from George Ogunbande. I can unsubscribe anytime.</label>':'')+'<small>George Ogunbande will use these details to handle your request. If you’ve completed the assessment, your three scores are included. <a href="https://georgeogunbande.com/privacy">Privacy policy</a></small><div role="alert"></div><button class="cta">'+(app?'Send my application':k==='save'?'Show my results':k==='vip'?'Register interest':'Join the waitlist')+'</button></form>'+skip(k==='save'?'results':k==='waitlist'?'workshop':k==='vip'?'growth-lab':k==='apply'?'accelerator':seenResults()?'results':'breakthrough',k==='save'?'Skip and show my results':'Go back')+'</section>'}
-async function send(e){e.preventDefault();const f=e.target,b=f.querySelector('button'),kind=page;b.disabled=true;try{let r=await fetch('/scorecard/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,...Object.fromEntries(new FormData(f)),ads:pixelReady,scores:kind==='save'||seenResults()?scores():null,source:get('source','direct')})});let info=await r.json();if(!r.ok||!info.ok)throw Error();responseData=info;track(info.event,info.eventID);receipt=kind;if(page===kind)location.hash=kind==='save'?'results':'confirmation'}catch{f.querySelector('[role=alert]').textContent='We couldn’t confirm your submission. Please try again or contact info@georgeogunbande.com.'}finally{b.disabled=false}}
+function form(k){let app=k.startsWith('apply');return '<section class="panel"><div class="tag">The Client Engine</div><h1>'+formTitles[k]+'</h1><p>'+({save:'Your scores are ready. Save a copy with your contact details for a future review with George, or go straight to your results.',waitlist:'We’ll use your email to contact you when a date is confirmed. This does not reserve a seat.',apply:'Six weeks of guided implementation for CAD $1,997. No payment is taken here.','apply-free':'Tell George a little about your business so he can see whether a free 30-minute session is a good fit. No purchase is required.',vip:'Proposed price CAD $97. No payment or reservation is required to express interest.'})[k]+'</p><form onsubmit="send(event)" oninput="delete this.dataset.request">'+field('name','Your name')+field('email','Email address')+field('type','Business type','Coach|Consultant|Agency|Trades or home services|Clinic or wellness|Salon or studio|Other')+(app?'<fieldset class="fit"><legend>About your business</legend>'+intake.map(([k,label,opts],i)=>(i===3?'</fieldset><fieldset class="fit"><legend>Working together</legend>':'')+field(k,label,opts.join('|'))).join('')+'<label>What would you like to change in the next 90 days?<textarea name="goal" maxlength="700" required></textarea></label></fieldset><small>Your answers help us decide whether to offer a booking, review your application or recommend free resources.</small>':'')+((app||k==='save')?'<label class="optin"><input type="checkbox" name="mail"> Send me occasional Client Engine tips from George Ogunbande. I can unsubscribe anytime.</label>':'')+(k==='apply-free'?'<label class="optin"><input type="checkbox" name="after"> After my session, email me about putting the plan to work and the Accelerator. I can unsubscribe anytime.</label>':'')+'<small>George Ogunbande will use these details to handle your request. If you’ve completed the assessment, your three scores are included. <a href="https://georgeogunbande.com/privacy">Privacy policy</a></small><div role="alert"></div><button class="cta">'+(app?'Send my application':k==='save'?'Show my results':k==='vip'?'Register interest':'Join the waitlist')+'</button></form>'+skip(k==='save'?'results':k==='waitlist'?'workshop':k==='vip'?'growth-lab':k==='apply'?'accelerator':seenResults()?'results':'breakthrough',k==='save'?'Skip and show my results':'Go back')+'</section>'}
+async function send(e){e.preventDefault();const f=e.target,b=f.querySelector('button'),kind=page;b.disabled=true;try{let r=await fetch('/scorecard/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,request:requestId(f),...Object.fromEntries(new FormData(f)),ads:pixelReady,scores:kind==='save'||seenResults()?scores():null,source:get('source','direct')})});let info=await r.json();if(!r.ok||!info.ok)throw Error();responseData=info;track(info.event,info.eventID);receipt=kind;if(page===kind)location.hash=kind==='save'?'results':'confirmation'}catch{f.querySelector('[role=alert]').textContent='We couldn’t confirm your submission. Please try again or contact info@georgeogunbande.com.'}finally{b.disabled=false}}
 function thanks(){if(!receipt)return '<div class="panel">No current submission. '+btn('scorecard','View the scorecard')+'</div>';if(responseData?.confirmed)return '<section class="panel"><div class="tag">Booking confirmed</div><h1>See you soon.</h1><p>Your 30-minute session is reserved for <strong>'+when(responseData.confirmed)+'</strong>. Save this time. George will coordinate meeting details by email.</p>'+btn('scorecard','Back to the scorecard')+'</section>';if(receipt.startsWith('apply'))return afterApply();return '<section class="panel"><h1>You’re on the list.</h1><p>We’ve saved your interest. No payment was taken.</p>'+btn('scorecard','Take the free scorecard')+'</section>'}
 const hostSite='https://georgeogunbande.com';
 function mainNav(current){

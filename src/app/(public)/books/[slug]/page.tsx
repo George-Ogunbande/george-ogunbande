@@ -9,6 +9,7 @@ import { getBook, ownedEbookIds } from "@/lib/data/books";
 import { JsonLd, breadcrumbs } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import { sessionUser } from "@/lib/supabase/session";
+import { ReaderNotesForm } from "../../ReaderNotesForm";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -68,6 +69,7 @@ async function Book({ params }: Props) {
         ]}
       />
       <BookArticle book={book} ownsEbook={ownsEbook} />
+      {book.slug === "small-money-big-brand" && <ReaderNotesForm />}
     </>
   );
 }

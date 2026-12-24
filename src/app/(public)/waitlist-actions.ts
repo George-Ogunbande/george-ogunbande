@@ -1,5 +1,6 @@
 "use server";
 import { cookies } from "next/headers";
+import { grantConsent } from "@/lib/brevo/record";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAcademy } from "@/lib/academy/content";
 
@@ -36,6 +37,7 @@ export async function joinWaitlist(_prev: WaitlistState, fd: FormData): Promise<
     const { data: existing } = await db.from("subscribers").select("id").eq("email", email).maybeSingle();
     if (existing) await db.from("subscribers").update({ wants_updates: true }).eq("id", existing.id);
     else await db.from("subscribers").insert({ email, first_name: firstName, wants_updates: true, source: list });
+    if (!(await grantConsent({ email, firstName, wording: "waitlist-2026-12", source: `waitlist:${list}`.slice(0, 100) }))) return { error: "Something went wrong. Please try again." };
   }
   return { ok: true };
 }

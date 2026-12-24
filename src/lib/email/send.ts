@@ -1,14 +1,16 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { siteUrl } from "./site";
 import { getBrand } from "@/lib/brand";
 import { brandify } from "./brand-tokens";
-import { brevoConfigured, brevoSend } from "./brevo";
+import { BATCH_SIZE, sendMany, sendOne, type Outcome, type SendInput } from "@/lib/brevo/api";
+import { holdReason, senderAddress } from "@/lib/brevo/config";
 
 export { siteUrl };
 
-// Sends through Resend's HTTP API. Without RESEND_API_KEY (local dev) emails are logged as skipped, never thrown,
-// so a mail problem can't break the action that triggered it.
+// Every email the site sends goes through Brevo here. While delivery is off (or BREVO_KEY is missing) emails are logged
+// as skipped, never thrown, so a mail problem can't break the action that triggered it.
 
 export type Mail = {
   to: string;
@@ -22,36 +24,34 @@ export type Mail = {
   bulk?: boolean;
   // Overrides EMAIL_REPLY_TO, e.g. so a reply to a contact-form message goes to the visitor.
   replyTo?: string;
-  // Extra headers, e.g. a one-click List-Unsubscribe for scorecard reminders.
+  noReplyTo?: boolean;
   headers?: Record<string, string>;
+  // Marks the message in Brevo so it can be looked up later. Defaults to the kind.
+  tag?: string;
+  // A UUID. Brevo sends one email per key within 30 minutes.
+  idempotencyKey?: string;
 };
 
-const API = "https://api.resend.com";
-export const emailConfigured = () => !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM;
-// EMAIL_FROM is the sending address on a domain verified in Resend, e.g. support@yourschool.com. The display
-// name comes from Admin > Settings > Branding (email sender name).
-export const emailFromAddress = () => (process.env.EMAIL_FROM || "").replace(/^.*<([^>]+)>.*$/, "$1").trim();
-
-type Ready = Mail & { from: string };
+export const emailConfigured = () => holdReason() === null;
+// The sending address. The display name comes from Admin > Settings > Branding (email sender name).
+export const emailFromAddress = () => senderAddress();
 
 // Fills the brand tokens ({{brand}}, {{brand_header}}, {{brand_color}}) in the subject and body.
-async function prepare(mails: Mail[]): Promise<Ready[]> {
+async function prepare(mails: Mail[]): Promise<SendInput[]> {
   const b = await getBrand();
   const brand = { name: b.name, logoUrl: b.logoUrl, accent: b.accent, accentFg: b.accentFg };
-  const from = `${b.emailFromName.replace(/[<>"]/g, "")} <${emailFromAddress()}>`;
-  return mails.map((m) => ({ ...m, from, subject: brandify(m.subject, brand, "text"), html: brandify(m.html, brand), text: brandify(m.text, brand, "text") }));
-}
-
-function payload(m: Ready) {
-  return {
-    from: m.from,
-    to: [m.to],
-    subject: m.subject,
-    html: m.html,
-    text: m.text,
-    ...(m.replyTo || process.env.EMAIL_REPLY_TO ? { reply_to: m.replyTo || process.env.EMAIL_REPLY_TO } : {}),
-    ...(m.bulk ? { headers: { "List-Unsubscribe": `<${siteUrl()}/settings/notifications>` } } : m.headers ? { headers: m.headers } : {}),
-  };
+  const from = { name: b.emailFromName.replace(/[<>"]/g, "").slice(0, 70), email: senderAddress() };
+  return mails.map((m) => ({
+    from,
+    to: m.to,
+    subject: brandify(m.subject, brand, "text"),
+    html: brandify(m.html, brand),
+    text: brandify(m.text, brand, "text"),
+    replyTo: m.noReplyTo ? undefined : m.replyTo || process.env.EMAIL_REPLY_TO || undefined,
+    headers: m.bulk ? { "List-Unsubscribe": `<${siteUrl()}/settings/notifications>` } : m.headers,
+    tag: m.tag ?? m.kind,
+    idempotencyKey: m.idempotencyKey ?? randomUUID(),
+  }));
 }
 
 type LogRow = { m: Mail; status: "sent" | "failed" | "skipped"; id?: string | null; error?: string | null };
@@ -78,57 +78,50 @@ async function log(rows: LogRow[]) {
     );
 }
 
-async function post(path: string, body: unknown) {
-  const res = await fetch(`${API}${path}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const json = (await res.json().catch(() => ({}))) as { id?: string; data?: { id: string }[]; message?: string };
-  return { ok: res.ok, json };
+// One quick second try when Brevo is busy or doesn't answer. The idempotency key makes that safe.
+async function twice<T>(send: () => Promise<Outcome<T>>) {
+  const first = await send();
+  if (first.kind !== "temporary" && first.kind !== "unsure") return first;
+  await new Promise((r) => setTimeout(r, 800));
+  return send();
 }
 
-// Scorecard emails (results, reminders) go through Brevo from George's own address once BREVO_API_KEY is set.
-const viaBrevo = (m: Mail) => brevoConfigured() && m.kind.startsWith("scorecard");
+export type SendResult = { ok: boolean; error?: string; id?: string | null; kind?: Outcome["kind"] };
 
-export async function sendEmail(m: Mail): Promise<{ ok: boolean; error?: string }> {
-  if (viaBrevo(m)) {
-    try {
-      const [ready] = await prepare([m]);
-      const r = await brevoSend({ to: ready.to, subject: ready.subject, html: ready.html, text: ready.text, replyTo: ready.replyTo || process.env.EMAIL_REPLY_TO, headers: m.headers });
-      await log([{ m, status: r.ok ? "sent" : "failed", id: r.id, error: r.error }]);
-      return r.ok ? { ok: true } : { ok: false, error: r.error ?? "Send failed" };
-    } catch (e) {
-      await log([{ m, status: "failed", error: e instanceof Error ? e.message : "Network error" }]);
-      return { ok: false, error: "Couldn't reach the email service." };
-    }
-  }
-  if (!emailConfigured()) {
-    await log([{ m, status: "skipped", error: "RESEND_API_KEY or EMAIL_FROM is not set" }]);
-    return { ok: false, error: "Email isn't set up yet (RESEND_API_KEY or EMAIL_FROM is missing)." };
+export async function sendEmail(m: Mail): Promise<SendResult> {
+  const held = holdReason();
+  if (held) {
+    await log([{ m, status: "skipped", error: held }]);
+    return { ok: false, error: `Email isn't being delivered yet: ${held}.` };
   }
   try {
     const [ready] = await prepare([m]);
-    const { ok, json } = await post("/emails", payload(ready));
-    await log([{ m, status: ok ? "sent" : "failed", id: json.id, error: ok ? null : json.message || "Send failed" }]);
-    return ok ? { ok } : { ok, error: json.message || "Send failed" };
+    const r = await twice(() => sendOne(ready));
+    const id = r.data.messageId ?? null;
+    const error = r.kind === "unsure" ? `${r.error}. It may still arrive.` : r.error;
+    await log([{ m, status: r.kind === "ok" ? "sent" : "failed", id, error }]);
+    return r.kind === "ok" ? { ok: true, id, kind: r.kind } : { ok: false, error: error ?? "Send failed", kind: r.kind };
   } catch (e) {
-    await log([{ m, status: "failed", error: e instanceof Error ? e.message : "Network error" }]);
-    return { ok: false, error: "Couldn't reach the email service." };
+    await log([{ m, status: "failed", error: e instanceof Error ? e.message : "Send failed" }]);
+    return { ok: false, error: "Couldn't reach the email service.", kind: "unsure" };
   }
 }
 
-// Up to 100 per request with Resend's batch endpoint.
+// Bulk mail, in groups that Brevo sends with one request each.
 export async function sendBatch(mails: Mail[]) {
   if (!mails.length) return;
-  if (!emailConfigured()) return log(mails.map((m) => ({ m, status: "skipped" as const, error: "RESEND_API_KEY or EMAIL_FROM is not set" })));
-  for (let i = 0; i < mails.length; i += 100) {
-    const chunk = await prepare(mails.slice(i, i + 100));
+  const held = holdReason();
+  if (held) return log(mails.map((m) => ({ m, status: "skipped" as const, error: held })));
+  for (let i = 0; i < mails.length; i += BATCH_SIZE) {
+    const group = mails.slice(i, i + BATCH_SIZE);
     try {
-      const { ok, json } = await post("/emails/batch", chunk.map(payload));
-      await log(chunk.map((m, j) => ({ m, status: ok ? ("sent" as const) : ("failed" as const), id: json.data?.[j]?.id, error: ok ? null : json.message || "Send failed" })));
+      const ready = await prepare(group);
+      const key = randomUUID();
+      const r = await twice(() => sendMany(ready, key));
+      const ids = r.data.messageIds ?? (r.data.messageId ? [r.data.messageId] : []);
+      await log(group.map((m, j) => ({ m, status: r.kind === "ok" ? ("sent" as const) : ("failed" as const), id: ids[j], error: r.error })));
     } catch (e) {
-      await log(chunk.map((m) => ({ m, status: "failed" as const, error: e instanceof Error ? e.message : "Network error" })));
+      await log(group.map((m) => ({ m, status: "failed" as const, error: e instanceof Error ? e.message : "Send failed" })));
     }
   }
 }

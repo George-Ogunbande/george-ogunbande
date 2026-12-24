@@ -6,7 +6,9 @@
     "dev": "NODE_OPTIONS=--max-http-header-size=131072 next dev -p 3020",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test tests/routing.test.mjs",
+    "test:flow": "node --test tests/flow.test.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1152.0",

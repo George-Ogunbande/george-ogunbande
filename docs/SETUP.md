@@ -13,7 +13,7 @@ Work through the stages in order, because each one uses values from the one befo
 | 1 | Copy the template | 15 min |
 | 2 | Supabase: database and auth | 45 min |
 | 3 | Cloudflare R2: file storage | 30 min |
-| 4 | Resend: email | 45 min (DNS can take longer) |
+| 4 | Brevo: email | 45 min (DNS can take longer) |
 | 5 | Paystack: payments | 20 min |
 | 6 | Vercel: deploy, domain, scheduled jobs | 45 min |
 | 7 | Branding and admin settings | 30 min |
@@ -36,11 +36,11 @@ Before you start, get these from the client:
 - Brand colour (hex, for example `#7c3aed`) and a preferred font, if they have one. Scolar offers Geist, Inter, DM
   Sans, Plus Jakarta Sans, Manrope and Poppins.
 - A support email address, plus the legal entity name and address for the legal pages.
-- Access to their domain's DNS (needed for Resend and the site domain).
+- Access to their domain's DNS (needed for Brevo and the site domain).
 - A Paystack business account (they own it, so payouts go to them).
 - The refund window and the course access policy (for example "refund within 14 days if under 30% completed").
 
-Decide who owns each account. Ideally the client owns Supabase, Cloudflare, Resend, Paystack and Vercel, and adds
+Decide who owns each account. Ideally the client owns Supabase, Cloudflare, Brevo, Paystack and Vercel, and adds
 you as a member. If you host it for them, note that in the handover.
 
 ## Stage 1. Copy the template
@@ -128,18 +128,21 @@ used for auth and the database only.
 
    Without this, uploads fail with a CORS error in the browser console.
 
-## Stage 4. Resend: email
+## Stage 4. Brevo: email
 
-The app sends receipts, enrolment and certificate emails, support replies and announcements through Resend. Supabase
-sign-up and password emails also go through Resend (step 4 below).
+Brevo sends every email: receipts, enrolment and certificate emails, support replies, announcements, the private
+application alerts, the Client Engine workflows, and Supabase's sign-up and password emails (step 5 below).
 
-1. In Resend, go to Domains > Add domain and add `yourschool.com` (or a subdomain such as `mail.yourschool.com`).
-   Add the DNS records it shows, then wait for "Verified".
-2. Go to API Keys > Create, with "Sending access". Put the key in `RESEND_API_KEY`.
-3. Set `EMAIL_FROM=support@yourschool.com`, which must be on the verified domain. The display name ("Your School")
-   comes from the brand settings at stage 7, so set only the address here. Set `EMAIL_REPLY_TO` if replies should go
-   to a different inbox.
-4. **Point Supabase Auth at Resend** (custom SMTP plus branded templates). Run this once:
+1. In Brevo, go to Settings > Senders, domains & dedicated IPs, add the sending domain and the DNS records it shows,
+   then wait for "Authenticated".
+2. Go to Settings > SMTP & API > API keys and create a key. Put it in `BREVO_KEY`. It is a server-only value.
+3. Set `EMAIL_FROM` to an address on that domain, `ALERT_RECIPIENT` to whoever reviews applications, and
+   `PUBLIC_ORIGIN` to the live site address. The display name comes from the brand settings at stage 7. Set
+   `EMAIL_REPLY_TO` if replies should go to a different inbox.
+4. Leave `EMAIL_DELIVERY` empty. Until it is `on`, nothing leaves the site: emails are logged as skipped, and the
+   Client Engine queue keeps its place. `docs/BREVO-LAUNCH.md` lists what to check before switching it on, and how to
+   pause again.
+5. **Point Supabase Auth at Brevo** (custom SMTP plus branded templates). Run this once:
 
    ```bash
    # 1. Build the sign-in email templates with the client's brand
@@ -147,10 +150,15 @@ sign-up and password emails also go through Resend (step 4 below).
      npx tsx scripts/build-auth-templates.ts
 
    # 2. Install SMTP settings and the templates on the Supabase project
-   SUPABASE_PROJECT_REF=<ref from the Supabase URL> SUPABASE_ACCESS_TOKEN=sbp_... RESEND_API_KEY=re_... \
+   SUPABASE_PROJECT_REF=<ref from the Supabase URL> SUPABASE_ACCESS_TOKEN=sbp_... \
+   BREVO_SMTP_LOGIN=...@smtp-brevo.com BREVO_SMTP_KEY=xsmtpsib-... \
    EMAIL_FROM_ADDRESS=support@yourschool.com EMAIL_SENDER_NAME="Your School" \
      node scripts/configure-auth-email.mjs
    ```
+
+6. Make up a long random string for `BREVO_WEBHOOK_TOKEN`, then run `node scripts/brevo-setup.mjs`. It shows what
+   is still missing in Brevo (contact attributes, template footers and links, delivery webhooks) and changes nothing
+   until you add `--apply`.
 
    If the logo is not uploaded yet, skip `BRAND_LOGO_URL`. After branding at stage 7, use **Admin > Emails > Update
    sign-in emails in Supabase**, which rebuilds and pushes the templates with the saved brand.
@@ -308,5 +316,5 @@ Handover notes for the client:
 - Admin URL.
 - How to add staff.
 - Where branding lives.
-- That the Supabase, R2, Resend and Paystack accounts are theirs (or that you host them).
+- That the Supabase, R2, Brevo and Paystack accounts are theirs (or that you host them).
 - The support contact.
