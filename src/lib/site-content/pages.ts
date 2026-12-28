@@ -26,7 +26,7 @@ export const PAGES = {
   shared: {
     label: "Shared sections",
     path: "/",
-    note: "Pieces that appear on several pages: the six frameworks, the talks, the consulting services, the question box, the closing card and the site footer.",
+    note: "Pieces that appear on several pages: the six frameworks, the consulting services, the question box, the closing card and the site footer.",
     sections: [
       sec(
         "Six frameworks (home page and Books)",
@@ -37,15 +37,6 @@ export const PAGES = {
           { name: "F.L.O.O.R.", title: "Build a team that knows its role", text: "Make roles, ownership and ways of working clear, so people know what is theirs, who to go to and how the team moves together." },
           { name: "S.H.O.W.", title: "Make your brand impossible to miss", text: "Show up with a clear, consistent presence, so customers recognise you, remember you and know what you stand for, even on a small budget." },
           { name: "K.E.E.P.", title: "Keep what you have worked to earn", text: "Turn good work into habits: keep customers coming back, hold your standards as you grow and build value that lasts." },
-        ]),
-      ),
-      sec(
-        "Talks (home page and Speaking)",
-        items("talks", "Talks", [sub("title", "Title"), sub("who", "Who it is for"), sub("text", "What it covers", "long")], [
-          { title: "Building a Bigger Business on a Smaller Budget", who: "For founders, small business owners, and business associations.", text: "Explore how to test demand, choose priorities, and build a recognizable brand with limited resources. Takeaway: one low-cost test to run on your offer in the next 30 days." },
-          { title: "From Ideas to Execution", who: "For entrepreneurs, leadership teams, and project owners.", text: "Work through a clear problem, a small test, and a next step with an owner and decision point. Takeaway: one idea turned into a small test with an owner and a decision date." },
-          { title: "People, AI, and the Future of Work", who: "For HR professionals, managers, and teams considering new tools.", text: "Examine which work can be delegated to technology, where judgment matters, and how to bring people into the change. Takeaway: a short list of tasks to hand to tools, and the ones that still need people." },
-          { title: "Leadership, Organizational Growth, and Change", who: "For people leaders and growing organizations.", text: "Consider role clarity, expectations, and the conversations that help a team work through change. Takeaway: one role conversation to have with your team this month." },
         ]),
       ),
       sec(
@@ -487,50 +478,44 @@ export const PAGES = {
     label: "Speaking",
     path: "/speaking",
     sections: [
-      SEO("Speaking & workshops", "Book George Ogunbande for keynotes, panel conversations and practical workshops on building on a small budget, moving from ideas to execution, and people, AI and the future of work."),
+      SEO("Speaking & Workshops | George Ogunbande", "Invite George Ogunbande to speak about building a business, leading through change and putting AI to work. Explore keynotes, panels and practical workshops."),
       sec(
         "Hero",
         text("heroEyebrow", "Small heading", "Speaking & workshops"),
-        rich("heroTitle", "Heading", "Give the room\nsomething to *act on.*"),
-        long("heroLead", "Intro", "For founders, teams and organizations ready to turn a conversation into a practical next step. Keynotes, panels and workshops, tailored to your audience."),
-        text("heroCta1", "Gold button", "Book George to speak"),
-        text("heroCta2", "Second button", "Email George"),
-        items("formats", "Formats beside the heading (3)", card, [
-          { title: "Keynotes", text: "A focused talk that leaves the room with one clear idea and a next step to act on." },
-          { title: "Panel conversations", text: "Honest, practical answers on building a business, leading people and handling change." },
-          { title: "Workshops", text: "Hands-on sessions where teams work through a real problem and leave with a plan." },
+        rich("heroTitle", "Heading", "Give the room\nsomething to\n*act on.*"),
+        long("heroLead", "Intro", "George Ogunbande helps founders and leaders turn big ideas into practical steps their teams can take on Monday morning."),
+        text("heroCta1", "Main button (also at the end of the page)", "Book George to speak"),
+        text("heroCta2", "Link to the talks", "Explore talks"),
+        items("formats", "Formats below the photo (3)", card, [
+          { title: "Keynotes", text: "Give your audience a shared idea and a first step to try at work." },
+          { title: "Panels", text: "Bring a founder’s perspective to candid conversations about people and growth." },
+          { title: "Workshops", text: "Work through a real business challenge and leave with a plan your team owns." },
         ]),
       ),
       sec(
         "Talks",
-        text("talksEyebrow", "Small heading", "Talks"),
-        rich("talksTitle", "Heading", "Four talks.\n*Each one tailored.*"),
-        long("talksAside", "Text", "Hover or tap a talk to see who it is for and what it covers. Each can run as a keynote, a panel or a workshop."),
-      ),
-      sec(
-        "Who books George",
-        text("whoEyebrow", "Small heading", "Who books George"),
-        rich("whoTitle", "Heading", "Rooms full of people\n*building something.*"),
-        long("whoAside", "Text", "From a small association breakfast to a company-wide session, the goal is the same: a clear idea and a next step."),
-        items("who", "Cards (3)", card, [
-          { title: "Business associations", text: "Founders and small business owners who want ideas they can use on Monday." },
-          { title: "Conferences and events", text: "A practical voice on brand, execution and the future of work." },
-          { title: "Leadership and HR teams", text: "Sessions on role clarity, change, and bringing people along with new tools." },
+        text("talksEyebrow", "Small heading", "Speaking topics"),
+        rich("talksTitle", "Heading", "Signature *talks*"),
+        long("talksAside", "Text", "Choose a starting point. George adapts the examples and exercises to the people in your room."),
+        items("talks", "Talks", card, [
+          { title: "Building a Bigger Business on a Smaller Budget", text: "Before you spend more on marketing, what can your last five enquiries tell you? Founders trace where customers drop off and choose one low-cost way to test demand." },
+          { title: "From Ideas to Execution", text: "Take one idea that keeps coming up in meetings. Turn it into a small experiment with a named owner, a deadline and a clear decision to make when the results come in." },
+          { title: "People, AI, and the Future of Work", text: "Walk through a task your team repeats every week. Decide which steps AI can handle, where a human needs to review the work and who takes responsibility for the outcome." },
+          { title: "Leadership, Organizational Growth, and Change", text: "As a team grows, decisions that once took a quick conversation can stall. Leaders map out who makes the call, who needs a say and how to explain the change to their team." },
         ]),
       ),
       sec(
-        "How it works",
-        text("stepsEyebrow", "Small heading", "How it works"),
-        rich("stepsTitle", "Heading", "From the brief\nto the *room.*"),
-        long("stepsAside", "Text", "Four steps from your first enquiry to the session itself."),
-        items("steps", "Steps (4)", step, [
-          { title: "Share the brief", text: "Your date, location, audience and what a useful outcome would look like." },
-          { title: "Shape the session", text: "Agree the format and tailor the talk to the people in the room." },
-          { title: "Deliver", text: "A practical, engaging session built around something the room can act on." },
-          { title: "Follow through", text: "Talk about next steps, from books for the team to a follow-up workshop." },
-        ]),
+        "Speaker bio",
+        text("bioEyebrow", "Small heading", "For event organizers"),
+        rich("bioTitle", "Heading", "Speaker *bio*"),
+        long("bio", "Bio (organizers copy this)", "George Ogunbande is the founder of FlatPurse and the author of Small Money Big Brand. Drawing on his work in human resources and entrepreneurship, George helps business owners and leaders build practical systems for winning clients, leading teams and growing a business."),
       ),
-      sec("Questions", long("faqIntro", "Intro", "Answers about formats, tailoring and booking George for your event."), items("faq", "Questions and answers", faqItem, [FAQ_ALL[4], FAQ_ALL[5], FAQ_ALL[6]])),
+      sec(
+        "Booking",
+        text("endEyebrow", "Small heading", "Booking enquiries"),
+        rich("endTitle", "Heading", "Invite George to *speak.*"),
+        long("endText", "Text", "Share your event date, location and what you’d like your audience to take away."),
+      ),
     ],
   },
 

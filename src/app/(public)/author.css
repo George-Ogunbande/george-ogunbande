@@ -375,42 +375,6 @@
 @media (max-width: 560px) { .gx-fw-grid { grid-template-columns: 1fr; } .gx .gx-fw-card { min-height: 240px; } }
 @media (prefers-reduced-motion: reduce) { .gx .gx-fw-card, .gx-fw-more { transition: none; } }
 
-/* Speaking: full-width stacked colour bands, the open one grows with a side panel holding a large arrow */
-.gx-tb { display: flex; flex-direction: column; gap: 10px; }
-.gx-tb-band { border-radius: 3px; color: #2b2f33; overflow: hidden; }
-.gx-tb-band.is-c1 { background: #f4c27a; }
-.gx-tb-band.is-c2 { background: #9cd2f7; }
-.gx-tb-band.is-c3 { background: #b3b3f7; }
-.gx-tb-band.is-c4 { background: #dfb3f7; }
-.gx .gx-tb-head { display: flex; align-items: center; gap: 28px; width: 100%; padding: 0 34px; min-height: 96px; border: 0; background: none; color: inherit; text-align: left; text-transform: uppercase; cursor: pointer; }
-.gx-tb-num { display: none; font-size: clamp(30px, 2.8vw, 42px); font-weight: 400; letter-spacing: 0.02em; line-height: 1; }
-.gx-tb-mini { display: none; flex: none; }
-.gx-tb-title { font-size: 20px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; }
-.gx-tb-band.is-open .gx-tb-head { align-items: flex-start; padding-top: 44px; width: 68%; min-height: 0; }
-.gx-tb-band.is-open .gx-tb-num, .gx-tb-band.is-open .gx-tb-mini { display: block; }
-.gx-tb-band.is-open .gx-tb-title { font-size: clamp(30px, 2.8vw, 42px); font-weight: 400; letter-spacing: -0.03em; }
-.gx-tb-band.is-open { position: relative; }
-.gx-tb-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-.gx-tb-band.is-open .gx-tb-more { grid-template-rows: 1fr; }
-.gx-tb-inner { min-height: 0; overflow: hidden; }
-.gx-tb-copy { display: flex; flex-direction: column; gap: 10px; width: 68%; padding: 110px 34px 48px; }
-.gx-tb-copy small { font-size: 14px; font-weight: 600; color: #2b2f33; }
-.gx-tb-copy p { max-width: 34rem; font-size: 18px; line-height: 1.6; color: #2b2f33; }
-.gx .gx-tb-go { position: absolute; top: 0; right: 0; bottom: 0; display: grid; place-items: center; width: 32%; border-left: 1px solid #d9a85f; color: #2b2f33; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
-.gx-tb-band.is-open .gx-tb-go { opacity: 1; pointer-events: auto; }
-.gx .gx-tb-go svg { transition: translate 0.3s ease; }
-.gx .gx-tb-go:hover svg, .gx .gx-tb-go:focus-visible svg { translate: 10px 0; }
-.gx-tb-band.is-c2 .gx-tb-go { border-color: #74b6e3; }
-.gx-tb-band.is-c3 .gx-tb-go { border-color: #9090e0; }
-.gx-tb-band.is-c4 .gx-tb-go { border-color: #c48fe3; }
-@media (max-width: 700px) {
-  .gx .gx-tb-head { padding: 0 22px; gap: 16px; }
-  .gx-tb-band.is-open .gx-tb-head { width: 100%; padding-top: 28px; }
-  .gx-tb-copy { width: 100%; padding: 40px 22px 24px; }
-  .gx .gx-tb-go { position: static; width: 100%; padding: 0 22px 28px; place-items: start; border-left: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .gx-tb-more, .gx .gx-tb-go, .gx .gx-tb-go svg { transition: none; } }
-
 /* Meet George: wide photo, stacked name heading, plain paragraphs and a read-more link */
 .gx-meet-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 32px; align-items: start; }
 .gx-meet-photo { aspect-ratio: 4 / 3; overflow: hidden; background: #a88b72; }
@@ -678,12 +642,6 @@
 .gx-ab-hero-photo.is-wide img { object-position: 70% 30%; }
 .gx-ab-work-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .gx .gx-ab-work-card.is-static:hover { transform: none; border-color: var(--gx-line); }
-
-/* Speaking hero: the three formats as stacked tiles */
-.gx-pg-formats { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.gx-pg-formats li { display: flex; gap: 18px; align-items: flex-start; padding: 26px; border-radius: 20px; border: 1px solid #2e434a; background: var(--gx-navy-2); font-size: 15px; line-height: 1.6; color: #b9c2c4; }
-.gx-pg-formats li > span { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--gx-gold); color: var(--gx-navy); }
-.gx-pg-formats b { display: block; margin-bottom: 4px; font-family: var(--gx-serif); font-size: 24px; font-weight: 400; color: #ffffff; }
 
 /* Books hero: the two covers, overlapping */
 .gx-pg-covers { position: relative; display: flex; justify-content: center; align-items: center; min-height: 460px; }
