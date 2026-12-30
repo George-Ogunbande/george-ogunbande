@@ -13,6 +13,7 @@ const plain = (s: string) => esc(s.replace(/\*/g, "").replace(/\s*\n\s*/g, " ").
 
 const ARROW = `<svg aria-hidden="true"><use href="#arrow"/></svg>`;
 const DOWN = `<svg aria-hidden="true"><use href="#down"/></svg>`;
+const PLAY = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l15-9z" fill="currentColor"/></svg>`;
 const UNDERLINE = `<svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M1 23Q103 -7 266 8L299 14 267 12 291 16Q128 5 8 29L15 25Z M64 22Q170 4 265 18Q158 12 64 22"/></svg>`;
 const FORMAT_ICONS = [
   `<rect x="16" y="3" width="16" height="28" rx="8"/><path d="M9 21v2a15 15 0 0 0 30 0v-2M24 38v6M17 44h14M16 13h5m-5 6h5m6-6h5m-5 6h5"/>`,
@@ -63,8 +64,22 @@ ${book("Book George")}
 <div class="label">${esc(c.t("heroEyebrow"))}</div>
 <h1>${rich(c.t("heroTitle"), UNDERLINE)}</h1>
 <p>${rich(c.t("heroLead"))}</p>
-<div class="actions">${book(c.t("heroCta1"))}<a class="more" href="#topics">${esc(c.t("heroCta2"))} ${DOWN}</a></div>
+<div class="actions">${book(c.t("heroCta1"))}<a class="more" href="#reel">${esc(c.t("heroTrailer"))} ${PLAY}</a></div>
 </div></div>
+</section>
+<section id="reel" class="watch">
+<div class="wrap">
+<div class="watchhead"><div><div class="label">${esc(c.t("reelEyebrow"))}</div><h2>${rich(c.t("reelTitle"))}</h2></div><a class="more" href="#topics">${esc(c.t("heroCta2"))} ${DOWN}</a></div>
+<video controls playsinline preload="metadata" aria-label="George Ogunbande speaking on stage" poster="/speaking/speaker.jpg" width="1280" height="720" src="/speaking/speaker.mp4"></video>
+<details><summary>Read the transcript</summary>
+${c
+  .t("reelTranscript")
+  .split(/\n+/)
+  .filter((p) => p.trim())
+  .map((p) => `<p>${rich(p.trim())}</p>`)
+  .join("\n")}
+</details>
+</div>
 </section>
 <section class="wrap formats" aria-label="Speaking formats">
 ${c

@@ -485,12 +485,19 @@ export const PAGES = {
         rich("heroTitle", "Heading", "Give the room\nsomething to\n*act on.*"),
         long("heroLead", "Intro", "George Ogunbande helps founders and leaders turn big ideas into practical steps their teams can take on Monday morning."),
         text("heroCta1", "Main button (also at the end of the page)", "Book George to speak"),
-        text("heroCta2", "Link to the talks", "Explore talks"),
-        items("formats", "Formats below the photo (3)", card, [
+        text("heroTrailer", "Link to the video", "Watch trailer"),
+        items("formats", "Formats below the video (3)", card, [
           { title: "Keynotes", text: "Give your audience a shared idea and a first step to try at work." },
           { title: "Panels", text: "Bring a founder’s perspective to candid conversations about people and growth." },
           { title: "Workshops", text: "Work through a real business challenge and leave with a plan your team owns." },
         ]),
+      ),
+      sec(
+        "Speaker reel",
+        text("reelEyebrow", "Small heading", "Speaker reel \u00a0 / \u00a0 01:00"),
+        rich("reelTitle", "Heading", "George *on stage*"),
+        text("heroCta2", "Link to the talks", "Explore talks"),
+        long("reelTranscript", "Transcript (a new line starts a new paragraph)", "Your quality is good. Your brand is good. Your business is good. You should not be hidden. Don’t be hidden.\nYour brand is the company that you keep. So what people see about your brand is the people that are around you.\nDon’t negotiate when you are hungry. Because when you negotiate when you are hungry, you say things that you don’t really mean. You give everything. Take, take, take, take, take it, take it, but give me this.\nYou are not focused. You need to be focused on your focus.\nYou have to make it very simple. Very simple for people to understand. If your idea is very complex, go back again.\nWhen you are selling something to people, don’t sell the transportation. Sell the destination. People need to see the destination before they come to you."),
       ),
       sec(
         "Talks",
