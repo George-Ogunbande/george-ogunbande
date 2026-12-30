@@ -111,9 +111,8 @@ export async function priceItems(refs: CartRef[], ownerId: string | null): Promi
 }
 
 export type Billing = { firstName: string; lastName: string; email: string; phone: string; country: string; state: string };
-// Where printed books go, and what delivery costs. Only orders with a printed book have one. `method` pickup means
-// free pickup or drop-off in Edmonton.
-export type Shipping = { feeMinor: number; address: string; city: string; postcode: string; method?: "ship" | "pickup" };
+// Where printed books go, and what delivery costs. Only orders with a printed book have one.
+export type Shipping = { feeMinor: number; address: string; city: string; postcode: string; method?: "ship" };
 
 // Records a pending order and one pending payment row per item. Items must already be checked (no `problem`).
 // `coupon` takes its per-item discounts off first (each item is recorded at what the buyer pays for it).

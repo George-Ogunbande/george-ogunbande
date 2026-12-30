@@ -27,13 +27,11 @@ export async function GET(request: NextRequest) {
   // Printed books keep the address from the first try, at today's delivery fee.
   let shipping: Shipping | null = null;
   if (items.some((i) => i.type === "print" || i.type === "signed")) {
-    if (old.delivery_method === "pickup") {
-      shipping = { feeMinor: 0, address: "Pickup or drop-off in Edmonton", city: "Edmonton", postcode: "", method: "pickup" };
-    } else {
-      const feeMinor = await shippingFee(billing.country);
-      if (feeMinor === null || !old.shipping_address) return to("/cart?payment=error");
-      shipping = { feeMinor, address: old.shipping_address, city: old.shipping_city ?? "", postcode: old.shipping_postcode ?? "", method: "ship" };
-    }
+    // Pickup is no longer offered, so an older pickup order has no address to send to: back to the cart to give one.
+    if (old.delivery_method === "pickup") return to("/cart");
+    const feeMinor = await shippingFee(billing.country);
+    if (feeMinor === null || !old.shipping_address) return to("/cart?payment=error");
+    shipping = { feeMinor, address: old.shipping_address, city: old.shipping_city ?? "", postcode: old.shipping_postcode ?? "", method: "ship" };
   }
   const order = await createOrder(old.user_id, billing, items, { shipping });
   if (!order) return to("/cart?payment=error");

@@ -15,7 +15,7 @@ type Props = {
 // The buy box on a book's page: pick the e-book, the paperback or a signed paperback, then add it to the cart.
 export function BookBuy({ book, ownsEbook }: Props) {
   const soldOut = book.stock !== null && book.stock <= 0;
-  const shipNote = soldOut ? "Out of stock" : book.stock !== null && book.stock <= 5 ? `Only ${book.stock} left` : "Free pickup in Edmonton, or delivered";
+  const shipNote = soldOut ? "Out of stock" : book.stock !== null && book.stock <= 5 ? `Only ${book.stock} left` : "Delivered in Canada";
   const options: { key: Edition; label: string; note: string; price: number; icon: typeof FileText; disabled: boolean }[] = [];
   if (book.ebookMinor !== null) options.push({ key: "ebook", label: "E-book", note: ownsEbook ? "You own this" : "Download straight after payment", price: book.ebookMinor, icon: FileText, disabled: false });
   if (book.printMinor !== null)
@@ -53,7 +53,7 @@ export function BookBuy({ book, ownsEbook }: Props) {
       ) : null}
       {(chosen?.key === "print" || chosen?.key === "signed") && !chosen.disabled && (
         <p className="et-book-ship">
-          <Truck size={14} /> Free pickup or drop-off in Edmonton. Delivery elsewhere in Canada is added at checkout. You can change the number of copies in your cart.
+          <Truck size={14} /> Delivery in Canada is added at checkout. You can change the number of copies in your cart.
         </p>
       )}
     </div>

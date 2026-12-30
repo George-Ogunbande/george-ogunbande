@@ -35,8 +35,6 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
   // Printed books: the delivery fee depends on the country. `fee` is undefined while it's being looked up and
   // null when printed books can't be sent to that country.
   const [country, setCountry] = useState(prefill?.country && COUNTRIES.includes(prefill.country) ? prefill.country : "Canada");
-  // Paperbacks: free pickup or drop-off in Edmonton, or delivery (fee by country).
-  const [method, setMethod] = useState<"pickup" | "ship">("pickup");
   const [quote, setQuote] = useState<{ for: string; feeMinor: number | null } | null>(null);
   useEffect(() => {
     if (!needsShipping) return;
@@ -46,7 +44,7 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
       live = false;
     };
   }, [country, needsShipping]);
-  const fee = !needsShipping || method === "pickup" ? 0 : quote?.for === country ? quote.feeMinor : undefined;
+  const fee = !needsShipping ? 0 : quote?.for === country ? quote.feeMinor : undefined;
 
   function applyCoupon(code: string) {
     if (!code.trim()) return;
@@ -160,26 +158,7 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
             <h2 className="et-ship-head">
               <Truck size={18} /> Getting your paperback
             </h2>
-            <div className="et-ship-choice" role="radiogroup" aria-label="Delivery">
-              <label className={method === "pickup" ? "is-on" : undefined}>
-                <input type="radio" name="delivery" value="pickup" checked={method === "pickup"} onChange={() => setMethod("pickup")} />
-                <span>
-                  <b>Pickup or drop-off in Edmonton</b>
-                  <small>Free. George will email you to arrange a time.</small>
-                </span>
-              </label>
-              <label className={method === "ship" ? "is-on" : undefined}>
-                <input type="radio" name="delivery" value="ship" checked={method === "ship"} onChange={() => setMethod("ship")} />
-                <span>
-                  <b>Deliver to my address</b>
-                  <small>Delivery fee added below.</small>
-                </span>
-              </label>
-            </div>
-            {method === "ship" && fee === null && <p className="et-flash et-flash-warn">We can&apos;t deliver printed books to {country} yet. Choose pickup in Edmonton, or contact us to arrange delivery.</p>}
-            {method === "pickup" ? (
-              <p className="et-muted et-checkout-who">E-books and courses are ready in your account straight after payment.</p>
-            ) : (
+            {fee === null && <p className="et-flash et-flash-warn">We can&apos;t deliver printed books to {country} yet. Please contact us to arrange delivery.</p>}
             <div className="et-form-grid">
               <div className="et-field et-field-wide">
                 <label htmlFor="co-address">Street address</label>
@@ -194,7 +173,6 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
                 <input id="co-postcode" name="postcode" maxLength={20} autoComplete="postal-code" />
               </div>
             </div>
-            )}
           </>
         )}
       </section>
@@ -245,7 +223,7 @@ export function CheckoutForm({ prefill, initialCoupon = "" }: { prefill: Prefill
           )}
           {needsShipping && items && (
             <div>
-              <dt>{method === "pickup" ? "Pickup in Edmonton" : `Delivery to ${country}`}</dt>
+              <dt>Delivery to {country}</dt>
               <dd>{fee === undefined ? "…" : fee === null ? "Not available" : fee === 0 ? "Free" : formatPrice(fee, currency)}</dd>
             </div>
           )}

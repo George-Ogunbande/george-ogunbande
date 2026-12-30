@@ -120,7 +120,7 @@ export function BookForm({ book, defaultAuthor }: { book: BookFormValue | null; 
                 <span>$</span>
                 <input id="bk-pprice" name="print_price" inputMode="decimal" defaultValue={dollars(book?.print_price_minor ?? 0)} placeholder="24.99" />
               </div>
-              <small>Delivery is charged on top, from Delivery fees. Pickup in Edmonton is free.</small>
+              <small>Delivery is charged on top, from Delivery fees.</small>
             </div>
             <div className="et-field">
               <label htmlFor="bk-sprice">Signed paperback price (CAD)</label>
