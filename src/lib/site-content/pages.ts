@@ -134,7 +134,7 @@ export const PAGES = {
           "Book tabs",
           [sub("tab", "Tab name"), sub("eyebrow", "Small heading"), sub("title", "Title"), sub("lead", "Lead", "long"), sub("body", "Text", "long"), sub("cover", "Photo (image path or link)"), sub("coverAlt", "Photo description"), sub("primaryLabel", "Main button"), sub("primaryHref", "Main button link"), sub("link1Label", "Link 1"), sub("link1Href", "Link 1 address"), sub("link2Label", "Link 2"), sub("link2Href", "Link 2 address")],
           [
-            { tab: "Small Money Big Brand", eyebrow: "The books", title: "Small Money Big Brand", lead: "Build a powerful brand, win loyal customers, and create lasting impact, even on a tight budget.", body: "For aspiring founders and small business owners. Six chapters connect how you think, understand customers, build systems, organize a team, show up, and keep the customers you earn.", cover: "/author/smbb-hand.webp", coverAlt: "A hand holding a copy of Small Money Big Brand", primaryLabel: "Buy the book", primaryHref: "/books/small-money-big-brand", link1Label: "Buy on Amazon.ca", link1Href: "https://www.amazon.ca/SMALL-MONEY-BIG-BRAND-ENTERPRENEURS/dp/B0CSDXJ499", link2Label: "Read the free chapter", link2Href: "/free-chapter" },
+            { tab: "Small Money Big Brand", eyebrow: "The books", title: "Small Money Big Brand", lead: "Build a powerful brand, win loyal customers, and create lasting impact, even on a tight budget.", body: "For aspiring founders and small business owners. Six chapters connect how you think, understand customers, build systems, organize a team, show up, and keep the customers you earn.", cover: "/author/smbb-hand.webp", coverAlt: "A hand holding a copy of Small Money Big Brand", primaryLabel: "Buy the book", primaryHref: "/books/small-money-big-brand", link1Label: "Buy on Amazon.ca", link1Href: "https://www.amazon.ca/dp/B0HRQ7WNSX", link2Label: "Read the free chapter", link2Href: "/free-chapter" },
             { tab: "Tales Told by an Idiot", eyebrow: "Stories · Mistakes · Lessons", title: "Tales Told by an Idiot", lead: "Sixteen business mistakes and the lessons they leave behind.", body: "Coming soon. Join the waitlist and you'll be first to know when copies are ready.", cover: "/author/tales-hand.webp", coverAlt: "A hand pulling Tales Told by an Idiot from a bookshelf", primaryLabel: "Join the waitlist", primaryHref: "/books#tales", link1Label: "Enquire about a direct order", link1Href: "mailto:info@georgeogunbande.com?subject=Direct%20order%3A%20Tales%20Told%20by%20an%20Idiot", link2Label: "", link2Href: "" },
           ],
         ),
@@ -549,7 +549,7 @@ export const PAGES = {
         text("smbbPriceNote", "Line under the price", "E-book, paperback and signed options in the bookshop."),
         text("smbbCta1", "Main button", "Buy the book"),
         text("smbbCta2", "Amazon button", "Buy on Amazon.ca"),
-        text("amazonUrl", "Amazon link", "https://www.amazon.ca/SMALL-MONEY-BIG-BRAND-ENTERPRENEURS/dp/B0CSDXJ499"),
+        text("amazonUrl", "Amazon link", "https://www.amazon.ca/dp/B0HRQ7WNSX"),
         text("smbbCta3", "Free chapter link", "Read the first chapter free"),
       ),
       sec(
