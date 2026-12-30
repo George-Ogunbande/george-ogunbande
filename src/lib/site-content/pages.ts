@@ -124,7 +124,7 @@ export const PAGES = {
         items("ceSteps", "Steps (3)", [sub("tag", "Small label"), sub("title", "Title"), sub("text", "Text", "long"), sub("button", "Button"), sub("href", "Button link")], [
           { tag: "Free · About 2 minutes", title: "Client Engine Scorecard", text: "Discover which part of your customer growth system needs attention first.", button: "Take the free scorecard", href: "/scorecard" },
           { tag: "Free · 30 minutes", title: "Client Growth Breakthrough", text: "Understand the bottleneck, explore its potential cost and identify three practical next steps. By application.", button: "Explore the free session", href: "/breakthrough" },
-          { tag: "Six weeks · $3,000 CAD", title: "Client Engine Accelerator", text: "Build your customized client growth system through guided implementation and three advisory sessions.", button: "Explore the Accelerator", href: "/accelerator" },
+          { tag: "Six weeks · $1,000 CAD", title: "Client Engine Accelerator", text: "Build your customized client growth system through guided implementation and three advisory sessions.", button: "Explore the Accelerator", href: "/accelerator" },
         ]),
       ),
       sec(
@@ -304,7 +304,7 @@ export const PAGES = {
         items("ways", "Cards (3)", [sub("tag", "Small label"), sub("title", "Title"), sub("text", "Text", "long"), sub("button", "Button"), sub("href", "Button link")], [
           { tag: "For event organizers", title: "Speaking & workshops", text: "Practical keynotes and sessions that leave audiences with ideas they can act on.", button: "Explore speaking topics", href: "#speaking" },
           { tag: "For organizations", title: "Business & HR advisory", text: "Focused support for leaders dealing with growth, people, performance and organizational change.", button: "Explore consulting", href: "#consulting" },
-          { tag: "For service business owners", title: "The Client Engine", text: "My signature customer growth framework: free scorecard, complimentary 30-minute breakthrough session, and the six-week Accelerator ($3,000 CAD).", button: "Explore the Client Engine", href: "/client-engine" },
+          { tag: "For service business owners", title: "The Client Engine", text: "My signature customer growth framework: free scorecard, complimentary 30-minute breakthrough session, and the six-week Accelerator ($1,000 CAD).", button: "Explore the Client Engine", href: "/client-engine" },
         ]),
       ),
       sec(
